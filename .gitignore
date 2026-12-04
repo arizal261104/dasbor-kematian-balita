@@ -1,0 +1,8 @@
+# Berkas lokal yang tidak perlu diunggah
+.Rhistory
+.RData
+.Rproj.user/
+*.bak
+rsconnect/
+.DS_Store
+Thumbs.db
