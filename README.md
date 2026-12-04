@@ -7,7 +7,7 @@ Dasbor R Shiny untuk Final Project Eksplorasi dan Visualisasi Data, Kelompok 11 
 1. Pasang paket sekali saja:
 
    ```r
-   install.packages(c("shiny", "bslib", "plotly", "reactable", "readxl", "car", "lmtest", "tseries"))
+   install.packages(c("shiny", "bslib", "plotly", "reactable", "readxl", "car", "lmtest", "tseries", "MASS"))
    ```
 
 2. Buka `global.R`, `ui.R`, atau `server.R` di RStudio, lalu klik **Run App**. Cara lain dari konsol:
@@ -24,26 +24,24 @@ Saat dibuka, aplikasi menghitung ulang semua model sekitar 5 detik, sehingga ang
 |---|---|
 | `app.R` | Berkas utama untuk publikasi; memanggil `global.R`, `ui.R`, dan `server.R` |
 | `global.R` | Paket, data, empat model (B0, RLB, A1, B1) dengan ln X5, M1–M4, tabel X5/swap/delapan kombinasi, CV jujur, uji asumsi, palet warna |
-| `ui.R` | Tata letak sembilan halaman |
+| `ui.R` | Tata letak tujuh halaman |
 | `server.R` | Grafik, tabel, simulator, dan uji kepekaan |
 | `www/css/tema.css` | Tema: palet dari PPT, latar gradien lembut dengan kisi tipis, sidebar melayang, judul bersorot pil, font Open Sauce One, token gerak 100/150/200/300 ms |
 | `www/js/app.js` | Navigasi sidebar, kartu pilihan, panel panduan |
 | `www/fonts/` | Open Sauce One (SIL Open Font License) |
-| `www/img/` | Logo Universitas Airlangga dan FTMM, serta 17 ikon SDG resmi PBB (`img/sdg/`, lihat `SUMBER.txt`) |
-| `www/topojson/` | Peta dunia untuk peta Ringkasan dan Eksplorasi (Natural Earth, lewat sane-topojson) |
+| `www/img/` | Logo Universitas Airlangga dan FTMM, 17 ikon SDG resmi PBB (`img/sdg/`, lihat `SUMBER.txt`), dan slot foto opsional (`img/foto/`, lihat `README.txt`) |
+| `www/topojson/` | Peta dunia untuk peta di halaman Home (Natural Earth, lewat sane-topojson) |
 | `data/data_2023_bersih.xlsx` | Data bersih 176 negara (keluaran pra-pemrosesan) |
 
 ## Halaman
 
-1. **Ringkasan** (halaman sambutan, bahasa sederhana): logo Unair dan FTMM, judul penelitian, latar belakang SDGs dan Target 3.2 dengan ikon SDG resmi, peta dunia interaktif (pilih variabel, klik negara untuk melihat profilnya; Indonesia terpilih sejak awal), tahapan analisis, lima faktor yang diteliti, temuan utama, kesenjangan antarkelompok pendapatan, dan keterbatasan penelitian. Akurasi model ada di halaman Banding.
-2. **Data**: kamus variabel berupa enam kartu (arti, satuan, median, rentang, bentuk di model, kode WDI), alur 217 menjadi 176 negara, tabel yang bisa dicari dan difilter, unduh CSV.
-3. **Eksplorasi**: distribusi (skala asli/log), hubungan dengan Y beserta loess, korelasi Pearson/Spearman, peta dunia.
-4. **Bentuk Data**: empat langkah A–D: bentuk X5 (asli, akar, ln), respons dan bentuk X1 (M1–M4, Box-Cox, kemiringan), transformasi lain per variabel, dan delapan kombinasi akhir dengan CV jujur.
-5. **Model**: KPI (R², R² adj., RSE, F simultan, n/parameter) beserta kartu “Interpretasi nilai statistik” yang menjelaskannya untuk model terpilih, koefisien, uji t, persamaan, dan empat asumsi klasik.
-6. **Simulator**: penggeser prediktor atau isian dari negara, kurva prediksi dengan CI/PI, elastisitas lokal, peringatan titik balik B1.
-7. **Banding**: ringkasan akurasi (R², CV-RMSE, titik balik B1), tabel empat model, CV, AIC/BIC, uji F per pasangan, kandidat yang ditolak, rekomendasi model per tujuan.
-8. **Pengaruh**: Cook's D dan leverage. Negara bisa dikeluarkan dengan klik atau lewat skenario cepat, lalu model diestimasi ulang langsung.
-9. **Tentang**: judul dan identitas proyek, lima anggota Kelompok 11 beserta NIM, metodologi, sumber data, teknologi.
+1. **Home** (bahasa sederhana): judul penelitian, foto dan ringkasan topik, konteks kematian balita (apa yang diukur, penyebab utama, alasan perbedaan antarnegara), SDGs dan Target 3.2 dengan ikon SDG resmi, peta dunia interaktif (klik negara untuk melihat profilnya; Indonesia terpilih sejak awal), lima faktor yang diteliti, temuan utama dari model terbaik (B1), kesenjangan antarkelompok pendapatan, dan keterbatasan penelitian.
+2. **Data**: kamus variabel berupa enam kartu (arti, sebaran 176 negara dengan posisi Indonesia, median, nilai terendah/tertinggi, satuan, arah yang diharapkan, kode WDI), alur 217 menjadi 176 negara beserta rinciannya, tabel data, unduh CSV.
+3. **Eksplorasi**: histogram (skala asli/log), boxplot per kelompok pendapatan atau region, statistik deskriptif, capaian Target SDG 3.2 per region, diagram pencar dengan Y, dan korelasi Pearson/Spearman.
+4. **Pemodelan**: alur pemilihan model dalam empat langkah, hasil estimasi (KPI dan interpretasinya, persamaan, uji t, koefisien), empat uji asumsi klasik, grafik diagnostik (terlipat), perbandingan empat model, dan rincian teknis pemilihan bentuk data (terlipat).
+5. **Simulasi**: penggeser prediktor atau isian dari negara, kurva prediksi dengan CI/PI, elastisitas lokal, peringatan titik balik B1.
+6. **Kepekaan**: Cook's D dan leverage. Negara bisa dikeluarkan dengan klik atau lewat skenario cepat, lalu model diestimasi ulang langsung.
+7. **Tentang**: identitas proyek, empat anggota Kelompok 11 beserta NIM, metodologi, kesimpulan, sumber data, teknologi.
 
 Filter region dan pendapatan di kanan atas hanya berlaku di halaman Data dan Eksplorasi. Model selalu diestimasi pada 176 negara.
 
@@ -51,6 +49,7 @@ Filter region dan pendapatan di kanan atas hanya berlaku di halaman Data dan Eks
 
 - **Anggota kelompok:** ubah data frame `anggota` di `ui.R` (bagian Tentang). Peran atau nama dosen belum dicantumkan; tambahkan kolom dan kartunya bila diperlukan.
 - **Data hasil Rmd:** letakkan `data_2023_bersih.xlsx` di folder `data/`. Kolom yang dibaca adalah `kode`, `negara`, `region`, `income`, dan `X1`–`X5`, `Y`.
+- **Foto:** letakkan berkas di `www/img/foto/` sesuai nama di `README.txt` folder itu; bila berkas tidak ada, panel ikon ditampilkan sebagai pengganti.
 - **Warna:** ubah `pal`, `warna_model`, dan `warna_income` di `global.R` serta variabel `:root` di `tema.css`.
 
 ## Ikon SDG

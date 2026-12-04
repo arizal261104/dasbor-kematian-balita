@@ -4019,6 +4019,9 @@
     }
   },
   "files": {
+    "README.md": {
+      "checksum": "5a9f047777bc23c32ffb16a041e2b26f"
+    },
     "app.R": {
       "checksum": "13a22b093c5676fc6a46e876647a6190"
     },
@@ -4026,19 +4029,16 @@
       "checksum": "f623bcd889d6840d7d3f1eb0d395aa47"
     },
     "global.R": {
-      "checksum": "c6bb138d577a3b2621c21448b4bdf965"
-    },
-    "README.md": {
-      "checksum": "1b57f66bff7a81cf3ea0393d4e7f201a"
+      "checksum": "3fbd8240d718b0346229017d5a674b98"
     },
     "server.R": {
-      "checksum": "f64a0721806db7c432498d2ea0845e3f"
+      "checksum": "c7eb7a83a16d38121122968b8718d99b"
     },
     "ui.R": {
-      "checksum": "619e97d913829c2bd9e966cea82b55fe"
+      "checksum": "020dbf68abfd7d45d2fdf7dfc6981362"
     },
     "www/css/tema.css": {
-      "checksum": "b02a0e0cdbaeb2d9726c7fe828283ed8"
+      "checksum": "d1dab3aa1cbc3f7fd17d818802ddcc1d"
     },
     "www/fonts/OFL-LICENSE.txt": {
       "checksum": "c8c3d03ed567ab3a6935f7cd6b99d19e"
@@ -4058,11 +4058,20 @@
     "www/fonts/open-sauce-one-latin-800-normal.woff2": {
       "checksum": "2ff4aa7db62f56af2253ce6f5074f96d"
     },
+    "www/img/foto/README.txt": {
+      "checksum": "797a9c5b1fd3afea0fd19d0f9855b3ae"
+    },
     "www/img/logo-ftmm.png": {
       "checksum": "e6d0a39121b15e5ece1c333a511d8ba9"
     },
     "www/img/logo-unair.png": {
       "checksum": "1b4c06a361e4319140e5ead58529b4e6"
+    },
+    "www/img/logo-worldbank.png": {
+      "checksum": "bf0d8941c9e44d4a5a280a167aa0afda"
+    },
+    "www/img/sdg/SUMBER.txt": {
+      "checksum": "7a6a58895c0d187277692ec2eb54299b"
     },
     "www/img/sdg/sdg-01.png": {
       "checksum": "fc973f4621b182d7691fd8a146c78271"
@@ -4115,11 +4124,8 @@
     "www/img/sdg/sdg-17.png": {
       "checksum": "82c8d7db0787dd6f17b1a32a195b2563"
     },
-    "www/img/sdg/SUMBER.txt": {
-      "checksum": "7a6a58895c0d187277692ec2eb54299b"
-    },
     "www/js/app.js": {
-      "checksum": "d5d3cd780b59d1130501e04a2cd1663c"
+      "checksum": "7175c0ac81ee329b3485e6b8eb173711"
     },
     "www/topojson/world_110m.json": {
       "checksum": "bde0749b1cd0ecf1e168ec264165e7f9"

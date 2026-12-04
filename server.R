@@ -8,12 +8,11 @@ function(input, output, session) {
   # Navigasi (tombol sidebar mengirim input$nav lewat app.js)
   # ---------------------------------------------------------------------------
   observeEvent(input$nav, {
-    halaman <- c("ringkasan", "data", "eksplorasi", "bentuk", "model", "simulator", "perbandingan", "pengaruh", "tentang")
-    if (input$nav %in% halaman) updateTabsetPanel(session, "halaman", selected = input$nav)
+    if (input$nav %in% halaman_id) updateTabsetPanel(session, "halaman", selected = input$nav)
   })
 
   # ---------------------------------------------------------------------------
-  # Ringkasan: peta interaktif dan profil negara
+  # Home: peta interaktif dan profil negara
   # ---------------------------------------------------------------------------
   satuan_pendek <- c(Y = "per 1.000 kelahiran hidup", X1 = "US$ PPP per orang", X2 = "% penduduk", X3 = "% penduduk",
                      X4 = "% anak 12–23 bln", X5 = "per 1.000 perempuan 15–19 th")
@@ -32,9 +31,7 @@ function(input, output, session) {
     tanpa_warna <- list(c(0, "rgba(0,0,0,0)"), c(1, "rgba(0,0,0,0)"))
     plot_ly(type = "choropleth", source = "peta_ring", locations = d$kode, locationmode = "ISO-3", z = z, text = hov, hoverinfo = "text",
             colorscale = skala_seq, marker = list(line = list(color = "#FFFFFF", width = 0.5)), colorbar = cb) |>
-      add_trace(type = "choropleth", locations = "IDN", locationmode = "ISO-3", z = 1, showscale = FALSE, hoverinfo = "skip",
-                colorscale = tanpa_warna, marker = list(line = list(color = pal$ink, width = 1.6))) |>
-      add_trace(type = "choropleth", locations = terpilih, locationmode = "ISO-3", z = 1, showscale = FALSE, hoverinfo = "skip",
+      add_trace(type = "choropleth", inherit = FALSE, locations = terpilih, locationmode = "ISO-3", z = 1, showscale = FALSE, hoverinfo = "skip",
                 colorscale = tanpa_warna, marker = list(line = list(color = pal$rust, width = 3.2))) |>
       layout(geo = list(projection = list(type = "natural earth"), showframe = FALSE, showcoastlines = FALSE,
                         showland = TRUE, landcolor = "#EFE6E1", showcountries = TRUE, countrycolor = "#FFFFFF",
@@ -55,7 +52,7 @@ function(input, output, session) {
   observeEvent(input$ring_negara, {
     req(input$ring_negara %in% dat$kode)
     plotlyProxy("peta_ringkasan", session) |>
-      plotlyProxyInvoke("restyle", list(locations = list(list(input$ring_negara)), z = list(list(1))), list(2))
+      plotlyProxyInvoke("restyle", list(locations = list(list(input$ring_negara)), z = list(list(1))), list(1))
   }, ignoreInit = TRUE)
 
   output$profil_negara <- renderUI({
@@ -63,13 +60,12 @@ function(input, output, session) {
     r <- dat[dat$kode == kd, ]; y <- r$Y
     urut <- sum(dat$Y < y) + 1
     banding_median <- if (abs(y / y_median - 1) < 0.05) "Hampir sama dengan" else if (y > y_median) "Lebih tinggi dari" else "Lebih rendah dari"
-    sdg <- if (y <= 25) "Sudah berada di bawah ambang SDG 3.2 (25 per 1.000)." else "Masih di atas ambang SDG 3.2 (25 per 1.000)."
-    nilai_txt <- function(k) switch(k, X1 = paste0("US$", fmt(r$X1, 0)), X5 = fmt(r$X5, 1), paste0(fmt(r[[k]], 1), "%"))
+    sdg <- sprintf(if (y <= ambang_sdg) "Sudah berada di bawah ambang SDG 3.2 (%d per 1.000)." else "Masih di atas ambang SDG 3.2 (%d per 1.000).", ambang_sdg)
     baris <- lapply(c("X1", "X2", "X3", "X4", "X5"), function(k) {
       p <- persentil(k, r[[k]])
       div(class = "pf-baris", span(class = "pf-nama", kamus$pendek[kamus$kode == k]),
           div(class = "pf-trek", span(style = sprintf("width:%.0f%%", 100 * p))),
-          span(class = "pf-nilai", nilai_txt(k), if (k == "X5") tags$small("per 1.000")))
+          span(class = "pf-nilai", fmt_nilai(k, r[[k]]), if (k == "X5") tags$small("per 1.000")))
     })
     tagList(
       div(div(class = "profil-nama", r$negara),
@@ -141,40 +137,93 @@ function(input, output, session) {
   # ---------------------------------------------------------------------------
   # Halaman Eksplorasi
   # ---------------------------------------------------------------------------
-  output$plot_dist <- renderPlotly({
+  output$plot_hist <- renderPlotly({
     d <- data_f(); cukup(d)
     v <- input$eks_var; nilai <- d[[v]]
     if (input$eks_skala == "log") nilai <- log(nilai)
     lab <- paste0(if (input$eks_skala == "log") "ln " else "", nama_var(v))
-    if (input$eks_mode == "hist") {
-      h <- hist(nilai, breaks = 24, plot = FALSE)
-      rentang <- sprintf("%s\u2013%s", fmt(head(h$breaks, -1), 2), fmt(h$breaks[-1], 2))
-      p <- plot_ly(x = h$mids, y = h$counts, type = "bar", width = diff(h$breaks) * 0.94, name = lab, customdata = rentang,
-                   marker = list(color = pal$rust, line = list(color = "#FFFFFF", width = 1)),
-                   hovertemplate = paste0(lab, ": %{customdata}<br>Jumlah negara: %{y}<extra></extra>"))
-      gaya(p, x = sumbu(lab), y = sumbu("Jumlah negara", dtick = max(1, ceiling(max(h$counts) / 6)), rangemode = "tozero"),
-           legenda = FALSE)
-    } else {
-      p <- plot_ly()
-      for (g in lab_income) {
-        sel <- d$income_id == g
-        if (!any(sel)) next
-        p <- add_trace(p, y = nilai[sel], x = rep(g, sum(sel)), type = "box", name = g, boxpoints = "all",
-                       jitter = 0.4, pointpos = 0, text = d$negara[sel], fillcolor = paste0(warna_income[[g]], "33"),
-                       line = list(color = warna_income[[g]], width = 2),
-                       marker = list(color = warna_income[[g]], size = 7, opacity = 0.75, line = list(color = "#FFFFFF", width = 1)),
-                       hovertemplate = paste0("%{text}<br>", lab, ": %{y:.2f}<extra></extra>"))
-      }
-      gaya(p, x = sumbu("Kelompok pendapatan", categoryorder = "array", categoryarray = lab_income),
-           y = sumbu(lab), legenda = FALSE)
-    }
+    h <- hist(nilai, breaks = 24, plot = FALSE)
+    rentang <- sprintf("%s\u2013%s", fmt(head(h$breaks, -1), 2), fmt(h$breaks[-1], 2))
+    garis <- function(x, warna, dash) list(type = "line", x0 = x, x1 = x, y0 = 0, y1 = 1, yref = "paper", line = list(color = warna, width = 2, dash = dash))
+    plot_ly(x = h$mids, y = h$counts, type = "bar", customdata = rentang,
+            marker = list(color = pal$rust, line = list(color = "#FFFFFF", width = 1)),
+            hovertemplate = paste0(lab, ": %{customdata}<br>Jumlah negara: %{y}<extra></extra>")) |>
+      gaya(x = sumbu(lab), y = sumbu("Jumlah negara", dtick = max(1, ceiling(max(h$counts) / 6)), rangemode = "tozero"),
+           legenda = FALSE, bargap = 0.06,
+           shapes = list(garis(mean(nilai), pal$ink, "dot"), garis(median(nilai), "#00879E", "solid")),
+           annotations = list(list(x = 1, y = 1, xref = "paper", yref = "paper", xanchor = "right", yanchor = "top", showarrow = FALSE, align = "right",
+                                   text = "<span style='color:#00879E'>\u2014 median</span>   <span style='color:#2A1A16'>\u00b7\u00b7\u00b7 rata-rata</span>",
+                                   font = list(size = 11))))
   })
-  output$teks_dist <- renderUI({
+  output$teks_hist <- renderUI({
     d <- data_f(); req(nrow(d) >= 3)
     v <- input$eks_var; nilai <- if (input$eks_skala == "log") log(d[[v]]) else d[[v]]
     s <- skew(nilai)
     arah <- if (abs(s) < 0.5) "hampir simetris" else if (s > 0) "miring ke kanan" else "miring ke kiri"
-    HTML(sprintf("Skewness <b>%s</b> (%s), median %s, n = %d.", fmt_min(s, 2), arah, fmt(median(nilai), 2), nrow(d)))
+    HTML(sprintf("Skewness <b>%s</b> (%s). Rata-rata %s dan median %s; n = %d.", fmt_min(s, 2), arah, fmt(mean(nilai), 2), fmt(median(nilai), 2), nrow(d)))
+  })
+
+  output$plot_box <- renderPlotly({
+    d <- data_f(); cukup(d)
+    v <- input$box_var; kel <- input$box_kel
+    grup <- if (kel == "income_id") lab_income else sort(unique(dat$region_id))
+    warna <- if (kel == "income_id") warna_income else setNames(rep(pal$rust, length(grup)), grup)
+    p <- plot_ly()
+    for (g in grup) {
+      sel <- as.character(d[[kel]]) == g
+      if (!any(sel)) next
+      p <- add_trace(p, y = d[[v]][sel], x = rep(g, sum(sel)), type = "box", name = g, boxpoints = "all",
+                     jitter = 0.4, pointpos = 0, text = d$negara[sel], fillcolor = paste0(warna[[g]], "33"),
+                     line = list(color = warna[[g]], width = 2),
+                     marker = list(color = warna[[g]], size = 6, opacity = 0.75, line = list(color = "#FFFFFF", width = 1)),
+                     hovertemplate = paste0("%{text}<br>", nama_var(v), ": %{y:,.1f}<extra></extra>"))
+    }
+    gaya(p, x = sumbu(NULL, categoryorder = "array", categoryarray = grup, tickangle = if (kel == "region_id") -25 else 0),
+         y = sumbu(nama_var(v), type = if (peta_log[[v]]) "log" else "linear"), legenda = FALSE)
+  })
+  output$teks_box <- renderUI({
+    d <- data_f(); req(nrow(d) >= 3)
+    v <- input$box_var; kel <- input$box_kel
+    med <- tapply(d[[v]], as.character(d[[kel]]), median)
+    HTML(sprintf("Median tertinggi: <b>%s</b> (%s); terendah: <b>%s</b> (%s).%s", names(which.max(med)), fmt_nilai(v, max(med)),
+                 names(which.min(med)), fmt_nilai(v, min(med)), if (peta_log[[v]]) " Sumbu tegak berskala log." else ""))
+  })
+
+  output$tabel_deskriptif <- renderReactable({
+    d <- data_f(); cukup(d)
+    t <- do.call(rbind, lapply(vars, function(v) {
+      x <- d[[v]]; q <- quantile(x, c(0.25, 0.75), names = FALSE)
+      data.frame(var = v, Rata = mean(x), Median = median(x), SD = sd(x), Min = min(x), Q1 = q[1], Q3 = q[2], Maks = max(x), Skew = skew(x))
+    }))
+    t$var <- label_var[t$var]
+    angka <- function(nama, d = 1) colDef(name = nama, align = "right", minWidth = 64, cell = function(v) fmt(v, d))
+    reactable(t, sortable = FALSE, compact = TRUE, columns = list(
+      var = colDef(name = "Variabel", minWidth = 150, style = list(fontWeight = 600)),
+      Rata = angka("Rata-rata"), Median = angka("Median"), SD = angka("Simp. baku"), Min = angka("Min"),
+      Q1 = angka("Q1"), Q3 = angka("Q3"), Maks = angka("Maks"), Skew = angka("Skewness", 2)))
+  })
+
+  ringkas_region <- reactive({
+    d <- data_f(); cukup(d)
+    t <- do.call(rbind, lapply(split(d, d$region_id), function(x)
+      data.frame(region = x$region_id[1], n = nrow(x), capai = sum(x$Y <= ambang_sdg), median = median(x$Y))))
+    t[order(t$capai / t$n), ]
+  })
+  output$plot_region <- renderPlotly({
+    t <- ringkas_region()
+    teks <- sprintf("<b>%s</b><br>%d dari %d negara \u2264 %d<br>Median kematian balita: %s", t$region, t$capai, t$n, ambang_sdg, fmt(t$median, 1))
+    plot_ly(y = t$region, x = 100 * t$capai / t$n, type = "bar", orientation = "h", name = "Sudah \u2264 25",
+            marker = list(color = pal$good), text = sprintf("%d/%d", t$capai, t$n), textposition = "inside",
+            insidetextanchor = "start", textfont = list(color = "#FFFFFF", size = 11),
+            hovertext = teks, hoverinfo = "text") |>
+      add_trace(x = 100 * (t$n - t$capai) / t$n, name = "Masih > 25", marker = list(color = "#E7D9D3"), text = "", hovertext = teks) |>
+      gaya(x = sumbu("Persentase negara (%)", range = c(0, 100), ticksuffix = "%"),
+           y = sumbu(NULL, categoryorder = "array", categoryarray = t$region), barmode = "stack")
+  })
+  output$teks_region <- renderUI({
+    t <- ringkas_region(); terendah <- t[1, ]
+    HTML(sprintf("Bagian negara yang sudah mencapai ≤ %d per 1.000. Capaian terendah di <b>%s</b>: %d dari %d negara (median %s).",
+                 ambang_sdg, terendah$region, terendah$capai, terendah$n, fmt(terendah$median, 1)))
   })
 
   skala_scatter <- reactive({
@@ -233,26 +282,6 @@ function(input, output, session) {
     r <- m["Y", -1]; kuat <- names(which.max(abs(r)))
     HTML(sprintf("Terkuat dengan Y: <b>%s</b> (r = %s). Pasangan prediktor X2\u2013X3: r = %s.",
                  nama_var(kuat), fmt_min(r[[kuat]], 2), fmt_min(m["X2", "X3"], 2)))
-  })
-
-  output$plot_peta <- renderPlotly({
-    d <- data_f(); v <- input$eks_peta
-    z <- d[[v]]; cb <- list(thickness = 10, len = 0.7, outlinewidth = 0, tickfont = list(size = 10, color = pal$muted),
-                            title = list(text = v, font = list(size = 11, color = pal$muted)))
-    if (v == "X1") {
-      z <- log10(z); tv <- c(50, 100, 300, 1000, 3000, 10000)
-      cb$tickvals <- log10(tv); cb$ticktext <- fmt(tv, 0)
-    }
-    plot_ly(type = "choropleth", locations = d$kode, locationmode = "ISO-3", z = z, text = d$negara,
-            customdata = d[[v]], colorscale = skala_seq, marker = list(line = list(color = "#FFFFFF", width = 0.5)),
-            colorbar = cb, hovertemplate = paste0("<b>%{text}</b><br>", nama_var(v), ": %{customdata:,.1f}<extra></extra>")) |>
-      layout(geo = list(projection = list(type = "natural earth"), showframe = FALSE, showcoastlines = FALSE,
-                        showland = TRUE, landcolor = "#EFE6E1", showcountries = TRUE, countrycolor = "#FFFFFF",
-                        showocean = FALSE, bgcolor = "rgba(0,0,0,0)", lataxis = list(range = c(-58, 85))),
-             margin = list(l = 0, r = 0, t = 0, b = 0), paper_bgcolor = "rgba(0,0,0,0)", separators = ",.",
-             font = list(family = huruf, color = pal$ink),
-             hoverlabel = list(bgcolor = pal$ink, font = list(family = huruf, color = "#FFFFFF"))) |>
-      config(displaylogo = FALSE, displayModeBar = FALSE, topojsonURL = "topojson/")
   })
 
   # ---------------------------------------------------------------------------
@@ -403,9 +432,9 @@ function(input, output, session) {
   }
 
   # ---------------------------------------------------------------------------
-  # Halaman Model
+  # Halaman Pemodelan: estimasi model
   # ---------------------------------------------------------------------------
-  model_aktif <- reactive(if (is.null(input$model_pilih)) "RLB" else input$model_pilih)
+  model_aktif <- reactive(if (is.null(input$model_pilih)) "B1" else input$model_pilih)
   koef_tabel <- reactive({
     k <- model_aktif(); m <- model[[k]]; s <- summary(m)$coefficients; ci <- confint(m, level = 1 - alpha)
     data.frame(param = rownames(s), est = s[, 1], se = s[, 2], t = s[, 3], p = s[, 4], lo = ci[, 1], hi = ci[, 2],
@@ -426,38 +455,38 @@ function(input, output, session) {
             div(tags$b(paste0(k, " \u00b7 ", info_model[k, "judul"])), span(info_model[k, "peran"]))),
         item("R\u00b2", fmt(b$R2, 4)), item("R\u00b2 adj.", fmt(b$R2_adj, 4)), item("RSE", fmt(b$RSE, 4)),
         item("F simultan", fmt(b$F, 2), paste("p =", fmt_p(b$F_p))),
-        item("n / parameter", sprintf("%d / %d", n_obs, b$k)))
+        item("Obs. / parameter", sprintf("%d / %d", n_obs, b$k)))
   })
   output$model_tafsir <- renderUI({
-    k <- model_aktif(); b <- banding[k, ]
-    sel <- 100 * (b$R2 - b$R2_adj)
+    k <- model_aktif(); b <- banding[k, ]; m <- model[[k]]
+    df1 <- b$k - 1; df2 <- df.residual(m); sel <- 100 * (b$R2 - b$R2_adj); rasio <- n_obs / b$k
     item <- function(ikon, nama, nilai, isi, vonis = NULL, waspada = FALSE)
       div(class = "tafsir-item",
           div(class = "tafsir-atas", ikon_tile(ikon), div(span(class = "tafsir-nama", nama), span(class = "tafsir-nilai", nilai))),
           p(HTML(isi)),
           if (!is.null(vonis)) span(class = paste("tafsir-vonis", if (waspada) "waspada" else "baik"), icon(if (waspada) "triangle-exclamation" else "check"), vonis))
-    rasio <- n_obs / b$k
     div(class = "kartu tafsir",
         div(class = "kartu-kepala", div(h3(class = "kartu-judul", "Interpretasi nilai statistik"),
-            p(class = "kartu-sub", sprintf("Penjelasan nilai statistik model %s dengan bahasa sederhana. ln Y adalah logaritma natural angka kematian balita.", k)))),
+            p(class = "kartu-sub", sprintf("Arti setiap ukuran kebaikan model %s. Respons model adalah ln Y, yaitu logaritma natural angka kematian balita.", k)))),
         div(class = "tafsir-grid",
-            item("chart-pie", "R²", fmt(b$R2, 4),
-                 sprintf("Model menjelaskan sekitar <b>%s%%</b> variasi angka kematian balita antarnegara (skala log). Sisanya, %s%%, dipengaruhi faktor lain di luar model.",
+            item("chart-pie", "Koefisien determinasi (R²)", fmt(b$R2, 4),
+                 sprintf("Model menjelaskan <b>%s%%</b> variasi ln Y antarnegara. Sisanya, %s%%, tidak dijelaskan oleh model, yaitu pengaruh faktor di luar model dan variasi acak.",
                          fmt(100 * b$R2, 1), fmt(100 - 100 * b$R2, 1))),
-            item("sliders", "R² adj.", fmt(b$R2_adj, 4),
-                 sprintf("R² yang disesuaikan dengan jumlah prediktor (%d suku). Selisihnya dengan R² hanya <b>%s poin persentase</b>, %s",
-                         b$k - 1, fmt(sel, 2),
-                         if (sel < 2) "sehingga penambahan prediktor tidak menaikkan R\u00b2 secara semu." else "cukup besar; sebagian kenaikan R² mungkin hanya akibat penambahan prediktor.")),
-            item("ruler", "RSE", fmt(b$RSE, 4),
-                 sprintf("Simpangan baku residual pada skala ln Y. Pada skala asli, nilai prediksi umumnya berbeda sekitar <b>%s kali</b> (lebih tinggi atau lebih rendah) dari nilai aktual. Semakin kecil, semakin baik.",
-                         fmt(exp(b$RSE), 2))),
-            item("flask", "F simultan", fmt(b$F, 2),
-                 sprintf("Menguji apakah minimal satu prediktor berpengaruh terhadap ln Y. Nilai p = %s, %s", fmt_p(b$F_p),
-                         if (b$F_p < alpha) "jauh di bawah 0,05, sehingga model signifikan secara simultan dan lebih baik daripada model tanpa prediktor." else "tidak di bawah 0,05, sehingga model belum terbukti lebih baik daripada model tanpa prediktor."),
+            item("sliders", "R² terkoreksi", fmt(b$R2_adj, 4),
+                 sprintf("R² yang dikoreksi menurut banyaknya suku prediktor (%d). Selisihnya dengan R² hanya <b>%s poin persentase</b>, %s",
+                         df1, fmt(sel, 2),
+                         if (sel < 2) "sehingga tingginya R² bukan akibat banyaknya prediktor." else "sehingga sebagian R² mungkin hanya akibat banyaknya prediktor.")),
+            item("ruler", "Galat baku residual (RSE)", fmt(b$RSE, 4),
+                 sprintf("Simpangan baku residual pada skala ln Y. Pada skala asli, nilai aktual umumnya berada dalam faktor pengali sekitar <b>%s</b> dari nilai prediksi (sekitar %s%% di atas atau di bawahnya). Semakin kecil, semakin tepat.",
+                         fmt(exp(b$RSE), 2), fmt(100 * (exp(b$RSE) - 1), 0))),
+            item("flask", "Uji simultan (F)", fmt(b$F, 2),
+                 sprintf("H<sub>0</sub>: seluruh koefisien prediktor bernilai nol. Dengan derajat bebas (%d; %d), p = %s %s",
+                         df1, df2, fmt_p(b$F_p),
+                         if (b$F_p < alpha) "< 0,05, sehingga H<sub>0</sub> ditolak: prediktor secara bersama-sama berpengaruh signifikan terhadap ln Y." else "≥ 0,05, sehingga H<sub>0</sub> gagal ditolak."),
                  if (b$F_p < alpha) "Signifikan" else "Tidak signifikan", waspada = b$F_p >= alpha),
-            item("hashtag", "n / parameter", sprintf("%d / %d", n_obs, b$k),
-                 sprintf("%d negara digunakan untuk menaksir %d parameter (termasuk intersep), atau sekitar <b>%s observasi per parameter</b>, dengan derajat bebas residual %d. Sebagai acuan umum, 10–15 observasi per parameter sudah memadai.",
-                         n_obs, b$k, fmt(rasio, 1), n_obs - b$k),
+            item("hashtag", "Observasi per parameter", sprintf("%d / %d", n_obs, b$k),
+                 sprintf("%d negara dipakai untuk mengestimasi %d parameter (termasuk intersep), atau sekitar <b>%s observasi per parameter</b>, dengan derajat bebas residual %d. Sebagai acuan umum, 10–15 observasi per parameter sudah memadai.",
+                         n_obs, b$k, fmt(rasio, 1), df2),
                  if (rasio >= 10) "Memadai" else "Terbatas", waspada = rasio < 10)))
   })
   output$model_persamaan <- renderUI({
@@ -467,7 +496,7 @@ function(input, output, session) {
       v <- t$est[i]
       sprintf("<span class='suku'>%s %s\u00b7%s</span>", if (v < 0) "\u2212" else "+", angka(abs(v)), nama_param(t$param[i]))
     }, character(1))
-    catatan_pusat <- if (k != "RLB") "<p class='persamaan-catatan'>\u1D9C = dipusatkan pada rata-rata 176 negara (X \u2212 X\u0304).</p>" else ""
+    catatan_pusat <- if (k != "RLB") sprintf("<p class='persamaan-catatan'>\u1D9C = dipusatkan pada rata-rata %d negara (X \u2212 X\u0304).</p>", n_obs) else ""
     HTML(sprintf("<div class='persamaan'><span class='persamaan-kiri'>ln \u0176 =</span> <span class='suku'>%s</span> %s</div>%s",
                  angka(t$est[1]), paste(suku, collapse = " "), catatan_pusat))
   })
@@ -491,7 +520,7 @@ function(input, output, session) {
              list(type = "line", x0 = 0, x1 = 0, y0 = 0, y1 = 1, yref = "paper", line = list(color = pal$ink, width = 1))))
   })
   output$tabel_koef <- renderReactable({
-    t <- koef_tabel(); k <- model_aktif()
+    t <- koef_tabel()
     t$param <- nama_param(t$param)
     angka_ci <- function(v) {
       if (abs(v) < 1e-6) return(gsub(".", ",", formatC(v, format = "e", digits = 2), fixed = TRUE))
@@ -507,14 +536,11 @@ function(input, output, session) {
                   cell = function(v, i) paste0("[", angka_ci(t$lo[i]), "; ", angka_ci(t$hi[i]), "]")),
       hi = colDef(show = FALSE),
       p = colDef(name = "p", align = "right", minWidth = 80, cell = function(v) span(class = if (v < alpha) "teks-ok" else "teks-redup", fmt_p(v))))
-    if (k == "RLB") {
-      t$efek <- NA_real_
-      t$efek[t$param == "ln X1"] <- 100 * (1.01^t$est[t$param == "ln X1"] - 1)
-      t$efek[t$param == "ln X5"] <- 100 * (1.01^t$est[t$param == "ln X5"] - 1)
-      for (v in c("X2", "X3", "X4")) t$efek[t$param == v] <- 100 * (exp(t$est[t$param == v]) - 1)
-      kol$efek <- colDef(name = "Efek pada Y", align = "right", minWidth = 92,
-                         cell = function(v) if (is.na(v)) "\u2014" else paste0(fmt_tanda(v, 2), "%"))
-    }
+    # Efek pada Y asli: suku ln (per kenaikan 1%) dan X2-X4 (per kenaikan 1 poin persen); suku X1 dan kuadrat tidak tunggal
+    suku <- sub("\u1D9C$", "", t$param)
+    t$efek <- ifelse(suku %in% c("ln X1", "ln X5"), 100 * (1.01^t$est - 1), ifelse(suku %in% c("X2", "X3", "X4"), 100 * (exp(t$est) - 1), NA))
+    kol$efek <- colDef(name = "Efek pada Y", align = "right", minWidth = 92,
+                       cell = function(v) if (is.na(v)) "\u2014" else paste0(fmt_tanda(v, 2), "%"))
     urutan <- intersect(c("param", "est", "lo", "p", "efek", "se", "t", "hi"), names(t))
     reactable(t[, urutan], defaultColDef = colDef(minWidth = 64), sortable = FALSE, columns = kol[urutan], compact = TRUE)
   })
@@ -625,7 +651,6 @@ function(input, output, session) {
   output$sim_kartu <- renderUI({
     p <- profil_d(); mods <- input$sim_model; req(length(mods) > 0)
     nd0 <- siapkan_profil(p$X1, p$X2, p$X3, p$X4, p$X5); aktual <- negara_cocok()
-    batas_lev <- 2 * 6 / n_obs
     div(class = "prediksi-baris", lapply(mods, function(k) {
       pr <- prediksi(k, nd0); e <- elastisitas(k, p$X1)
       lev_tinggi <- pr$lev > 2 * length(coef(model[[k]])) / n_obs
@@ -654,28 +679,27 @@ function(input, output, session) {
   })
 
   # ---------------------------------------------------------------------------
-  # Halaman Perbandingan
+  # Halaman Pemodelan: perbandingan model
   # ---------------------------------------------------------------------------
   output$tabel_banding <- renderReactable({
     t <- banding; rownames(t) <- NULL; t$model <- paste0(t$kode, " \u00b7 ", info_model[t$kode, "judul"])
     sorot <- function(kol, fungsi = which.min) function(value, index)
       if (index == fungsi(t[[kol]])) list(background = "#FBE3D8", fontWeight = 700)
     p_sel <- function(value) span(class = if (value >= alpha) "teks-ok" else "teks-gagal", fmt_p(value))
-    reactable(t[, c("model", "k", "SSE", "R2_adj", "AIC", "BIC", "CV", "SW_p", "BP_p", "RESET_p", "VIF_maks", "Cook_maks", "Cook_negara")],
-              sortable = TRUE, defaultColDef = colDef(minWidth = 64), columns = list(
+    t <- t[match(urut_model, t$kode), ]
+    reactable(t[, c("model", "k", "R2", "R2_adj", "AIC", "BIC", "CV", "SW_p", "BP_p", "RESET_p", "VIF_maks")],
+              sortable = FALSE, defaultColDef = colDef(minWidth = 64), columns = list(
                 model = colDef(name = "Model", minWidth = 180, cell = function(v, i)
                   span(class = "sel-model", span(class = "titik-model", style = sprintf("background:%s", warna_model[[t$kode[i]]])), v)),
                 k = colDef(name = "k", width = 44, align = "center"),
-                SSE = colDef(cell = function(v) fmt(v, 2), style = sorot("SSE")),
+                R2 = colDef(name = "R\u00b2", cell = function(v) fmt(v, 4), style = sorot("R2", which.max)),
                 R2_adj = colDef(name = "R\u00b2 adj.", cell = function(v) fmt(v, 4), style = sorot("R2_adj", which.max)),
                 AIC = colDef(cell = function(v) fmt(v, 1), style = sorot("AIC")),
                 BIC = colDef(cell = function(v) fmt(v, 1), style = sorot("BIC")),
                 CV = colDef(name = "CV ln Y", cell = function(v) fmt(v, 4), style = sorot("CV")),
                 SW_p = colDef(name = "SW p", cell = p_sel), BP_p = colDef(name = "BP p", cell = p_sel),
                 RESET_p = colDef(name = "RESET p", cell = p_sel),
-                VIF_maks = colDef(name = "VIF maks", cell = function(v) fmt(v, 2)),
-                Cook_maks = colDef(name = "Cook maks", minWidth = 96, cell = function(v, i) paste0(fmt(v, 3), " \u00b7 ", t$Cook_negara[i])),
-                Cook_negara = colDef(show = FALSE)))
+                VIF_maks = colDef(name = "VIF maks", cell = function(v) fmt(v, 2))))
   })
   output$plot_cv <- renderPlotly({
     t <- banding[order(banding$CV, decreasing = TRUE), ]
@@ -685,21 +709,6 @@ function(input, output, session) {
             hovertemplate = "<b>%{y}</b><br>CV-RMSE ln Y = %{x:.4f}<extra></extra>") |>
       gaya(x = sumbu("RMSE validasi silang (skala ln Y)", range = c(0, max(t$CV) * 1.15)),
            y = sumbu(NULL, categoryorder = "array", categoryarray = t$kode), legenda = FALSE)
-  })
-  output$plot_ic <- renderPlotly({
-    t <- banding[order(banding$AIC, decreasing = TRUE), ]
-    seg_x <- unlist(lapply(seq_len(nrow(t)), function(i) c(t$AIC[i], t$BIC[i], NA)))
-    seg_y <- unlist(lapply(seq_len(nrow(t)), function(i) c(t$kode[i], t$kode[i], NA)))
-    plot_ly() |>
-      add_trace(x = seg_x, y = seg_y, type = "scatter", mode = "lines", line = list(color = "#E3D5CF", width = 3),
-                hoverinfo = "skip", showlegend = FALSE) |>
-      add_trace(x = t$AIC, y = t$kode, type = "scatter", mode = "markers", name = "AIC",
-                marker = list(color = pal$rust_d, size = 12, line = list(color = "#FFFFFF", width = 2)),
-                hovertemplate = "<b>%{y}</b><br>AIC = %{x:.1f}<extra></extra>") |>
-      add_trace(x = t$BIC, y = t$kode, type = "scatter", mode = "markers", name = "BIC",
-                marker = list(color = "#00879E", size = 12, symbol = "diamond", line = list(color = "#FFFFFF", width = 2)),
-                hovertemplate = "<b>%{y}</b><br>BIC = %{x:.1f}<extra></extra>") |>
-      gaya(x = sumbu("Nilai kriteria (makin kecil makin baik)"), y = sumbu(NULL, categoryorder = "array", categoryarray = t$kode))
   })
   output$tabel_uji_f <- renderReactable({
     reactable(tab_uji_f, sortable = FALSE, compact = TRUE, defaultColDef = colDef(minWidth = 60), columns = list(
@@ -723,15 +732,13 @@ function(input, output, session) {
   # ---------------------------------------------------------------------------
   # Halaman Pengaruh
   # ---------------------------------------------------------------------------
-  peng_model <- reactive(if (is.null(input$peng_model)) "RLB" else input$peng_model)
+  peng_model <- reactive(if (is.null(input$peng_model)) "B1" else input$peng_model)
   keluar <- reactive(if (is.null(input$peng_keluar)) character(0) else input$peng_keluar)
   atur_keluar <- function(kode) updateSelectizeInput(session, "peng_keluar", selected = kode)
   observeEvent(input$peng_semua, atur_keluar(character(0)))
-  observeEvent(input$peng_mne, atur_keluar("MNE"))
-  observeEvent(input$peng_usa, atur_keluar("USA"))
-  observeEvent(input$peng_top3, {
-    cd <- diag_model[[peng_model()]]; atur_keluar(cd$kode[order(cd$cook, decreasing = TRUE)[1:3]])
-  })
+  teratas <- function(n) { cd <- diag_model[[peng_model()]]; cd$kode[order(cd$cook, decreasing = TRUE)[seq_len(n)]] }
+  observeEvent(input$peng_top1, atur_keluar(teratas(1)))
+  observeEvent(input$peng_top3, atur_keluar(teratas(3)))
   observeEvent(input$peng_4n, {
     cd <- diag_model[[peng_model()]]; atur_keluar(cd$kode[cd$cook > 4 / n_obs])
   })
@@ -781,8 +788,9 @@ function(input, output, session) {
   })
   output$teks_cook <- renderUI({
     cd <- diag_model[[peng_model()]]
-    HTML(sprintf("30 negara dengan D terbesar dari 176. Garis putus = 4/n = %s; %d negara melewatinya. Maksimum %s (%s), jauh di bawah 1.",
-                 fmt(4 / n_obs, 4), sum(cd$cook > 4 / n_obs), fmt(max(cd$cook), 3), cd$negara[which.max(cd$cook)]))
+    HTML(sprintf("30 negara dengan D terbesar dari %d. Garis putus = 4/n = %s; %d negara melewatinya. Maksimum %s (%s), %s 1.",
+                 n_obs, fmt(4 / n_obs, 4), sum(cd$cook > 4 / n_obs), fmt(max(cd$cook), 3), cd$negara[which.max(cd$cook)],
+                 if (max(cd$cook) < 1) "masih di bawah batas" else "melewati batas"))
   })
   output$plot_cook <- renderPlotly({
     k <- peng_model(); cd <- diag_model[[k]]; ex <- keluar()
@@ -840,7 +848,8 @@ function(input, output, session) {
   })
   output$peng_teks <- renderUI({
     r <- refit()
-    if (!length(r$ex)) return(p("Belum ada negara yang dikeluarkan. Pilih skenario cepat, cari negara, atau klik titik di grafik."))
+    if (!length(r$ex)) return(p(sprintf("Belum ada negara yang dikeluarkan. Negara paling berpengaruh pada model %s adalah %s. Pilih skenario cepat, cari negara, atau klik titik di grafik.",
+                                       r$k, dat$negara[dat$kode == teratas(1)])))
     a <- summary(model[[r$k]])$coefficients; b <- summary(r$m)$coefficients
     berubah <- rownames(a)[(a[, 4] < alpha) != (b[, 4] < alpha)]
     ua <- ukuran(model[[r$k]], r$k); ub <- ukuran(r$m, r$k)
@@ -850,46 +859,38 @@ function(input, output, session) {
                                           paste(nama_param(berubah), collapse = ", ")))
         else "Tidak ada suku yang berubah status signifikansinya: kesimpulan model tahan terhadap pengecualian ini."),
       p(sprintf("RESET p berubah dari %s menjadi %s.", fmt_p(ua$RESET_p), fmt_p(ub$RESET_p))),
-      p(class = "kartu-catatan", "Mengeluarkan negara hanya untuk uji kepekaan. Analisis utama tetap memakai 176 negara karena nilai ekstrem itu data nyata."))
+      p(class = "kartu-catatan", sprintf("Mengeluarkan negara hanya untuk uji kepekaan. Analisis utama tetap memakai %d negara karena nilai ekstrem itu data nyata.", n_obs)))
   })
 
   # ---------------------------------------------------------------------------
   # Panduan per halaman
   # ---------------------------------------------------------------------------
   isi_panduan <- list(
-    ringkasan = c("Pilih variabel di atas peta (kematian balita, belanja kesehatan, dan lainnya), lalu klik negara untuk melihat profilnya.",
-                  "Profil juga bisa dipilih lewat kotak pencarian negara di samping peta. Indonesia terpilih sejak awal.",
-                  "Bagian SDGs menjelaskan Target 3.2 dan capaian negara dalam data. Temuan utama ditulis dengan bahasa sederhana; tombol di tiap kartu membuka halaman hasil terkait.",
-                  "Hasil estimasi, uji asumsi, dan akurasi model tersedia di halaman Model dan Banding."),
-    data = c("Kamus variabel menjelaskan arti, satuan, median, rentang, kode WDI, dan bentuk tiap variabel di model.",
+    home = c("Pilih variabel di atas peta, lalu klik negara untuk melihat profilnya. Profil juga bisa dipilih lewat kotak pencarian di samping peta.",
+             "Bagian Konteks dan SDGs menjelaskan arti angka kematian balita dan Target 3.2.",
+             "Temuan utama ditulis dengan bahasa sederhana; tombol di tiap kartu membuka halaman hasil terkait."),
+    data = c("Kamus variabel menjelaskan arti, satuan, sebaran, posisi Indonesia, dan kode WDI tiap variabel.",
              "Gunakan filter region dan pendapatan di kanan atas untuk menyaring tabel.",
              "Kotak pencarian menerima nama negara atau kode ISO3. Tombol CSV mengunduh data sesuai filter atau data lengkap."),
-    eksplorasi = c("Ganti variabel dan skala (asli/log) untuk melihat efek transformasi pada kemiringan.",
-                   "Pada grafik hubungan, selisih besar antara Pearson dan Spearman menandakan hubungan melengkung.",
-                   "Klik legenda untuk menyembunyikan kelompok pendapatan tertentu."),
-    bentuk = c("Langkah A–D: bentuk X5, kombinasi skala Y dan X1 (kartu M1–M4), transformasi lain, lalu delapan kombinasi akhir.",
-               "Klik salah satu kartu M1–M4 untuk melihat diagnostik residualnya.",
-               "AIC model ln Y sudah dikoreksi Jacobian hanya pada perbandingan dengan model Y asli (M1–M4)."),
-    model = c("Pilih model di kanan atas: B0, RLB, A1, atau B1.",
-              "Kartu “Interpretasi nilai statistik” menjelaskan R², R² adj., RSE, F simultan, dan n/parameter dengan bahasa sederhana.",
-              "Batang uji t yang keluar dari pita abu-abu berarti signifikan pada α = 0,05. Kartu asumsi memberi status terpenuhi atau tidak."),
+    eksplorasi = c("Histogram menunjukkan bentuk sebaran; ganti skala ke log untuk melihat efek transformasi.",
+                   "Boxplot membandingkan sebaran antarkelompok pendapatan atau region.",
+                   "Pada grafik hubungan, selisih besar antara Pearson dan Spearman menandakan hubungan melengkung. Filter di kanan atas berlaku di seluruh halaman ini."),
+    pemodelan = c("Bagian atas merangkum empat langkah pemilihan model hingga B1 terpilih.",
+                  "Pilih model (B1, A1, RLB, B0) untuk melihat ukuran kebaikan, koefisien, dan empat uji asumsi klasiknya.",
+                  "Rincian teknis (bentuk data, delapan kombinasi, uji F, kandidat yang ditolak) dapat dibuka di bagian paling bawah."),
     simulator = c("Pilih negara untuk mengisi semua penggeser, atau atur sendiri.",
-                  "Pita warna adalah CI 95% rata-rata kondisional; centang PI untuk interval satu negara.",
-                  "Area berarsir menandai wilayah di atas titik balik B1 yang tidak boleh diekstrapolasi (12 negara)."),
-    perbandingan = c("Bagian atas merangkum akurasi: R² tiap model dan titik balik B1.",
-                     "Uji F hanya dibaca di dalam pasangan (RLB→A1 dan B0→B1). Lintas pasangan memakai AIC, BIC, dan CV.",
-                     "Sorotan di tabel menandai nilai terbaik per kolom."),
+                  "Pita warna adalah interval kepercayaan 95%; centang interval prediksi untuk ketidakpastian satu negara.",
+                  sprintf("Area berarsir menandai wilayah di atas titik balik B1 (%s; %d negara) yang tidak ditafsirkan.", fmt_usd(titik_balik_B1), n_atas_B1)),
     pengaruh = c("Klik titik di grafik untuk mengeluarkan atau memasukkan kembali negara.",
-                 "Skenario cepat mereplikasi uji kepekaan di laporan (Bab 10.2 dan 17.2).",
+                 "Skenario cepat mengikuti uji kepekaan di laporan (Bab 10.2 dan 17.2).",
                  "Kartu bertanda oranye menunjukkan kesimpulan yang berubah."),
-    tentang = c("Identitas proyek, anggota Kelompok 11 beserta NIM, metodologi singkat, dan sumber data.",
+    tentang = c("Identitas proyek, anggota Kelompok 11 beserta NIM, langkah analisis, kesimpulan, dan sumber data.",
                 "Rincian lengkap perhitungan ada di laporan Rmd dan PDF.")
   )
   output$panduan_isi <- renderUI({
-    h <- if (is.null(input$nav)) "ringkasan" else input$nav
-    judul <- c(ringkasan = "Ringkasan", data = "Data", eksplorasi = "Eksplorasi", bentuk = "Pemilihan bentuk data",
-               model = "Estimasi model", simulator = "Kurva & simulator", perbandingan = "Perbandingan model",
-               pengaruh = "Observasi berpengaruh", tentang = "Tentang")
+    h <- if (is.null(input$nav) || !input$nav %in% halaman_id) "home" else input$nav
+    judul <- c(home = "Home", data = "Data", eksplorasi = "Eksplorasi", pemodelan = "Pemodelan regresi",
+               simulator = "Simulasi prediksi", pengaruh = "Uji kepekaan", tentang = "Tentang")
     tagList(p(class = "panduan-halaman", judul[[h]]),
             tags$ol(class = "panduan-daftar", lapply(isi_panduan[[h]], tags$li)),
             div(class = "panduan-kaki", icon("keyboard"), "Tekan Esc untuk menutup panduan."))
