@@ -233,7 +233,7 @@ button { font-family: var(--font); }
 .melayang b { display: block; font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.15; }
 .melayang span:not(.ikon-tile) { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .melayang.m1 { top: 0; right: -6px; transform: rotate(2.2deg); }
-.melayang.m2 { bottom: 64px; left: -14px; transform: rotate(-2deg); }
+.melayang.m2 { bottom: 124px; left: -14px; transform: rotate(-2deg); }
 .melayang.gelap { background: var(--choc-800); }
 .melayang.gelap b { color: #fff; }
 .melayang.gelap span:not(.ikon-tile) { color: var(--peach-300); }
@@ -703,7 +703,7 @@ button { font-family: var(--font); }
   .kepala-judul { font-size: 32px; }
   .hero2 h2 { font-size: 36px; }
   .seksi h3 { font-size: 26px; }
-  .hero2-visual { min-height: 0; padding: 40px 0 56px; }
+  .hero2-visual { min-height: 0; padding: 40px 0 76px; }
   .melayang.m1 { right: 0; }
   .melayang.m2 { left: 0; bottom: 0; }
   .bentuk-baris, .asumsi-baris, .banding-baris, .sekilas, .kamus-grid, .alur { grid-template-columns: minmax(0, 1fr); }
