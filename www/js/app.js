@@ -1,14 +1,15 @@
-// Navigasi, kartu yang bisa dipilih, dan panel panduan
+// Navigasi, kartu yang bisa dipilih, bagian terlipat, dan panel panduan
 (function () {
   "use strict";
-  var HALAMAN = ["ringkasan", "data", "eksplorasi", "bentuk", "model", "simulator", "perbandingan", "pengaruh", "tentang"];
+  // daftar halaman diambil dari tombol sidebar, jadi cukup diatur di ui.R
+  function adaHalaman(h) { return !!document.querySelector('.navi-item[data-goto="' + h + '"]'); }
 
   function kirim(nama, nilai) {
     if (window.Shiny && Shiny.setInputValue) Shiny.setInputValue(nama, nilai, { priority: "event" });
   }
 
   function aktifkan(halaman) {
-    if (HALAMAN.indexOf(halaman) < 0) halaman = "ringkasan";
+    if (!adaHalaman(halaman)) halaman = "home";
     document.querySelectorAll(".navi-item").forEach(function (el) {
       var aktif = el.getAttribute("data-goto") === halaman;
       el.classList.toggle("is-active", aktif);
@@ -50,15 +51,16 @@
     if (p && !p.contains(e.target)) panduan(false);
   });
 
-  // kartu "laporan" berperan sebagai tombol: dukung Enter/Spasi
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") panduan(false);
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role='button'][data-goto]")) {
-      e.preventDefault(); aktifkan(e.target.getAttribute("data-goto"));
-    }
   });
 
+  // grafik di dalam <details> digambar saat tertutup (lebar 0): hitung ulang lebarnya ketika dibuka
+  document.addEventListener("toggle", function (e) {
+    if (e.target.tagName === "DETAILS" && e.target.open) window.dispatchEvent(new Event("resize"));
+  }, true);
+
   $(document).on("shiny:connected", function () {
-    aktifkan(location.hash.replace("#", "") || "ringkasan");
+    aktifkan(location.hash.replace("#", "") || "home");
   });
 })();

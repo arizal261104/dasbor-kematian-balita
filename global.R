@@ -16,7 +16,11 @@ suppressPackageStartupMessages({
 })
 
 alpha <- 0.05
-versi_app <- "3.0"
+versi_app <- "4.1"
+# Halaman dasbor (id dipakai tombol data-goto, app.js, dan server.R)
+halaman_id <- c("home", "data", "eksplorasi", "pemodelan", "simulator", "pengaruh", "tentang")
+# urutan tampil model: model terbaik lebih dahulu (dipakai ui.R dan server.R)
+urut_model <- c("B1", "A1", "RLB", "B0")
 
 # -----------------------------------------------------------------------------
 # 1. Tema: palet dari PPT (latar cokelat tua -> oranye karat, aksen peach)
@@ -46,6 +50,8 @@ fmt_min <- function(x, d = 2) ifelse(x < 0, paste0("−", fmt(abs(x), d)), fmt(x
 fmt_p <- function(p) ifelse(is.na(p), "—",
                             ifelse(p < 1e-4, gsub(".", ",", formatC(p, format = "e", digits = 2), fixed = TRUE), fmt(p, 4)))
 fmt_usd <- function(x) paste0("US$", fmt(x, 0))
+# Nilai satu variabel dalam satuan aslinya (US$ untuk X1, persen untuk X2-X4)
+fmt_nilai <- function(k, v) switch(k, X1 = fmt_usd(v), X2 = , X3 = , X4 = paste0(fmt(v, 1), "%"), fmt(v, 1))
 
 # -----------------------------------------------------------------------------
 # 3. Data
@@ -81,8 +87,8 @@ kamus <- data.frame(
   satuan = c("per 1.000 kelahiran hidup", "US$ PPP per orang", "% penduduk", "% penduduk",
              "% anak usia 12–23 bulan", "per 1.000 perempuan 15–19 th"),
   wdi    = c("SH.DYN.MORT", "SH.XPD.CHEX.PP.CD", "SH.STA.BASS.ZS", "SH.H2O.BASW.ZS", "SH.IMM.MEAS", "SP.ADO.TFRT"),
-  bentuk = c("ln Y (respons semua model)", "ln X1 (RLB, A1) · X1 asli (B0, B1)", "skala asli",
-             "skala asli", "skala asli", "ln X5 (semua model)"),
+  arah   = c("Semakin rendah semakin baik; target SDG 3.2 adalah ≤ 25", rep("Makin tinggi, kematian balita diduga makin rendah", 4),
+             "Makin tinggi, kematian balita diduga makin tinggi"),
   ikon   = c("child", "hand-holding-dollar", "toilet", "faucet-drip", "syringe", "person-pregnant"),
   peran  = c("Respons", rep("Prediktor", 5)),
   deskripsi = c(
@@ -97,6 +103,11 @@ kamus <- data.frame(
 kamus$median <- vapply(kamus$kode, function(k) median(dat[[k]]), numeric(1))
 kamus$min    <- vapply(kamus$kode, function(k) min(dat[[k]]), numeric(1))
 kamus$maks   <- vapply(kamus$kode, function(k) max(dat[[k]]), numeric(1))
+kamus$q1     <- vapply(kamus$kode, function(k) unname(quantile(dat[[k]], 0.25)), numeric(1))
+kamus$q3     <- vapply(kamus$kode, function(k) unname(quantile(dat[[k]], 0.75)), numeric(1))
+kamus$neg_min <- vapply(kamus$kode, function(k) dat$negara[which.min(dat[[k]])], character(1))
+kamus$neg_maks <- vapply(kamus$kode, function(k) dat$negara[which.max(dat[[k]])], character(1))
+kamus$idn    <- vapply(kamus$kode, function(k) dat[[k]][dat$kode == "IDN"], numeric(1))
 nama_var <- function(v) {
   base <- sub("^log_", "", v)
   nm <- kamus$pendek[match(base, kamus$kode)]
@@ -210,9 +221,11 @@ kandidat <- list(
   list(nama = "B1 + (ln X5)²", induk = "B1",
        f = log_Y ~ X1_c + I(X1_c^2) + X2_c + X3_c + X4_c + log_X5_c + I(log_X5_c^2)),
   list(nama = "B2: B1 + X1³", induk = "B1",
-       f = log_Y ~ X1_c + I(X1_c^2) + I(X1_c^3) + X2_c + X3_c + X4_c + log_X5_c,
-       alasan = "signifikan, tetapi VIF > 10 dan p kubik 0,17 tanpa AS")
+       f = log_Y ~ X1_c + I(X1_c^2) + I(X1_c^3) + X2_c + X3_c + X4_c + log_X5_c)
 )
+# B2 signifikan, tetapi bergantung pada AS: p suku kubik bila AS dikeluarkan
+p_kubik_tanpa_usa <- coef(summary(lm(kandidat[[6]]$f, data = dat[dat$kode != "USA", ])))["I(X1_c^3)", 4]
+kandidat[[6]]$alasan <- sprintf("signifikan, tetapi VIF > 10 dan p kubik %s tanpa AS", fmt(p_kubik_tanpa_usa, 2))
 tab_kandidat <- do.call(rbind, lapply(kandidat, function(k) {
   m <- lm(k$f, data = dat); a <- anova(model[[k$induk]], m); v <- max(vif(m))
   alasan <- if (!is.null(k$alasan)) k$alasan else {
@@ -383,46 +396,48 @@ cv_jujur <- function(daftar_f, k = 10, ulang = 20) {
 cvj <- cv_jujur(f8)
 
 # -----------------------------------------------------------------------------
-# 6. Angka ringkas untuk halaman Ringkasan
+# 6. Angka ringkas untuk halaman Home (model utama B1)
 # -----------------------------------------------------------------------------
 b_rlb <- coef(model$RLB)
+# B1: perubahan Y (%) bila belanja naik US$100 dari tingkat x1
+efek_100_B1 <- function(x1) 100 * (exp(100 * (bB1[["X1_c"]] + 2 * bB1[["I(X1_c^2)"]] * (x1 - rata[["X1"]]))) - 1)
 ringkas <- list(
   n = n_obs,
-  elastisitas = 100 * (1.01^b_rlb[["log_X1"]] - 1),
-  efek_X5 = 100 * (1.01^b_rlb[["log_X5"]] - 1),
-  efek_X2 = 100 * (exp(b_rlb[["X2"]]) - 1),
+  elastisitas_RLB = 100 * (1.01^b_rlb[["log_X1"]] - 1),
+  efek_100_rendah = efek_100_B1(500), efek_100_tinggi = efek_100_B1(3500),
+  efek_X5 = 100 * (1.01^bB1[["log_X5_c"]] - 1),
+  efek_X2 = 100 * (exp(bB1[["X2_c"]]) - 1),
   R2_RLB = banding["RLB", "R2"], R2_B1 = banding["B1", "R2"],
   terbaik = banding$kode[which.min(banding$AIC)]
 )
+koef_B1 <- coef(summary(model$B1))
+sig_B1 <- function(suku) koef_B1[suku, 4] < alpha
 
-# Peta Ringkasan: skala log untuk variabel yang miring ke kanan (sama seperti di model), tick dalam satuan asli
+# Alur data mentah (Bab 1.4 laporan; data mentah tidak disertakan di dasbor)
+alur_data <- c(metadata = 217, wilayah = 22, kecil = 8, lain = 11)
+stopifnot(alur_data[["metadata"]] - sum(alur_data[-1]) == n_obs)
+
+# Peta Home: skala log untuk variabel yang miring ke kanan, tick dalam satuan asli
 peta_log  <- c(Y = TRUE, X1 = TRUE, X2 = FALSE, X3 = FALSE, X4 = FALSE, X5 = TRUE)
 peta_tick <- list(Y = c(2, 5, 10, 25, 50, 100), X1 = c(50, 100, 300, 1000, 3000, 10000), X5 = c(1, 5, 10, 25, 50, 100, 150))
 # Persentil: bagian dari 176 negara yang nilainya sama atau lebih rendah
 persentil <- function(v, x) mean(dat[[v]] <= x)
-# Banyak negara yang sudah di bawah ambang SDG 3.2 (25 per 1.000 kelahiran hidup)
-n_sdg <- sum(dat$Y <= 25)
+# Ambang SDG 3.2: 25 kematian balita per 1.000 kelahiran hidup
+ambang_sdg <- 25
+n_sdg <- sum(dat$Y <= ambang_sdg)
 y_median <- median(dat$Y)
-
-# Kurva dekoratif hero, dibuat dari prediksi A1 (bukan gambar sembarang)
-buat_kurva_hero <- function(w = 320, h = 150) {
-  x1 <- exp(seq(log(min(dat$X1)), log(max(dat$X1)), length.out = 60))
-  nd <- siapkan_profil(x1, median(dat$X2), median(dat$X3), median(dat$X4), median(dat$X5))
-  y <- predict(model$A1, nd)
-  sx <- function(v) 8 + (log(v) - log(min(dat$X1))) / diff(log(range(dat$X1))) * (w - 16)
-  ry <- range(c(y, dat$log_Y))
-  sy <- function(v) 8 + (ry[2] - v) / diff(ry) * (h - 16)
-  jalur <- paste0("M", paste(sprintf("%.1f %.1f", sx(x1), sy(y)), collapse = " L"))
-  set.seed(3); pilih <- sample(n_obs, 70)
-  titik <- paste(sprintf('<circle cx="%.1f" cy="%.1f" r="2.6"/>', sx(dat$X1[pilih]), sy(dat$log_Y[pilih])), collapse = "")
-  sprintf('<svg viewBox="0 0 %d %d" class="hero-kurva" aria-hidden="true"><g class="hero-titik">%s</g><path d="%s" class="hero-garis"/></svg>',
-          w, h, titik, jalur)
-}
-kurva_hero <- buat_kurva_hero()
+idn <- dat[dat$kode == "IDN", ]
+ssa <- dat[dat$region == "Sub-Saharan Africa", ]
 
 # Median Y per kelompok pendapatan (grafik kapsul)
 median_income <- tapply(dat$Y, dat$income_id, median)
 n_income <- table(dat$income_id)
+rasio_income <- median_income[[1]] / median_income[[length(median_income)]]
+
+# Foto opsional di www/img/foto/ (lihat README.txt di folder itu); kredit dibaca dari kredit.csv
+kredit_foto <- if (file.exists("www/img/foto/kredit.csv")) {
+  k <- read.csv("www/img/foto/kredit.csv", stringsAsFactors = FALSE, encoding = "UTF-8"); setNames(k$kredit, k$berkas)
+} else character(0)
 
 # -----------------------------------------------------------------------------
 # 7. Gaya grafik plotly dan tabel reactable
