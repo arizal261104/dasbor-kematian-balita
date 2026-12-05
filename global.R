@@ -399,12 +399,18 @@ cvj <- cv_jujur(f8)
 # 6. Angka ringkas untuk halaman Home (model utama B1)
 # -----------------------------------------------------------------------------
 b_rlb <- coef(model$RLB)
-# B1: perubahan Y (%) bila belanja naik US$100 dari tingkat x1
-efek_100_B1 <- function(x1) 100 * (exp(100 * (bB1[["X1_c"]] + 2 * bB1[["I(X1_c^2)"]] * (x1 - rata[["X1"]]))) - 1)
+# Kontribusi tiap faktor di B1: penurunan R² bila suku faktor itu dikeluarkan dari model
+suku_faktor <- list(X1 = c("X1_c", "I(X1_c^2)"), X2 = "X2_c", X3 = "X3_c", X4 = "X4_c", X5 = "log_X5_c")
+turun_R2_B1 <- sapply(suku_faktor, function(s)
+  summary(model$B1)$r.squared - summary(pasang(reformulate(setdiff(attr(terms(model$B1), "term.labels"), s), "log_Y"), dat))$r.squared)
+# Efek X1 dari kuartil bawah ke kuartil atas, faktor lain tetap
+kuartil_X1 <- unname(quantile(dat$X1, c(.25, .75)))
+efek_X1_kuartil <- 100 * (exp(bB1[["X1_c"]] * diff(kuartil_X1) +
+                              bB1[["I(X1_c^2)"]] * diff((kuartil_X1 - rata[["X1"]])^2)) - 1)
+
 ringkas <- list(
   n = n_obs,
   elastisitas_RLB = 100 * (1.01^b_rlb[["log_X1"]] - 1),
-  efek_100_rendah = efek_100_B1(500), efek_100_tinggi = efek_100_B1(3500),
   efek_X5_ganda = 100 * (2^bB1[["log_X5_c"]] - 1),      # angka kelahiran remaja dua kali lipat
   efek_X2_10 = 100 * (exp(10 * bB1[["X2_c"]]) - 1),      # sanitasi naik 10 poin persen
   R2_RLB = banding["RLB", "R2"], R2_B1 = banding["B1", "R2"],

@@ -74,10 +74,10 @@ function(input, output, session) {
                    paste("Pendapatan", tolower(as.character(r$income_id)))),
               span(r$region_id))),
       div(class = "profil-angka", tags$b(fmt(y, 1)), span("kematian balita per", tags$br(), "1.000 kelahiran hidup")),
-      p(class = "profil-banding", HTML(sprintf("%s median %d negara (%s). Peringkat <b>%d</b> dari %d, dengan 1 = kematian balita terendah. %s",
+      p(class = "profil-banding", HTML(sprintf("%s median %d negara (%s). Peringkat <b>%d</b> dari %d, dihitung dari kematian balita terendah. %s",
                                                banding_median, n_obs, fmt(y_median, 1), urut, n_obs, sdg))),
       div(class = "pf-daftar", baris),
-      p(class = "pf-kaki", sprintf("Panjang batang menunjukkan persentil negara di antara %d negara (penuh = tertinggi); garis tengah adalah median.", n_obs))
+      p(class = "pf-kaki", sprintf("Batang menunjukkan persentil negara di antara %d negara (penuh = tertinggi); garis tengah adalah median.", n_obs))
     )
   })
 
