@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Infografis v3 · Kematian Balita · Kelompok 11</title>
+<!-- Angka dibaca dari data.json (hasil global.R). Teks penjelasan sama dengan halaman Home dasbor. -->
+<script src="lib/plotly.min.js"></script>
+<link rel="stylesheet" href="lib/fa/css/all.min.css">
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root {
+  --choc-900: #231815; --choc-800: #2E1816;
+  --rust-900: #59200B; --rust-800: #7C3116; --rust-700: #9A3412; --rust-500: #B8492A; --rust-400: #CC6A45;
+  --peach-500: #E49F91; --peach-300: #EBB8AE; --peach-200: #F5D6CD; --peach-100: #FBE3D8; --peach-50: #FDF1EC;
+  --ink: #2A1A16; --ink-2: #4A3530; --muted: #7A6862; --line: #EFE3DD;
+  --good: #2F7D4F; --good-bg: #E7F2EB;
+  --grad-hero: linear-gradient(135deg, #2E1816 0%, #4A2016 42%, #7C3116 75%, #9F482F 100%);
+  --grad-aksen: linear-gradient(135deg, #9A3412 0%, #B8492A 45%, #D9785A 100%);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1400px; height: 1980px; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink); overflow: hidden;
+       background: radial-gradient(900px 700px at 100% 40%, rgba(228,159,145,.40), transparent 62%),
+                   radial-gradient(800px 700px at 0% 85%, rgba(235,184,174,.40), transparent 60%),
+                   linear-gradient(180deg, #FFF9F5 0%, #FBEDE6 100%); }
+.halaman { width: 1400px; height: 1980px; padding: 0 36px; display: grid; row-gap: 13px;
+           grid-template-rows: 382px 30px 160px 250px 30px 360px 258px 30px 160px 150px 40px; }
+
+/* ---------- kepala ---------- */
+.kepala { margin: 0 -36px; padding: 24px 36px 24px; background: var(--grad-hero); color: #fff; display: grid; grid-template-columns: 1fr 440px; gap: 34px; position: relative; overflow: hidden; }
+.kepala::before { content: ""; position: absolute; left: -160px; bottom: -260px; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, rgba(228,159,145,.25), transparent 65%); }
+.kepala-kiri { position: relative; display: flex; flex-direction: column; }
+.logo-baris { align-self: flex-start; display: flex; align-items: center; gap: 12px; background: #fff; padding: 7px 16px; border-radius: 999px; margin-bottom: 14px; }
+.logo-baris img { height: 28px; } .logo-baris .sekat { width: 1px; height: 24px; background: var(--line); }
+.logo-baris span { font-size: 11.5px; font-weight: 700; color: var(--rust-700); }
+.label-atas { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--peach-300); margin: 10px 0 10px; }
+h1 { font-size: 52px; line-height: 1.02; font-weight: 800; letter-spacing: -.035em; }
+h1 span { background: linear-gradient(90deg, #E49F91, #F5D6CD); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub-judul { margin-top: 12px; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,.86); max-width: 760px; }
+.sub-judul b { color: #fff; }
+.chip-baris { display: flex; gap: 10px; margin-top: auto; }
+.chip { display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 10px; border-radius: 16px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); }
+.chip .ik { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: rgba(255,255,255,.14); color: var(--peach-300); font-size: 16px; }
+.chip img { width: 36px; height: 36px; display: block; }
+.chip b { display: block; font-size: 20px; line-height: 1.05; font-weight: 800; }
+.chip small { font-size: 11px; color: var(--peach-300); }
+.foto-hero { position: relative; border-radius: 26px; overflow: hidden; background: #fff; box-shadow: 0 22px 48px rgba(0,0,0,.28); }
+.foto-hero img { width: 100%; height: 196px; object-fit: cover; display: block; }
+.foto-hero .ket { padding: 12px 16px 14px; color: var(--ink-2); font-size: 12.5px; line-height: 1.5; }
+.foto-hero .ket b { color: var(--ink); }
+.foto-hero .ket span { display: inline-flex; gap: 6px; align-items: center; font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--rust-700); margin-bottom: 3px; }
+.kepala-kanan { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.bilah-logo { align-self: flex-end; display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; background: #fff; box-shadow: 0 8px 22px rgba(0,0,0,.22); }
+.bilah-logo img { display: block; height: 34px; width: auto; }
+.bilah-logo img.sdg { height: 38px; }
+.bilah-logo .sekat { width: 1px; height: 28px; background: var(--line); }
+.bilah-logo .wb { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; line-height: 1.05; color: #002244; }
+
+/* ---------- umum ---------- */
+.baris { display: grid; column-gap: 16px; min-height: 0; }
+.kartu { position: relative; background: rgba(255,255,255,.96); border-radius: 22px; padding: 18px 20px 16px; box-shadow: 0 1px 2px rgba(42,26,22,.05), 0 8px 24px rgba(42,26,22,.07); min-height: 0; overflow: hidden; }
+.kartu.berlabel { padding-top: 43px; padding-bottom: 10px; }
+.kartu-label { position: absolute; left: 18px; top: 14px; display: inline-flex; align-items: center; gap: 7px; padding: 4px 13px 4px 11px; border-radius: 999px; background: var(--grad-aksen); color: #fff; font-size: 12.5px; font-weight: 800; }
+.kartu.gelap { background: var(--grad-hero); color: #fff; }
+.kartu.gelap .kartu-label { background: rgba(255,255,255,.14); }
+.ik-tile { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--peach-100); color: var(--rust-700); font-size: 17px; flex: none; }
+.teks { font-size: 13px; line-height: 1.55; color: var(--ink-2); } .teks b { color: var(--ink); }
+.kecil { font-size: 11px; line-height: 1.45; color: var(--muted); }
+.angka-besar { font-size: 52px; line-height: .95; font-weight: 800; letter-spacing: -.04em; color: var(--rust-700); }
+.pita-seksi { display: flex; align-items: center; gap: 12px; }
+.pita-seksi .no { width: 30px; height: 30px; border-radius: 10px; background: var(--choc-800); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.pita-seksi h2 { font-size: 23px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; } .pita-seksi h2 span { color: var(--rust-700); }
+.pita-seksi .garis { flex: 1; height: 2px; background: linear-gradient(90deg, var(--rust-500), transparent); }
+.pita-seksi small { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+/* ---------- 1. memahami ---------- */
+.b-paham { grid-template-columns: repeat(3, 1fr); }
+.paham { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+.paham h3 { font-size: 16px; font-weight: 800; margin-bottom: 5px; }
+.paham .teks { font-size: 12.5px; line-height: 1.55; }
+.paham.sorot { background: var(--grad-hero); color: #fff; } .paham.sorot .teks { color: rgba(255,255,255,.88); } .paham.sorot .teks b { color: var(--peach-300); }
+.paham.sorot .ik-tile { background: rgba(255,255,255,.14); color: var(--peach-300); }
+
+.b-target { grid-template-columns: 420px 1fr; }
+.waffle { display: grid; grid-template-columns: repeat(32, 1fr); gap: 2px; margin: 12px 0 10px; }
+.waffle i { aspect-ratio: 1; border-radius: 2px; background: var(--peach-200); }
+.waffle i.capai { background: var(--rust-700); } .waffle i.idn { outline: 2px solid var(--ink); outline-offset: 1px; }
+.legenda { display: flex; gap: 14px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; } .legenda i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.peta-kartu { display: grid; grid-template-columns: 1fr 230px; gap: 12px; padding-left: 8px; }
+#peta { width: 100%; height: 178px; }
+.peta-sisi { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.catatan-gelap { padding: 12px 14px; border-radius: 16px; background: var(--grad-hero); color: #fff; font-size: 12px; line-height: 1.45; }
+.catatan-gelap b { display: block; font-size: 24px; font-weight: 800; color: var(--peach-300); line-height: 1.1; }
+.catatan-terang { padding: 10px 14px; border-radius: 16px; border: 1.5px solid var(--rust-700); font-size: 12px; line-height: 1.45; background: #fff; }
+.catatan-terang b { font-size: 21px; color: var(--rust-700); }
+
+/* ---------- 2. lima faktor ---------- */
+.b-faktor { grid-template-columns: repeat(5, 1fr); column-gap: 14px; }
+.faktor { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.faktor .foto { position: relative; height: 128px; }
+.faktor .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.faktor .foto .kode { position: absolute; left: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(35,24,21,.78); color: #fff; font-size: 11px; font-weight: 800; }
+.faktor .foto .ik { position: absolute; right: 10px; bottom: -18px; width: 38px; height: 38px; border-radius: 12px; background: var(--grad-aksen); color: #fff; display: grid; place-items: center; font-size: 15px; box-shadow: 0 6px 14px rgba(154,52,18,.3); }
+.faktor .isi { padding: 12px 14px 0; flex: 1; display: flex; flex-direction: column; }
+.faktor h3 { font-size: 15px; line-height: 1.2; font-weight: 800; margin-bottom: 6px; padding-right: 38px; }
+.faktor .teks { font-size: 11.5px; line-height: 1.5; }
+.faktor .hasil { margin: auto -14px 0; padding: 10px 14px 12px; background: var(--peach-50); border-top: 1px dashed var(--line); }
+.faktor .hasil .lbl { font-size: 9.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.faktor .hasil b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.03em; color: var(--rust-700); line-height: 1.1; }
+.faktor .hasil b.ts { font-size: 17px; color: var(--muted); padding: 4px 0 2px; }
+.faktor .hasil small { font-size: 10.5px; line-height: 1.35; color: var(--ink-2); display: block; }
+.faktor.utama { outline: 2.5px solid var(--rust-700); }
+.faktor.utama .hasil { background: var(--grad-hero); border-top: 0; } .faktor.utama .hasil .lbl { color: var(--peach-300); }
+.faktor.utama .hasil b { color: #fff; } .faktor.utama .hasil small { color: rgba(255,255,255,.88); }
+.pita-mahkota { position: absolute; right: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; background: var(--grad-aksen); color: #fff; font-size: 10px; font-weight: 800; }
+
+.b-hasil { grid-template-columns: 560px 1fr 1fr; }
+.pencar-tata { display: grid; grid-template-columns: 1fr; }
+.kontrib { display: grid; gap: 9px; margin: 6px 0 10px; }
+.kontrib-baris { display: grid; grid-template-columns: 112px 1fr 44px; gap: 8px; align-items: center; font-size: 12px; }
+.kontrib-baris .trek { position: relative; height: 15px; border-left: 1.5px solid var(--muted); }
+.kontrib-baris .trek span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; }
+.kontrib-baris b { text-align: right; font-size: 12.5px; } .kontrib-baris.ts { color: var(--muted); }
+.batang { display: grid; gap: 6px; margin-top: 8px; }
+.batang-baris { display: grid; grid-template-columns: 104px 1fr 38px; gap: 8px; align-items: center; font-size: 12px; }
+.batang-baris small { display: block; font-size: 10px; color: var(--muted); }
+.trek-b { position: relative; height: 13px; background: var(--peach-50); border-radius: 999px; }
+.trek-b span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+.trek-b .ambang { position: absolute; top: -5px; bottom: -5px; border-left: 2px dashed var(--ink); }
+.batang-baris b { text-align: right; font-size: 13.5px; }
+.senjang-atas { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+
+/* ---------- 3. model ---------- */
+.b-model { grid-template-columns: 1fr 440px; }
+.alur { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.langkah { position: relative; padding: 10px 12px; border-radius: 14px; background: var(--peach-50); }
+.langkah:not(:last-child)::after { content: ""; position: absolute; right: -10px; top: 50%; width: 10px; height: 2px; background: var(--rust-500); }
+.langkah h4 { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.langkah h4 i { width: 22px; height: 22px; border-radius: 7px; background: var(--choc-800); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 11px; }
+.langkah p { font-size: 11px; line-height: 1.4; color: var(--ink-2); } .langkah b { color: var(--rust-700); }
+.langkah.fokus { background: var(--grad-hero); color: #fff; } .langkah.fokus h4 i { background: var(--grad-aksen); } .langkah.fokus p { color: rgba(255,255,255,.88); } .langkah.fokus b { color: var(--peach-300); }
+.asumsi { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.asumsi span { padding: 4px 10px; border-radius: 999px; background: var(--good-bg); color: var(--good); font-size: 11px; font-weight: 700; }
+table.banding { width: 100%; border-collapse: collapse; font-size: 12px; }
+.banding th { text-align: right; font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 0 7px 5px; border-bottom: 1.5px solid var(--line); }
+.banding th:first-child, .banding td:first-child { text-align: left; }
+.banding td { text-align: right; padding: 5px 7px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.banding tr.terpilih td { background: var(--peach-100); font-weight: 800; color: var(--rust-900); }
+
+/* ---------- penutup ---------- */
+.b-tutup { grid-template-columns: 1.25fr 1fr 150px; }
+.daftar { list-style: none; display: grid; gap: 5px; }
+.daftar li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; font-size: 12.5px; line-height: 1.38; }
+.daftar li i.n { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 11px; background: rgba(255,255,255,.14); color: var(--peach-300); }
+.gelap .daftar li { color: rgba(255,255,255,.9); } .gelap .daftar b { color: #fff; }
+.daftar li .fa-solid { color: var(--rust-700); font-size: 13px; padding-top: 3px; }
+.qr { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 11px; color: var(--muted); line-height: 1.35; gap: 8px; }
+.qr div { width: 100px; height: 100px; border-radius: 12px; display: grid; place-items: center; border: 2px dashed var(--peach-500); color: var(--muted); font-weight: 800; font-size: 10px; }
+
+.kaki { margin: 0 -36px; padding: 0 36px; background: var(--choc-900); color: var(--peach-300); display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 10.5px; white-space: nowrap; }
+.kaki b { color: #fff; } .kaki .tim { display: flex; gap: 14px; }
+</style>
+</head>
+<body>
+<div class="halaman">
+
+  <!-- ===================== KEPALA ===================== -->
+  <header class="kepala">
+    <div class="kepala-kiri">
+      <div class="label-atas">Infografis · Eksplorasi dan Visualisasi Data · 2023</div>
+      <h1>Belum Semua Anak Merayakan <span>Ulang Tahun Kelimanya</span></h1>
+      <p class="sub-judul" id="subjudul"></p>
+      <div class="chip-baris" id="chip"></div>
+    </div>
+    <div class="kepala-kanan">
+      <!-- urutan kiri ke kanan: Unair, FTMM, SDGs, SDG 3, SDG 6, World Bank -->
+      <div class="bilah-logo">
+        <img src="../www/img/logo-unair.png" alt="Universitas Airlangga">
+        <img src="../www/img/logo-ftmm.png" alt="FTMM">
+        <span class="sekat"></span>
+        <img class="sdg" src="../www/img/sdg/sdg-logo.png" alt="Sustainable Development Goals" onerror="this.remove()">
+        <img class="sdg" src="../www/img/sdg/sdg-03.png" alt="SDG 3">
+        <img class="sdg" src="../www/img/sdg/sdg-06.png" alt="SDG 6">
+        <span class="sekat"></span>
+        <span class="wb"><img src="../www/img/logo-worldbank.png" alt="" style="height:28px">World<br>Bank</span>
+      </div>
+      <figure class="foto-hero">
+        <img src="../www/img/foto/hero.jpg" alt="Anak-anak di Afrika Sub-Sahara">
+        <figcaption class="ket" id="ket-hero"></figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <!-- ===================== 1. MEMAHAMI ===================== -->
+  <div class="pita-seksi"><span class="no">1</span><h2>Memahami <span>kematian balita</span></h2><span class="garis"></span><small>Sumber penyebab kematian: WHO</small></div>
+  <section class="baris b-paham">
+    <div class="kartu paham"><span class="ik-tile"><i class="fa-solid fa-child"></i></span><div><h3>Apa yang diukur?</h3><p class="teks" id="teks-ukur"></p></div></div>
+    <div class="kartu paham"><span class="ik-tile"><i class="fa-solid fa-virus"></i></span><div><h3>Apa penyebab utamanya?</h3>
+      <p class="teks">Sebagian besar berasal dari kondisi yang <b>dapat dicegah atau diobati</b>: komplikasi kelahiran prematur dan persalinan, pneumonia, diare, dan malaria. Gizi kurang memperbesar risikonya.</p></div></div>
+    <div class="kartu paham sorot"><span class="ik-tile"><i class="fa-solid fa-house-medical"></i></span><div><h3>Mengapa berbeda antarnegara?</h3>
+      <p class="teks">Risiko bergantung pada lingkungan tempat anak tumbuh: <b>layanan kesehatan, air dan sanitasi, imunisasi,</b> serta <b>usia ibu</b> saat melahirkan. Lima faktor penelitian ini mewakili kondisi tersebut.</p></div></div>
+  </section>
+
+  <section class="baris b-target">
+    <div class="kartu berlabel">
+      <span class="kartu-label"><i class="fa-solid fa-bullseye"></i>Target SDG 3.2</span>
+      <p class="teks" id="teks-sdg"></p>
+      <div class="waffle" id="waffle"></div>
+      <div class="legenda"><span><i style="background:var(--rust-700)"></i>Sudah ≤ 25 per 1.000</span><span><i style="background:var(--peach-200)"></i>Belum</span><span><i style="outline:2px solid var(--ink);background:var(--rust-700)"></i>Indonesia</span><span>1 kotak = 1 negara</span></div>
+    </div>
+    <div class="kartu berlabel peta-kartu">
+      <span class="kartu-label"><i class="fa-solid fa-earth-africa"></i>Di mana angkanya masih tinggi?</span>
+      <div><div id="peta"></div><p class="kecil" style="padding-left:12px">Makin gelap warna, makin tinggi angka kematian balita (per 1.000 kelahiran hidup). Abu-abu: tidak dianalisis.</p></div>
+      <div class="peta-sisi"><div class="catatan-gelap" id="cat-ssa"></div><div class="catatan-terang" id="cat-idn"></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== 2. FAKTOR ===================== -->
+  <div class="pita-seksi"><span class="no">2</span><h2>Lima faktor yang diteliti <span>dan hasilnya</span></h2><span class="garis"></span><small>Hasil model terbaik (B1), kondisi lain dianggap sama</small></div>
+  <section class="baris b-faktor" id="faktor"></section>
+
+  <section class="baris b-hasil">
+    <div class="kartu berlabel">
+      <span class="kartu-label"><i class="fa-solid fa-chart-line"></i>Tambahan dana paling terasa di negara berbelanja rendah</span>
+      <svg id="pencar" width="520" height="158"></svg>
+      <p class="kecil" id="ket-pencar"></p>
+    </div>
+    <div class="kartu berlabel">
+      <span class="kartu-label"><i class="fa-solid fa-ranking-star"></i>Siapa paling berpengaruh?</span>
+      <p class="kecil">Penurunan R² (poin persen) bila faktor dihapus dari model.</p>
+      <div class="kontrib" id="kontrib"></div>
+      <p class="kecil" id="teks-kontrib"></p>
+    </div>
+    <div class="kartu berlabel">
+      <span class="kartu-label"><i class="fa-solid fa-scale-unbalanced"></i>Kesenjangan pendapatan</span>
+      <div class="senjang-atas"><div class="angka-besar" id="rasio" style="font-size:44px"></div><p class="teks" style="font-size:12px;line-height:1.45" id="teks-rasio"></p></div>
+      <div class="batang" id="batang-income"></div>
+      
+    </div>
+  </section>
+
+  <!-- ===================== 3. MODEL ===================== -->
+  <div class="pita-seksi"><span class="no">3</span><h2>Bagaimana <span>model dipilih?</span></h2><span class="garis"></span><small>α = 0,05 · AIC dan galat validasi silang (CV) makin kecil makin baik</small></div>
+  <section class="baris b-model">
+    <div class="kartu"><div class="alur" id="alur"></div><div class="asumsi" id="asumsi"></div></div>
+    <div class="kartu" style="padding-top:14px"><table class="banding" id="banding"></table></div>
+  </section>
+
+  <section class="baris b-tutup">
+    <div class="kartu gelap berlabel"><span class="kartu-label"><i class="fa-solid fa-lightbulb"></i>Kesimpulan</span><ul class="daftar" id="simpul"></ul></div>
+    <div class="kartu berlabel"><span class="kartu-label"><i class="fa-solid fa-circle-info"></i>Perlu diingat</span>
+      <ul class="daftar">
+        <li><i class="fa-solid fa-link"></i><span><b>Asosiatif, bukan sebab-akibat:</b> data hanya mencakup satu tahun.</span></li>
+        <li><i class="fa-solid fa-earth-asia"></i><span id="batas-data"></span></li>
+        <li><i class="fa-solid fa-chart-simple"></i><span><b>Prediksi berupa perkiraan umum</b> negara dengan kondisi serupa.</span></li>
+      </ul></div>
+    <div class="kartu qr"><div>KODE QR<br>DASBOR</div>Pindai untuk membuka dasbor interaktif</div>
+  </section>
+
+  <footer class="kaki">
+    <div><b>Kelompok 11 · SD-A1</b> · S1 Teknologi Sains Data, FTMM Unair</div>
+    <div class="tim"><span>Moch. Arizal (164251057)</span><span>Kevin Yehezkiel Harianja (164251061)</span><span>Jonathan De Valentino Siahaan (164251083)</span><span>Muhammad Haifan Muzaffar (164251119)</span></div>
+    <div>Data: World Bank WDI 2023 · WHO</div>
+  </footer>
+</div>
+
+<script>
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-9) * 10 ** d) / 10 ** d;
+const angka = (x, d = 1) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const usd = x => "US$" + Math.round(x).toLocaleString("id-ID");
+const tanda = (x, d = 0) => (x > 0 ? "+" : "−") + angka(Math.abs(x), d);
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, at, induk) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); induk && induk.appendChild(e); return e; };
+const WARNA_INC = { "Rendah": "#59200B", "Menengah bawah": "#9A3412", "Menengah atas": "#CC6A45", "Tinggi": "#E49F91" };
+
+fetch("data.json").then(r => r.json()).then(D => {
+  const n = D.n, B1 = D.banding.find(b => b.kode === "B1"), RLB = D.banding.find(b => b.kode === "RLB"), e = D.efek;
+  const ganda = D.turun_R2.X1 / Math.max(D.turun_R2.X2, D.turun_R2.X3, D.turun_R2.X4, D.turun_R2.X5);
+
+  // ---------- kepala
+  $("subjudul").innerHTML = `Mengapa angka kematian balita di sebagian negara jauh lebih tinggi? Kami membandingkan <b>${n} negara</b> (World Bank WDI 2023) untuk melihat peran lima faktor kesehatan dan lingkungan.`;
+  $("chip").innerHTML = [
+    [`<span class="ik"><i class="fa-solid fa-earth-asia"></i></span>`, n, "negara dianalisis"],
+    [`<img src="../www/img/sdg/sdg-03.png" alt="">`, `${D.n_sdg} dari ${n}`, "sudah mencapai Target SDG 3.2"],
+    [`<span class="ik"><i class="fa-solid fa-location-dot"></i></span>`, angka(D.idn.Y), "Indonesia, per 1.000 kelahiran"]]
+    .map(([ik, b, s]) => `<div class="chip">${ik}<div><b>${b}</b><small>${s}</small></div></div>`).join("");
+  $("ket-hero").innerHTML = `<span><i class="fa-solid fa-location-dot"></i>Afrika Sub-Sahara</span><br><b>${D.ssa_atas} dari ${D.ssa_n} negara</b> di kawasan ini masih di atas ambang SDG 3.2. Mediannya ${angka(D.ssa_med)} per 1.000, sekitar ${angka(D.ssa_med / D.y_median)} kali median ${n} negara.`;
+
+  // ---------- 1. memahami
+  $("teks-ukur").innerHTML = `Jumlah anak yang meninggal sebelum usia lima tahun per 1.000 kelahiran hidup. Nilai Indonesia <b>${angka(D.idn.Y)}</b> berarti sekitar <b>${Math.round(D.idn.Y)} dari setiap 1.000 bayi</b> diperkirakan meninggal sebelum ulang tahun kelimanya.`;
+  $("teks-sdg").innerHTML = `PBB menargetkan angka kematian balita paling tinggi <b>${D.ambang} per 1.000</b> pada 2030. Pada 2023, baru <b>${D.n_sdg} negara (${angka(100 * D.n_sdg / n, 0)}%)</b> yang mencapainya; <b>${n - D.n_sdg} negara</b> belum.`;
+  $("waffle").innerHTML = [...D.negara].sort((a, b) => a.Y - b.Y).map(c => `<i class="${c.Y <= D.ambang ? "capai" : ""} ${c.kode === "IDN" ? "idn" : ""}"></i>`).join("");
+  Plotly.newPlot("peta", [{
+    type: "choropleth", locations: D.negara.map(c => c.kode), z: D.negara.map(c => Math.log10(c.Y)), zmin: Math.log10(1.5), zmax: Math.log10(120),
+    colorscale: [[0, "#FBE3D8"], [0.35, "#E49F91"], [0.6, "#B8492A"], [0.8, "#7C3116"], [1, "#2E1816"]],
+    colorbar: { thickness: 8, len: .7, x: 1, y: .5, tickvals: [2, 5, 10, 25, 50, 100].map(Math.log10), ticktext: ["2", "5", "10", "25", "50", "100"], tickfont: { size: 10, color: "#7A6862" }, outlinewidth: 0 },
+    marker: { line: { color: "#fff", width: .4 } }, hoverinfo: "skip"
+  }, { type: "choropleth", locations: ["IDN"], z: [1], colorscale: [[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]], showscale: false, marker: { line: { color: "#231815", width: 1.6 } }, hoverinfo: "skip" }],
+  { margin: { l: 0, r: 0, t: 0, b: 0 }, paper_bgcolor: "rgba(0,0,0,0)",
+    geo: { projection: { type: "natural earth" }, showframe: false, showcoastlines: false, showcountries: false, showland: true, landcolor: "#E7DCD7", bgcolor: "rgba(0,0,0,0)", lataxis: { range: [-56, 84] }, lonaxis: { range: [-170, 190] } } },
+  { staticPlot: true, topojsonURL: "../www/topojson/" });
+  $("cat-ssa").innerHTML = `<b>${D.ssa_atas} dari ${D.ssa_n}</b>negara Afrika Sub-Sahara masih di atas ambang SDG 3.2.`;
+  $("cat-idn").innerHTML = `<b>${angka(D.idn.Y)}</b> per 1.000 · Indonesia<br>Sudah di bawah ambang; peringkat ${D.idn.rank} dari ${n}.`;
+
+  // ---------- 2. lima faktor (teks penjelasan sama dengan halaman Home)
+  const F = [
+    { k: "X1", nama: "Belanja kesehatan", ik: "hand-holding-dollar", foto: "faktor-X1", utama: true,
+      isi: "Dana kesehatan membiayai tenaga kesehatan, fasilitas persalinan, obat, dan vaksin. Di negara berbelanja rendah, tambahan dana sering berarti hadirnya layanan dasar.",
+      hasil: `${tanda(e.X1_q)}%`, ket: `bila belanja naik dari ${usd(e.q1)} ke ${usd(e.q3)} per orang` },
+    { k: "X2", nama: "Akses sanitasi dasar", ik: "toilet", foto: "faktor-X2",
+      isi: "Toilet layak memutus jalur penularan kuman dari tinja ke air, tanah, dan tangan, sehingga diare dan infeksi lebih jarang menyebar.",
+      hasil: `${tanda(e.X2_10)}%`, ket: "setiap +10% penduduk dengan toilet layak" },
+    { k: "X3", nama: "Akses air minum dasar", ik: "faucet-drip", foto: "faktor-X3",
+      isi: "Air minum yang aman dan mudah dijangkau mengurangi penyakit yang ditularkan lewat air, terutama diare.",
+      ts: true, ket: "air minum biasanya membaik bersamaan dengan sanitasi" },
+    { k: "X4", nama: "Imunisasi campak", ik: "syringe", foto: "faktor-X4",
+      isi: "Campak sangat menular dan dapat berakibat fatal pada balita bergizi kurang. Cakupannya mencerminkan jangkauan program imunisasi.",
+      ts: true, ket: `separuh negara sudah mengimunisasi minimal ${angka(D.med_X4, 0)}% anak` },
+    { k: "X5", nama: "Angka kelahiran remaja", ik: "person-pregnant", foto: "faktor-X5",
+      isi: "Kehamilan usia 15–19 tahun lebih berisiko; bayi lebih sering lahir prematur atau berat badan rendah. Juga mencerminkan akses pendidikan.",
+      hasil: `${tanda(e.X5_ganda)}%`, ket: "bila angkanya dua kali lipat" }];
+  $("faktor").innerHTML = F.map(f => `
+    <article class="kartu faktor ${f.utama ? "utama" : ""}">
+      <div class="foto"><img src="../www/img/foto/${f.foto}.jpg" alt=""><span class="kode">${f.k}</span>${f.utama ? `<span class="pita-mahkota">Paling berpengaruh</span>` : ""}<span class="ik"><i class="fa-solid fa-${f.ik}"></i></span></div>
+      <div class="isi"><h3>${f.nama}</h3><p class="teks">${f.isi}</p>
+        <div class="hasil"><span class="lbl">Hasil penelitian</span>${f.ts ? `<b class="ts">Tidak signifikan</b>` : `<b>${f.hasil}</b>`}<small>${f.ket}</small></div></div>
+    </article>`).join("");
+
+  // ---------- diagram pencar + kurva B1
+  const sv = $("pencar"), W = 520, H = 158, m = { l: 40, r: 12, t: 8, b: 30 };
+  const lx = v => m.l + (Math.log10(v) - Math.log10(20)) / (Math.log10(20000) - Math.log10(20)) * (W - m.l - m.r);
+  const ly = v => H - m.b - Math.log10(v) / Math.log10(150) * (H - m.t - m.b);
+  [30, 100, 300, 1000, 3000, 10000].forEach(t => { el("line", { x1: lx(t), x2: lx(t), y1: m.t, y2: H - m.b, stroke: "#F5ECE8" }, sv); el("text", { x: lx(t), y: H - m.b + 14, "text-anchor": "middle", "font-size": 9.5, fill: "#7A6862" }, sv).textContent = usd(t); });
+  [2, 5, 10, 25, 50, 100].forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: ly(t), y2: ly(t), stroke: "#F5ECE8" }, sv); el("text", { x: m.l - 6, y: ly(t) + 3.5, "text-anchor": "end", "font-size": 9.5, fill: "#7A6862" }, sv).textContent = t; });
+  el("line", { x1: m.l, x2: W - m.r, y1: ly(D.ambang), y2: ly(D.ambang), stroke: "#2A1A16", "stroke-dasharray": "4 3", "stroke-width": 1.1 }, sv);
+  el("text", { x: W - m.r - 2, y: ly(D.ambang) - 5, "text-anchor": "end", "font-size": 9.5, "font-weight": 700, fill: "#2A1A16" }, sv).textContent = "Ambang SDG 3.2";
+  D.negara.forEach(c => el("circle", { cx: lx(c.X1), cy: ly(c.Y), r: 3.2, fill: WARNA_INC[c.income], "fill-opacity": .78, stroke: "#fff", "stroke-width": .7 }, sv));
+  el("path", { d: D.kurva.filter(p => p.y > 1).map((p, i) => (i ? "L" : "M") + lx(p.x).toFixed(1) + "," + ly(p.y).toFixed(1)).join(""), fill: "none", stroke: "#231815", "stroke-width": 2.2 }, sv);
+  const id = D.negara.find(c => c.kode === "IDN");
+  el("circle", { cx: lx(id.X1), cy: ly(id.Y), r: 5.5, fill: "none", stroke: "#231815", "stroke-width": 2 }, sv);
+  el("text", { x: lx(id.X1) - 4, y: ly(id.Y) + 18, "text-anchor": "end", "font-size": 10.5, "font-weight": 800, fill: "#231815" }, sv).textContent = "Indonesia";
+  el("text", { x: (m.l + W - m.r) / 2, y: H - 2, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#4A3530" }, sv).textContent = "Belanja kesehatan per orang (skala log) →";
+  el("text", { transform: `translate(10 ${(m.t + H - m.b) / 2}) rotate(-90)`, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#4A3530" }, sv).textContent = "Kematian balita per 1.000";
+  $("ket-pencar").innerHTML = `Titik = negara (gelap = pendapatan rendah). Garis hitam = kurva model B1: turun tajam saat belanja masih rendah, lalu melandai. Hanya ${D.n_atas} negara di atas titik balik ${usd(D.titik_balik)}.`;
+
+  // ---------- kontribusi
+  const lab = { X1: "Belanja kesehatan", X5: "Kelahiran remaja", X2: "Sanitasi", X3: "Air minum", X4: "Imunisasi campak" };
+  const sig = { X1: true, X5: e.p.log_X5_c < .05, X2: e.p.X2_c < .05, X3: e.p.X3_c < .05, X4: e.p.X4_c < .05 };
+  const mk = Math.max(...Object.values(D.turun_R2));
+  $("kontrib").innerHTML = ["X1", "X5", "X2", "X3", "X4"].map(k => `<div class="kontrib-baris ${sig[k] ? "" : "ts"}"><span>${lab[k]}</span>
+    <div class="trek"><span style="width:${Math.max(1, 100 * D.turun_R2[k] / mk)}%;background:${sig[k] ? (k === "X1" ? "#9A3412" : "#CC6A45") : "#D9CFCB"}"></span></div><b>${angka(D.turun_R2[k], 2)}</b></div>`).join("");
+  $("teks-kontrib").innerHTML = `Belanja kesehatan berperan <b>sekitar ${Math.round(ganda)} kali</b> faktor berikutnya. Kelima faktor menjelaskan <b>${angka(100 * B1.R2)}%</b> perbedaan antarnegara.`;
+
+  // ---------- kesenjangan
+  const inc = D.income;
+  $("rasio").textContent = Math.round(D.rasio) + "×";
+  $("teks-rasio").innerHTML = `Median <b>${Math.round(inc[0].med)} dari 1.000 anak</b> di negara berpendapatan rendah, hanya <b>${Math.round(inc[inc.length - 1].med)}</b> di negara berpendapatan tinggi. Garis putus-putus = ambang SDG 3.2.`;
+  $("batang-income").innerHTML = inc.map(g => `<div class="batang-baris"><span>${g.lab}<small>${g.n} negara</small></span>
+    <div class="trek-b"><span style="width:${100 * g.med / 70}%;background:${WARNA_INC[g.lab]}"></span><i class="ambang" style="left:${100 * D.ambang / 70}%"></i></div><b>${angka(g.med)}</b></div>`).join("");
+
+  // ---------- 3. model
+  const A = D.alur, S = D.asumsi_B1;
+  $("alur").innerHTML = `
+    <div class="langkah"><h4><i>1</i>Seleksi data</h4><p>${A.metadata} negara dan wilayah menjadi <b>${n} negara</b> berdata lengkap.</p></div>
+    <div class="langkah"><h4><i>2</i>Model dasar</h4><p>Regresi linear berganda: R² <b>${angka(100 * RLB.R2)}%</b>, tetapi bentuk garis lurus belum tepat (uji RESET).</p></div>
+    <div class="langkah"><h4><i>3</i>Bentuk melengkung</h4><p>Belanja kesehatan diberi suku kuadrat agar kurva bisa melengkung.</p></div>
+    <div class="langkah fokus"><h4><i>4</i>Model terpilih: B1</h4><p>R² <b>${angka(100 * B1.R2)}%</b>; AIC dan CV terendah; lolos semua uji asumsi.</p></div>`;
+  $("asumsi").innerHTML = [`Normalitas p = ${angka(S.SW_p, 3)}`, `Homoskedastisitas p = ${angka(S.BP_p, 3)}`, `VIF maks. ${angka(S.VIF_maks, 2)}`, `Linearitas (RESET) p = ${angka(S.RESET_p, 3)}`]
+    .map(t => `<span>✓ ${t}</span>`).join("");
+  const nm = { B1: "B1 · polinomial", A1: "A1 · polinomial log", RLB: "RLB · linear berganda", B0: "B0 · linear" };
+  $("banding").innerHTML = `<tr><th>Model</th><th>R²</th><th>AIC</th><th>CV</th><th>RESET</th></tr>` + D.banding.map(b =>
+    `<tr class="${b.kode === "B1" ? "terpilih" : ""}"><td>${nm[b.kode]}</td><td>${angka(b.R2, 4)}</td><td>${angka(b.AIC, 1)}</td><td>${angka(b.CV, 3)}</td><td>${b.RESET_p >= .05 ? "✓ lolos" : "✗"}</td></tr>`).join("");
+
+  // ---------- penutup
+  $("simpul").innerHTML = [
+    `<b>Belanja kesehatan</b> paling berpengaruh, terutama di negara berbelanja rendah.`,
+    `<b>Sanitasi</b> lebih baik dan <b>kelahiran remaja</b> lebih rendah sejalan dengan kematian balita lebih rendah.`,
+    `<b>${n - D.n_sdg} negara</b> belum mencapai Target SDG 3.2, terutama di Afrika Sub-Sahara.`]
+    .map((t, i) => `<li><i class="n">${i + 1}</i><span>${t}</span></li>`).join("");
+  $("batas-data").innerHTML = `<b>Cakupan terbatas:</b> ${n} dari ${A.metadata} negara dan wilayah yang datanya lengkap.`;
+
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>
