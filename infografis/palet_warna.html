@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Palet Warna · Dasbor Kematian Balita · Kelompok 11</title>
+<!-- Nilai warna diambil dari www/css/tema.css dan global.R (pal, warna_income, warna_model, skala_seq, skala_div). -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1754px; height: 1240px; }
+body { font-family: "OSO", system-ui, sans-serif; color: #2A1A16; background: #FBF4F0; overflow: hidden; }
+.halaman { height: 1240px; display: grid; grid-template-rows: 150px 1fr 40px; }
+.kepala { background: linear-gradient(135deg, #2E1816 0%, #4A2016 42%, #7C3116 75%, #9F482F 100%); color: #fff; padding: 30px 56px; display: flex; justify-content: space-between; align-items: flex-end; }
+.kepala small { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #EBB8AE; }
+.kepala h1 { font-size: 46px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-top: 10px; }
+.kepala h1 span { color: #E49F91; }
+.kepala p { font-size: 13px; line-height: 1.55; color: rgba(255,255,255,.8); max-width: 520px; text-align: right; }
+.isi { padding: 26px 56px 20px; display: grid; grid-template-columns: 1fr 520px; gap: 40px; min-height: 0; }
+.kolom { display: flex; flex-direction: column; gap: 20px; min-height: 0; }
+.grup h2 { display: flex; align-items: baseline; gap: 12px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 10px; }
+.grup h2 small { font-size: 11.5px; font-weight: 500; color: #7A6862; letter-spacing: 0; }
+.baris { display: grid; gap: 10px; }
+.sw { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(42,26,22,.06); }
+.sw .blok { height: 74px; position: relative; }
+.sw .blok .aa { position: absolute; right: 8px; top: 8px; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+.sw .ket { padding: 8px 10px 9px; }
+.sw .ket b { display: block; font-size: 12.5px; font-weight: 800; }
+.sw .ket code { font-family: inherit; font-size: 12px; font-weight: 700; color: #4A3530; }
+.sw .ket span.rgb { font-size: 11px; color: #4A3530; margin-top: 0; }
+.sw .ket span { display: block; font-size: 10.5px; color: #7A6862; line-height: 1.35; margin-top: 2px; }
+.sw.utama { outline: 2.5px solid #2A1A16; outline-offset: 2px; }
+.skala { height: 34px; border-radius: 8px; }
+.skala-ket { display: flex; justify-content: space-between; font-size: 11px; color: #7A6862; margin-top: 4px; }
+.proporsi { display: flex; height: 50px; border-radius: 10px; overflow: hidden; }
+.proporsi div { display: flex; align-items: flex-end; padding: 6px 10px; font-size: 11px; font-weight: 800; }
+.huruf { background: #fff; border-radius: 12px; padding: 16px 18px; }
+.huruf .nama { font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
+.huruf .bobot { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+.huruf .bobot div { font-size: 22px; } .huruf .bobot small { display: block; font-size: 10.5px; color: #7A6862; }
+.contoh { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.contoh div { border-radius: 10px; padding: 12px 14px; font-size: 12px; line-height: 1.45; }
+.contoh b { display: block; font-size: 16px; font-weight: 800; margin-bottom: 2px; }
+.kaki { background: #231815; color: #EBB8AE; display: flex; align-items: center; justify-content: space-between; padding: 0 56px; font-size: 11px; }
+.kaki b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="halaman">
+  <header class="kepala">
+    <div><small>Panduan visual · Eksplorasi dan Visualisasi Data</small><h1>Palet warna <span>dasbor &amp; infografis</span></h1></div>
+    <p>Satu palet untuk situs web, presentasi, dan infografis. Warna dasar cokelat dan merah bata dipadukan dengan peach yang lembut. Label AA/AAA menunjukkan kontras teks terhadap latar putih (WCAG 2.2).</p>
+  </header>
+  <main class="isi">
+    <div class="kolom" id="kiri"></div>
+    <div class="kolom" id="kanan"></div>
+  </main>
+  <footer class="kaki"><div><b>Kelompok 11 · SD-A1</b> · S1 Teknologi Sains Data, FTMM Unair</div><div>Sumber nilai: www/css/tema.css dan global.R</div></footer>
+</div>
+<script>
+const G = {
+  inti: { judul: "Warna utama", ket: "cokelat dan merah bata: identitas, judul, aksen", kol: 7, w: [
+    ["Choc 900", "#231815", "Kaki halaman, teks di atas peach"], ["Choc 800", "#2E1816", "Latar gelap, panel kesimpulan"],
+    ["Rust 900", "#59200B", "Teks tebal di atas peach"], ["Rust 800", "#7C3116", "Gradasi hero"],
+    ["Rust 700", "#9A3412", "Aksen utama: angka besar, tombol, sorotan", true], ["Rust 500", "#B8492A", "Garis, ikon, batang grafik"], ["Rust 400", "#CC6A45", "Aksen sekunder"]] },
+  peach: { judul: "Peach", ket: "latar lembut, sorotan, elemen dekoratif", kol: 5, w: [
+    ["Peach 500", "#E49F91", "Angka besar di latar gelap"], ["Peach 300", "#EBB8AE", "Label kecil di latar gelap"],
+    ["Peach 200", "#F5D6CD", "Kotak \"belum\" pada waffle"], ["Peach 100", "#FBE3D8", "Latar ikon, baris terpilih tabel"], ["Peach 50", "#FDF1EC", "Latar bagian, hover"]] },
+  netral: { judul: "Netral", ket: "teks dan permukaan", kol: 6, w: [
+    ["Ink", "#2A1A16", "Teks utama"], ["Ink 2", "#4A3530", "Teks isi"], ["Muted", "#7A6862", "Keterangan, sumbu grafik"],
+    ["Line", "#EFE3DD", "Garis pemisah, kisi"], ["Cream", "#FBF4F0", "Latar halaman"], ["Surface", "#FFFFFF", "Kartu"]] },
+  status: { judul: "Pendukung dan status", ket: "dipakai hemat", kol: 4, w: [
+    ["Teal", "#00879E", "Garis median, nilai \"lebih baik\", korelasi negatif"], ["Hijau", "#2F7D4F", "Lolos uji, berhasil"],
+    ["Kuning tua", "#9A5B0F", "Peringatan"], ["Merah", "#B42318", "Gagal uji, galat"]] },
+  income: { judul: "Kelompok pendapatan", ket: "grafik dasbor dan infografis", kol: 4, w: [
+    ["Rendah", "#5E200C", "23 negara"], ["Menengah bawah", "#A13E1F", "44 negara"], ["Menengah atas", "#CC6A45", "49 negara"], ["Tinggi", "#E39A7E", "60 negara"]] },
+  model: { judul: "Model", ket: "halaman Pemodelan", kol: 4, w: [
+    ["B1 (terbaik)", "#9A3412", "Polinomial belanja"], ["RLB", "#00879E", "Regresi linear berganda"], ["A1", "#7B4F8A", "Polinomial log"], ["B0", "#5F7A2A", "Linear skala asli"]] }
+};
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lum = h => { const c = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const kontras = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const nilaiAA = h => { const k = kontras(h, "#FFFFFF"); return k >= 7 ? "AAA" : k >= 4.5 ? "AA" : k >= 3 ? "AA besar" : ""; };
+const grup = g => `<section class="grup"><h2>${g.judul}<small>${g.ket}</small></h2><div class="baris" style="grid-template-columns:repeat(${g.kol},1fr)">${g.w.map(([n, h, u, utama]) => {
+  const aa = nilaiAA(h), terang = lum(h) > .35;
+  return `<div class="sw ${utama ? "utama" : ""}"><div class="blok" style="background:${h};${h === "#FFFFFF" ? "border-bottom:1px solid #EFE3DD" : ""}">${aa ? `<span class="aa" style="background:${terang ? "#2A1A16" : "#fff"};color:${terang ? "#fff" : "#2A1A16"}">${aa}</span>` : ""}</div>
+    <div class="ket"><b>${n}</b><code>${h}</code><span class="rgb">RGB ${rgb(h).join(", ")}</span><span>${u}</span></div></div>`; }).join("")}</div></section>`;
+const skala = (judul, ket, css, kiri, kanan) => `<section class="grup"><h2>${judul}<small>${ket}</small></h2><div class="skala" style="background:${css}"></div><div class="skala-ket"><span>${kiri}</span><span>${kanan}</span></div></section>`;
+
+document.getElementById("kiri").innerHTML = grup(G.inti) + grup(G.peach) + grup(G.netral) + grup(G.status);
+document.getElementById("kanan").innerHTML = grup(G.income) + grup(G.model)
+  + skala("Skala berurutan", "peta dan besaran", "linear-gradient(90deg,#FBE3D8,#CC6A45 50%,#4A1708)", "#FBE3D8 · rendah", "#CC6A45 · #4A1708 tinggi")
+  + skala("Skala divergen", "korelasi −1 sampai +1", "linear-gradient(90deg,#00879E,#EEE7E3 50%,#9A3412)", "#00879E · negatif", "#EEE7E3 · nol · #9A3412 positif")
+  + skala("Gradasi", "hero dan aksen", "linear-gradient(90deg,#2E1816 0%,#4A2016 21%,#7C3116 37%,#9F482F 50%,#9A3412 50%,#B8492A 75%,#D9785A 100%)", "Hero: #2E1816 → #4A2016 → #7C3116 → #9F482F", "Aksen: #9A3412 → #B8492A → #D9785A")
+  + `<section class="grup"><h2>Proporsi pemakaian<small>pedoman 60 · 30 · 10</small></h2><div class="proporsi">
+      <div style="flex:60;background:#FBF4F0;border:1px solid #EFE3DD;border-radius:10px 0 0 10px">60% cream dan putih</div>
+      <div style="flex:30;background:#2E1816;color:#EBB8AE">30% cokelat dan merah bata</div>
+      <div style="flex:10;background:#E49F91;color:#2A1A16">10% peach</div></div></section>`
+  + `<section class="huruf"><div class="kecil" style="font-size:11px;color:#7A6862;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Huruf</div><div class="nama">Open Sauce One</div>
+      <div class="bobot">${[[400, "Regular"], [500, "Medium"], [600, "SemiBold"], [700, "Bold"], [800, "ExtraBold"]].map(([w, n]) => `<div style="font-weight:${w}">Aa<small>${w} ${n}</small></div>`).join("")}</div></section>`
+;
+document.getElementById("kiri").innerHTML += `<section class="grup"><h2>Contoh pasangan teks dan latar<small>kontras terhadap latar masing-masing</small></h2><div class="contoh">${[
+  ["#2E1816", "#E49F91", "−62%", "Peach 500 di atas Choc 800"], ["#FDF1EC", "#9A3412", "86,5%", "Rust 700 di atas Peach 50"],
+  ["#FFFFFF", "#2A1A16", "176", "Ink di atas Surface"], ["#9A3412", "#FFFFFF", "Lihat dasbor", "Putih di atas Rust 700"]]
+  .map(([bg, fg, b, t]) => `<div style="background:${bg};color:${fg};${bg === "#FFFFFF" ? "border:1px solid #EFE3DD" : ""}"><b>${b}</b>${t}<br><span style="opacity:.75">Kontras ${kontras(bg, fg).toFixed(1).replace(".", ",")} : 1</span></div>`).join("")}</div></section>`;
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>
