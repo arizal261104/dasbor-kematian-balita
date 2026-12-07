@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <title>Infografis v4 · Dari Data ke Tindakan · Kelompok 11</title>
 <!-- Susunan: hook, pengantar, bukti data, hasil, kesimpulan, rekomendasi.
-     Semua angka dibaca dari data.json (hasil global.R); tidak ada angka yang diketik manual. -->
+     Semua angka dibaca dari data.json (hasil global.R); tidak ada angka yang diketik manual.
+     Grid: margin halaman 52 px, jarak antarkolom 32 px, radius kartu 14 px. -->
 <script src="lib/plotly.min.js"></script>
 <link rel="stylesheet" href="lib/fa/css/all.min.css">
 <style>
@@ -14,163 +15,172 @@
 @font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
 @font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
 :root {
-  --choc-900: #231815; --choc-800: #2E1816; --choc-700: #3A211D;
-  --rust-900: #59200B; --rust-800: #7C3116; --rust-700: #9A3412; --rust-600: #9F482F; --rust-500: #B8492A; --rust-400: #CC6A45;
+  --choc-900: #231815; --choc-800: #2E1816;
+  --rust-900: #59200B; --rust-800: #7C3116; --rust-700: #9A3412; --rust-500: #B8492A; --rust-400: #CC6A45;
   --peach-500: #E49F91; --peach-300: #EBB8AE; --peach-200: #F5D6CD; --peach-100: #FBE3D8; --peach-50: #FDF1EC;
   --cream: #FBF4F0; --ink: #2A1A16; --ink-2: #4A3530; --muted: #7A6862; --line: #EFE3DD; --teal: #00879E;
   --grad-hero: linear-gradient(135deg, #2E1816 0%, #4A2016 42%, #7C3116 75%, #9F482F 100%);
+  --m: 52px; --gap: 32px; --r: 14px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1400px; height: 1980px; }
 body { font-family: "OSO", system-ui, sans-serif; color: var(--ink); overflow: hidden; background: var(--cream); }
 .halaman { width: 1400px; height: 1980px; display: flex; flex-direction: column; }
-.pita { position: relative; padding: 0 52px; overflow: hidden; flex: none; }
+.pita { position: relative; flex: none; padding: 22px var(--m) 0; overflow: hidden; }
 
-/* penanda bagian: angka besar tipis + kata kunci */
-.penanda { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; }
-.penanda .no { font-size: 15px; font-weight: 800; color: var(--rust-700); letter-spacing: .04em; }
-.penanda .kata { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-.penanda .rule { flex: 1; height: 1px; background: var(--line); align-self: center; }
-.penanda h2 { font-size: 30px; line-height: 1.05; font-weight: 800; letter-spacing: -.025em; color: var(--ink); }
+/* ---------- pola judul bagian (sama untuk semua bagian) ---------- */
+.penanda { height: 34px; display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.penanda .no { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--choc-800); color: #fff; font-size: 13px; font-weight: 800; flex: none; }
+.penanda .kata { font-size: 11.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--rust-700); flex: none; }
+.penanda h2 { font-size: 24px; line-height: 1; font-weight: 800; letter-spacing: -.025em; color: var(--ink); white-space: nowrap; flex: none; }
 .penanda h2 em { font-style: normal; color: var(--rust-700); }
-.gelap .penanda .no, .gelap .penanda .kata { color: var(--peach-300); }
-.gelap .penanda .rule { background: rgba(255,255,255,.16); }
-.gelap .penanda h2 { color: #fff; } .gelap .penanda h2 em { color: var(--peach-500); }
-.teks { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); } .teks b { color: var(--ink); }
+.penanda .rule { flex: 1; height: 1px; background: var(--line); }
+.gelap .penanda .no { background: var(--peach-500); color: var(--choc-900); }
+.gelap .penanda .kata { color: var(--peach-300); } .gelap .penanda .rule { background: rgba(255,255,255,.16); }
+.gelap .penanda h2 { color: #fff; }
+
+/* ---------- teks umum ---------- */
+.judul-grafik { font-size: 14.5px; line-height: 1.25; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.judul-grafik em { font-style: normal; color: var(--rust-700); }
 .kecil { font-size: 11px; line-height: 1.45; color: var(--muted); }
-.cek { min-height: 0; overflow: hidden; }
+.kartu { background: #fff; border-radius: var(--r); box-shadow: 0 1px 2px rgba(42,26,22,.05), 0 6px 18px rgba(42,26,22,.06); overflow: hidden; min-height: 0; }
 
 /* ================= HOOK ================= */
-.hook { height: 380px; background: var(--grad-hero); color: #fff; display: grid; grid-template-columns: 1fr 660px; gap: 40px; padding-top: 30px; }
-.hook::before { content: ""; position: absolute; right: -180px; top: -220px; width: 620px; height: 620px; border-radius: 50%; border: 1px solid rgba(235,184,174,.16); }
-.hook::after { content: ""; position: absolute; right: -90px; top: -130px; width: 440px; height: 440px; border-radius: 50%; border: 1px solid rgba(235,184,174,.12); }
-.hook-kiri { position: relative; z-index: 1; display: flex; flex-direction: column; }
-.kicker { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--peach-300); }
-.hook h1 { margin-top: 22px; font-size: 54px; line-height: .98; font-weight: 800; letter-spacing: -.045em; }
-.hook h1 .lembut { color: var(--peach-500); }
-.hook .lead { margin-top: 18px; font-size: 16px; line-height: 1.55; color: rgba(255,255,255,.84); max-width: 560px; }
+.hook { height: 380px; padding-top: 30px; background: var(--grad-hero); color: #fff; display: grid; grid-template-columns: 1fr 640px; column-gap: 56px; }
+.hook-kiri, .hook-kanan { position: relative; z-index: 1; display: flex; flex-direction: column; padding-bottom: 28px; min-height: 0; }
+.kicker { height: 36px; display: flex; align-items: center; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--peach-300); }
+.hook h1 { margin-top: 6px; font-size: 46px; line-height: 1; font-weight: 800; letter-spacing: -.04em; }
+.hook h1 span { color: var(--peach-500); }
+.hook .lead { margin-top: 12px; font-size: 15.5px; line-height: 1.55; color: rgba(255,255,255,.84); }
 .hook .lead b { color: #fff; }
-.hook .tanda-tangan { margin-top: auto; padding-bottom: 26px; display: flex; gap: 30px; font-size: 11.5px; color: rgba(255,255,255,.66); }
-.hook .tanda-tangan b { display: block; font-size: 24px; color: #fff; font-weight: 800; letter-spacing: -.02em; }
-.hook-kanan { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 16px; }
-.bilah-logo { display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; background: #fff; }
-.bilah-logo img { display: block; height: 32px; width: auto; } .bilah-logo img.sdg { height: 36px; }
-.bilah-logo .sekat { width: 1px; height: 26px; background: var(--line); }
-.bilah-logo .wb { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; line-height: 1.05; color: #002244; }
-.seribu { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; width: 100%; }
-.seribu figure { display: flex; flex-direction: column; gap: 10px; }
-.seribu .judul { display: flex; align-items: baseline; gap: 10px; }
-.seribu .judul b { font-size: 44px; line-height: .9; font-weight: 800; letter-spacing: -.04em; color: var(--peach-500); }
-.seribu .judul span { font-size: 12.5px; line-height: 1.35; color: rgba(255,255,255,.8); }
-.titik { display: grid; grid-template-columns: repeat(40, 4.6px); gap: 2.4px; }
-.titik i { aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.16); }
+.ringkas { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(235,184,174,.25); display: grid; grid-template-columns: repeat(3, 1fr); }
+.ringkas div { padding-left: 14px; border-left: 1px solid rgba(235,184,174,.35); font-size: 11.5px; line-height: 1.35; color: rgba(255,255,255,.7); }
+.ringkas div:first-child { padding-left: 0; border-left: 0; }
+.ringkas b { display: block; font-size: 26px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; color: #fff; margin-bottom: 2px; }
+.bilah-logo { align-self: flex-end; height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 999px; background: #fff; }
+.bilah-logo img { display: block; height: 26px; width: auto; } .bilah-logo img.sdg { height: 28px; }
+.bilah-logo .sekat { width: 1px; height: 22px; background: var(--line); }
+.bilah-logo .wb { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; line-height: 1.05; color: #002244; }
+.seribu { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+.seribu .judul { height: 46px; display: flex; align-items: flex-end; gap: 10px; margin-bottom: 10px; }
+.seribu .judul b { font-size: 46px; line-height: .85; font-weight: 800; letter-spacing: -.04em; color: var(--peach-500); }
+.seribu .judul span { font-size: 12px; line-height: 1.35; color: rgba(255,255,255,.82); }
+.titik { display: grid; grid-template-columns: repeat(40, 1fr); gap: 2.4px; }
+.titik i { aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.15); }
 .titik i.mati { background: var(--peach-500); }
-.seribu figcaption { font-size: 11px; color: rgba(255,255,255,.6); }
+.seribu figcaption { margin-top: 8px; font-size: 11px; color: rgba(255,255,255,.6); }
 
 /* ================= PENGANTAR ================= */
-.pengantar { height: 250px; padding-top: 22px; display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr) 330px; gap: 34px; }
-.pengantar .narasi .teks { font-size: 13px; line-height: 1.55; }
-.pengantar .narasi .teks::first-letter { float: left; font-size: 50px; line-height: .8; font-weight: 800; color: var(--rust-700); padding: 5px 8px 0 0; }
-.faktor-strip { margin-top: 12px; display: flex; gap: 8px; }
-.faktor-strip span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; text-align: center; color: var(--ink-2); line-height: 1.2; }
-.faktor-strip i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--rust-500); color: var(--rust-700); font-size: 16px; background: #fff; }
+.pengantar { height: 262px; }
+.pengantar-isi { display: grid; grid-template-columns: 1fr 400px 300px; column-gap: var(--gap); height: 176px; }
+.narasi { display: flex; flex-direction: column; }
+.narasi p { font-size: 13px; line-height: 1.6; color: var(--ink-2); } .narasi p b { color: var(--ink); }
+.faktor-strip { margin-top: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.faktor-strip span { display: grid; grid-template-columns: 30px 1fr; gap: 7px; align-items: center; font-size: 10.5px; line-height: 1.2; font-weight: 700; color: var(--ink-2); }
+.faktor-strip i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--rust-500); color: var(--rust-700); font-size: 12.5px; background: #fff; }
 .target { display: flex; flex-direction: column; }
-.target-atas { display: grid; grid-template-columns: 66px 1fr; gap: 14px; align-items: center; }
-.target-atas img { width: 66px; display: block; }
-.target-atas b { display: block; font-size: 28px; line-height: 1; font-weight: 800; letter-spacing: -.03em; color: var(--rust-700); }
-.target-atas span { font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
-.target-atas strong { color: var(--rust-700); font-weight: 800; }
-.waffle { display: grid; grid-template-columns: repeat(32, 10px); gap: 3px; margin: 12px 0 8px; }
-.waffle i { height: 10px; border-radius: 2px; background: var(--peach-200); }
-.waffle i.capai { background: var(--rust-700); } .waffle i.indo { outline: 2px solid var(--ink); outline-offset: 1px; }
-.legenda { display: flex; gap: 14px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
-.legenda span { display: inline-flex; align-items: center; gap: 6px; } .legenda i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-.foto-pengantar { position: relative; border-radius: 4px 60px 4px 4px; overflow: hidden; height: 206px; }
-.foto-pengantar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.foto-pengantar figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 12px; background: linear-gradient(transparent, rgba(35,24,21,.88)); color: #fff; font-size: 12px; line-height: 1.45; }
-.foto-pengantar figcaption b { color: var(--peach-300); }
+.target-atas { display: grid; grid-template-columns: 58px 1fr; gap: 14px; align-items: center; }
+.target-atas img { width: 58px; display: block; }
+.target-atas p { font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+.target-atas p b { display: block; font-size: 26px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; color: var(--rust-700); }
+.target-atas p strong { color: var(--rust-700); }
+.waffle { margin-top: auto; display: grid; grid-template-columns: repeat(32, 1fr); gap: 2.6px; }
+.waffle i { aspect-ratio: 1; border-radius: 2px; background: var(--peach-200); }
+.waffle i.capai { background: var(--rust-700); } .waffle i.indo { background: var(--ink); }
+.legenda { margin-top: 7px; display: flex; gap: 14px; font-size: 10.5px; color: var(--muted); }
+.legenda span { display: inline-flex; align-items: center; gap: 5px; } .legenda i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.foto { position: relative; border-radius: var(--r); overflow: hidden; }
+.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 14px 11px; background: linear-gradient(transparent, rgba(35,24,21,.9)); color: #fff; font-size: 11.5px; line-height: 1.45; }
+.foto figcaption b { color: var(--peach-300); }
 
 /* ================= BUKTI DATA ================= */
-.bukti { height: 580px; background: #fff; padding-top: 24px; }
-.bukti-atas { display: grid; grid-template-columns: minmax(0,1fr) 400px; gap: 40px; height: 282px; }
-.peta-wadah { position: relative; }
-#peta { width: 100%; height: 252px; }
-.callout { position: absolute; font-size: 11.5px; line-height: 1.4; color: var(--ink-2); width: 180px; }
-.callout b { display: block; font-size: 22px; line-height: 1.05; font-weight: 800; color: var(--rust-700); letter-spacing: -.02em; }
-.callout::before { content: ""; position: absolute; left: 0; top: -9px; width: 40px; height: 2px; background: var(--ink); }
-#garis-callout { position: absolute; inset: 0; pointer-events: none; }
-.judul-grafik { font-size: 15px; line-height: 1.3; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
-.judul-grafik em { font-style: normal; color: var(--rust-700); }
+.bukti { height: 574px; background: #fff; }
+.bukti-atas { display: grid; grid-template-columns: 1fr 380px; column-gap: 48px; height: 268px; }
+.peta-wadah { position: relative; display: grid; grid-template-columns: 456px 1fr; grid-template-rows: auto 1fr; column-gap: 28px; }
+.peta-wadah .judul-grafik { grid-column: 1 / -1; }
+#peta { width: 500px; height: 242px; margin: 6px 0 0 -44px; }
+.peta-sisi { display: flex; flex-direction: column; gap: 18px; padding-top: 10px; }
+.skala-peta .bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #FBE3D8, #E49F91 35%, #B8492A 60%, #7C3116 80%, #2E1816); }
+.skala-peta .tik { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 3px; }
+.callout { position: relative; padding-top: 10px; border-top: 2px solid var(--ink); font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
+.callout b { display: block; font-size: 22px; line-height: 1.05; font-weight: 800; color: var(--rust-700); letter-spacing: -.02em; margin-bottom: 2px; }
+#garis-callout { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .income { display: flex; flex-direction: column; }
-.kolom-inc { position: relative; height: 166px; margin-top: 12px; border-bottom: 1.5px solid var(--ink); display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: end; }
-.kolom-inc .k { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
-.kolom-inc .k b { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
-.kolom-inc .k div { width: 100%; border-radius: 6px 6px 0 0; }
-.label-inc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 6px; font-size: 10.5px; line-height: 1.25; text-align: center; color: var(--ink-2); font-weight: 600; }
-.label-inc small { display: block; color: var(--muted); font-weight: 400; }
-.kolom-inc .ambang { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--ink); }
-.kolom-inc .ambang small { position: absolute; right: 0; bottom: 3px; font-size: 10px; font-weight: 800; color: var(--ink); background: #fff; padding: 0 0 0 4px; white-space: nowrap; }
-.pencar-baris { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; padding-top: 14px; border-top: 1px solid var(--line); }
-.pencar svg { display: block; }
-.pencar .ket { font-size: 11.5px; line-height: 1.45; color: var(--ink-2); margin-top: 2px; }
-.legenda-inc { display: flex; gap: 16px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+.batang-inc { position: relative; margin-top: 30px; display: flex; flex-direction: column; gap: 14px; }
+.batang-inc .baris { display: grid; grid-template-columns: 112px 1fr; column-gap: 12px; align-items: center; height: 32px; }
+.batang-inc .lbl { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.batang-inc .lbl small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); }
+.batang-inc .trek { position: relative; height: 22px; display: flex; align-items: center; }
+.batang-inc .trek span { height: 22px; border-radius: 0 6px 6px 0; }
+.batang-inc .trek b { position: relative; z-index: 1; margin-left: 5px; padding: 0 3px; background: #fff; font-size: 14px; font-weight: 800; }
+.batang-inc .ambang { position: absolute; top: -16px; bottom: -6px; border-left: 1.5px dashed var(--ink); }
+.batang-inc .ambang small { position: absolute; top: -2px; left: 6px; font-size: 10px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.pencar-baris { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--gap); }
+.pencar svg { display: block; margin-top: 4px; }
+.pencar .ket { font-size: 11.5px; line-height: 1.4; color: var(--ink-2); margin-top: 2px; }
+.legenda-inc { margin-top: 10px; display: flex; gap: 18px; font-size: 11px; color: var(--muted); }
 .legenda-inc span { display: inline-flex; gap: 6px; align-items: center; } .legenda-inc i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
 /* ================= HASIL ================= */
-.hasil { height: 262px; background: var(--peach-50); padding-top: 18px; }
-.hasil-isi { display: grid; grid-template-columns: 470px 1fr 330px; gap: 32px; height: 198px; }
-.utama { position: relative; display: grid; grid-template-columns: 170px 1fr; background: var(--choc-800); color: #fff; border-radius: 4px 4px 48px 4px; overflow: hidden; }
+.hasil { height: 282px; background: var(--peach-50); }
+.hasil-isi { display: grid; grid-template-columns: 480px 1fr 330px; column-gap: var(--gap); height: 190px; }
+.utama { display: grid; grid-template-columns: 160px 1fr; background: var(--choc-800); color: #fff; }
 .utama img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.utama .isi { padding: 14px 20px; display: flex; flex-direction: column; }
+.utama .isi { padding: 16px 20px; display: flex; flex-direction: column; }
 .utama .lbl { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--peach-300); }
-.utama .besar { font-size: 50px; line-height: .95; font-weight: 800; letter-spacing: -.05em; color: var(--peach-500); margin: 6px 0 6px; }
+.utama .besar { font-size: 48px; line-height: 1; font-weight: 800; letter-spacing: -.05em; color: var(--peach-500); margin: 6px 0 8px; }
 .utama p { font-size: 12px; line-height: 1.5; color: rgba(255,255,255,.85); } .utama p b { color: #fff; }
-.peringkat { display: flex; flex-direction: column; }
-.peringkat-baris { display: grid; grid-template-columns: 132px 1fr 98px; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 600; }
-.peringkat-baris:last-child { border-bottom: 0; }
-.peringkat-baris .trek { height: 12px; position: relative; }
-.peringkat-baris .trek span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 6px 6px 0; }
-.peringkat-baris small { font-size: 11.5px; font-weight: 800; text-align: right; color: var(--rust-700); }
+.peringkat { padding: 15px 20px 8px; display: flex; flex-direction: column; }
+.peringkat .kecil { margin: 2px 0 4px; }
+.peringkat-baris { display: grid; grid-template-columns: 128px 1fr 96px; column-gap: 12px; align-items: center; height: 25px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 600; }
+.peringkat-baris .trek { height: 10px; position: relative; }
+.peringkat-baris .trek span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 5px 5px 0; }
+.peringkat-baris small { font-size: 11px; font-weight: 800; text-align: right; color: var(--rust-700); }
 .peringkat-baris.ts { color: var(--muted); } .peringkat-baris.ts small { color: var(--muted); font-weight: 600; }
-.efek-kecil { display: grid; grid-template-rows: 1fr 1fr; gap: 12px; }
-.efek-kecil > div { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center; padding: 10px 14px; background: #fff; border-left: 4px solid var(--rust-500); }
-.efek-kecil > div > b { font-size: 30px; font-weight: 800; letter-spacing: -.03em; color: var(--rust-700); }
-.efek-kecil span { font-size: 12px; line-height: 1.4; color: var(--ink-2); }
+.efek-kecil { display: grid; grid-template-rows: 1fr 1fr; row-gap: 14px; }
+.efek-kecil .kartu { display: grid; grid-template-columns: 92px 1fr; column-gap: 12px; align-items: center; padding: 0 18px; }
+.efek-kecil .kartu > b { font-size: 32px; font-weight: 800; letter-spacing: -.03em; color: var(--rust-700); }
+.efek-kecil .kartu > span { font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+.efek-kecil .kartu > span strong { color: var(--ink); }
 
 /* ================= KESIMPULAN + REKOMENDASI ================= */
-.tutup { height: 462px; display: grid; grid-template-columns: 430px 1fr; padding: 0; }
-.kesimpulan { background: var(--choc-800); color: #fff; padding: 22px 34px 20px 52px; display: flex; flex-direction: column; }
-.simpul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.simpul li { display: grid; grid-template-columns: 42px 1fr; gap: 10px; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,.86); }
+.tutup { height: 436px; padding: 0; display: grid; grid-template-columns: 420px 1fr; }
+.kesimpulan { padding: 22px 36px 24px var(--m); background: var(--choc-800); color: #fff; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.simpul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.simpul li { display: grid; grid-template-columns: 40px 1fr; column-gap: 8px; font-size: 13.5px; line-height: 1.5; color: rgba(255,255,255,.86); }
 .simpul li b { color: #fff; }
-.simpul li span.n { font-size: 30px; line-height: 1; font-weight: 800; color: var(--peach-500); letter-spacing: -.03em; }
-.kutip { margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.16); font-size: 13px; line-height: 1.5; color: var(--peach-300); }
-.kutip i { color: var(--peach-500); margin-right: 6px; }
-.rekom { padding: 22px 52px 16px 36px; display: flex; flex-direction: column; }
-.rekom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; }
-.aksi { display: grid; grid-template-columns: 42px 1fr; gap: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-.aksi .ik { width: 42px; height: 42px; border-radius: 14px; background: var(--rust-700); color: #fff; display: grid; place-items: center; font-size: 19px; }
-.aksi.lanjut .ik { background: #fff; color: var(--rust-700); border: 1.5px solid var(--rust-500); }
-.aksi h3 { font-size: 15px; line-height: 1.25; font-weight: 800; margin-bottom: 4px; }
-.aksi p { font-size: 12px; line-height: 1.5; color: var(--ink-2); }
-.aksi .dasar { margin-top: 5px; font-size: 10.5px; font-weight: 700; color: var(--rust-700); }
-.idn { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; background: #fff; border-radius: 4px 40px 4px 4px; padding: 12px 20px 10px; flex: 1; min-height: 0; }
-.idn h3 { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-.idn h3 i { color: var(--rust-700); }
-.profil-baris { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: center; font-size: 11.5px; height: 22px; color: var(--ink-2); }
+.simpul li .n { font-size: 24px; line-height: 1; font-weight: 800; color: var(--peach-500); letter-spacing: -.03em; padding-top: 1px; }
+.catatan { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.16); display: grid; grid-template-columns: 18px 1fr; column-gap: 8px; font-size: 11.5px; line-height: 1.5; color: var(--peach-300); }
+.catatan i { color: var(--peach-500); padding-top: 2px; }
+.rekom { padding: 22px var(--m) 24px 36px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.rekom-isi { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 380px; column-gap: var(--gap); }
+.aksi-daftar { display: flex; flex-direction: column; }
+.aksi { flex: 1; display: grid; grid-template-columns: 38px 1fr; column-gap: 14px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.aksi:first-child { padding-top: 0; border-top: 0; }
+.aksi .ik { width: 38px; height: 38px; border-radius: 11px; background: var(--rust-700); color: #fff; display: grid; place-items: center; font-size: 16px; }
+.aksi.lanjut .ik { background: #fff; color: var(--rust-700); box-shadow: inset 0 0 0 1.5px var(--rust-500); }
+.aksi h3 { font-size: 14.5px; line-height: 1.25; font-weight: 800; }
+.aksi p { margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+.aksi .dasar { margin-top: 3px; font-size: 10.5px; font-weight: 700; color: var(--rust-700); }
+.idn { padding: 15px 18px 12px; display: flex; flex-direction: column; }
+.idn h3 { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.idn h3 i { color: var(--rust-700); width: 14px; text-align: center; }
+.idn .pisah { height: 1px; background: var(--line); margin: 9px 0 11px; }
+.profil-baris { display: grid; grid-template-columns: 104px 1fr 54px; column-gap: 10px; align-items: center; height: 20px; font-size: 11.5px; color: var(--ink-2); }
+.profil-baris b { text-align: right; font-size: 11.5px; font-weight: 800; }
 .profil-trek { position: relative; height: 2px; background: var(--line); }
-.profil-trek .med { position: absolute; top: -6px; width: 2px; height: 14px; background: var(--muted); }
-.profil-trek .idn-t { position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--ink); }
-.profil-trek .nilai { position: absolute; top: -7px; margin-left: 11px; font-size: 10.5px; font-weight: 800; white-space: nowrap; color: var(--ink); background: #fff; padding: 0 3px; }
-.tangga { display: flex; flex-direction: column; gap: 5px; }
-.tangga-baris { display: grid; grid-template-columns: 150px 1fr 42px; gap: 10px; align-items: center; font-size: 11.5px; color: var(--ink-2); }
-.tangga-baris .trek { height: 14px; background: var(--peach-50); border-radius: 3px; position: relative; }
+.profil-trek .med { position: absolute; top: -5px; width: 2px; height: 12px; margin-left: -1px; background: var(--muted); }
+.profil-trek .titik-idn { position: absolute; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(42,26,22,.4); }
+.tangga-baris { display: grid; grid-template-columns: 132px 1fr 44px; column-gap: 10px; align-items: center; height: 20px; font-size: 11.5px; color: var(--ink-2); }
+.tangga-baris .trek { height: 12px; background: var(--peach-50); border-radius: 3px; position: relative; }
 .tangga-baris .trek span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
-.tangga-baris b { font-size: 13px; text-align: right; color: var(--ink); }
+.tangga-baris b { font-size: 12px; text-align: right; color: var(--ink); }
 .tangga-baris.gabung { font-weight: 800; color: var(--ink); }
+.idn .kecil { margin-top: 6px; }
 
 /* ================= KAKI ================= */
-.kaki { height: 46px; background: var(--choc-900); color: var(--peach-300); display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 10.2px; white-space: nowrap; }
+.kaki { height: 46px; padding-top: 0; background: var(--choc-900); color: var(--peach-300); display: flex; align-items: center; justify-content: space-between; font-size: 10.2px; white-space: nowrap; }
 .kaki b { color: #fff; } .kaki .tim { display: flex; gap: 14px; }
 </style>
 </head>
@@ -178,12 +188,12 @@ body { font-family: "OSO", system-ui, sans-serif; color: var(--ink); overflow: h
 <div class="halaman">
 
   <!-- ===================== HOOK ===================== -->
-  <section class="pita hook">
+  <section class="pita hook cek">
     <div class="hook-kiri">
       <div class="kicker">Infografis · Eksplorasi dan Visualisasi Data · WDI 2023</div>
-      <h1>Tempat lahir masih menentukan <span class="lembut">peluang hidup</span> seorang anak.</h1>
+      <h1>Tempat lahir masih menentukan <span>peluang hidup</span> seorang anak.</h1>
       <p class="lead" id="lead"></p>
-      <div class="tanda-tangan" id="ringkas"></div>
+      <div class="ringkas" id="ringkas"></div>
     </div>
     <div class="hook-kanan">
       <!-- urutan kiri ke kanan: Unair, FTMM, SDGs, SDG 3, SDG 6, World Bank -->
@@ -195,95 +205,99 @@ body { font-family: "OSO", system-ui, sans-serif; color: var(--ink); overflow: h
         <img class="sdg" src="../www/img/sdg/sdg-03.png" alt="SDG 3">
         <img class="sdg" src="../www/img/sdg/sdg-06.png" alt="SDG 6">
         <span class="sekat"></span>
-        <span class="wb"><img src="../www/img/logo-worldbank.png" alt="" style="height:26px">World<br>Bank</span>
+        <span class="wb"><img src="../www/img/logo-worldbank.png" alt="" style="height:22px">World<br>Bank</span>
       </div>
       <div class="seribu" id="seribu"></div>
     </div>
   </section>
 
-  <!-- ===================== PENGANTAR ===================== -->
-  <section class="pita pengantar">
-    <div class="narasi">
-      <div class="penanda"><span class="no">01</span><span class="kata">Pengantar</span><span class="rule"></span></div>
-      <p class="teks" id="teks-pengantar"></p>
-      <div class="faktor-strip">
-        <span><i class="fa-solid fa-hand-holding-dollar"></i>Belanja kesehatan</span>
-        <span><i class="fa-solid fa-toilet"></i>Sanitasi dasar</span>
-        <span><i class="fa-solid fa-faucet-drip"></i>Air minum dasar</span>
-        <span><i class="fa-solid fa-syringe"></i>Imunisasi campak</span>
-        <span><i class="fa-solid fa-person-pregnant"></i>Kelahiran remaja</span>
+  <!-- ===================== 01 PENGANTAR ===================== -->
+  <section class="pita pengantar cek">
+    <div class="penanda"><span class="no">01</span><span class="kata">Pengantar</span><h2>Kematian yang sebagian besar <em>dapat dicegah</em></h2><span class="rule"></span></div>
+    <div class="pengantar-isi">
+      <div class="narasi">
+        <p id="teks-pengantar"></p>
+        <div class="faktor-strip">
+          <span><i class="fa-solid fa-hand-holding-dollar"></i>Belanja kesehatan</span>
+          <span><i class="fa-solid fa-toilet"></i>Sanitasi dasar</span>
+          <span><i class="fa-solid fa-faucet-drip"></i>Air minum dasar</span>
+          <span><i class="fa-solid fa-syringe"></i>Imunisasi campak</span>
+          <span><i class="fa-solid fa-person-pregnant"></i>Kelahiran remaja</span>
+        </div>
       </div>
+      <div class="target">
+        <div class="target-atas"><img src="../www/img/sdg/sdg-03.png" alt="SDG 3"><p id="teks-target"></p></div>
+        <div class="waffle" id="waffle"></div>
+        <div class="legenda"><span><i style="background:var(--rust-700)"></i>Sudah ≤ 25</span><span><i style="background:var(--peach-200)"></i>Belum</span><span><i style="background:var(--ink)"></i>Indonesia</span><span>1 kotak = 1 negara</span></div>
+      </div>
+      <figure class="foto">
+        <img src="../www/img/foto/hero.jpg" alt="Anak-anak di Afrika Sub-Sahara">
+        <figcaption id="ket-foto"></figcaption>
+      </figure>
     </div>
-    <div class="target">
-      <div class="penanda"><span class="kata">Target dunia</span><span class="rule"></span></div>
-      <div class="target-atas"><img src="../www/img/sdg/sdg-03.png" alt="SDG 3"><div id="teks-target"></div></div>
-      <div class="waffle" id="waffle"></div>
-      <div class="legenda"><span><i style="background:var(--rust-700)"></i>Sudah ≤ 25</span><span><i style="background:var(--peach-200)"></i>Belum</span><span><i style="background:var(--rust-700);outline:2px solid var(--ink);outline-offset:1px"></i>Indonesia</span><span>1 kotak = 1 negara</span></div>
-    </div>
-    <figure class="foto-pengantar">
-      <img src="../www/img/foto/hero.jpg" alt="Anak-anak di Afrika Sub-Sahara">
-      <figcaption id="ket-foto"></figcaption>
-    </figure>
   </section>
 
-  <!-- ===================== BUKTI DATA ===================== -->
-  <section class="pita bukti">
-    <div class="penanda"><span class="no">02</span><span class="kata">Bukti data</span><span class="rule"></span><h2>Kesenjangannya <em>terlihat jelas</em></h2></div>
+  <!-- ===================== 02 BUKTI DATA ===================== -->
+  <section class="pita bukti cek">
+    <div class="penanda"><span class="no">02</span><span class="kata">Bukti data</span><h2>Kesenjangannya <em>terlihat jelas</em></h2><span class="rule"></span></div>
     <div class="bukti-atas">
-      <div class="peta-wadah cek">
+      <div class="peta-wadah">
         <div class="judul-grafik">Angka kematian balita per negara, 2023</div>
         <div id="peta"></div>
+        <div class="peta-sisi">
+          <div class="skala-peta"><div class="kecil" style="margin-bottom:5px">Per 1.000 kelahiran hidup</div><div class="bar"></div>
+            <div class="tik"><span>2</span><span>5</span><span>10</span><span>25</span><span>50</span><span>100</span></div></div>
+          <div class="callout" id="co-ssa"></div>
+          <div class="callout" id="co-idn"></div>
+        </div>
         <svg id="garis-callout"></svg>
-        <div class="callout" id="co-ssa"></div>
-        <div class="callout" id="co-idn"></div>
       </div>
-      <div class="income cek">
-        <div class="judul-grafik">Makin rendah pendapatan negara, <em>makin tinggi</em> kematian balitanya</div>
-        <div class="kecil">Median per 1.000 kelahiran hidup, menurut kelompok pendapatan World Bank</div>
-        <div class="kolom-inc" id="kolom-inc"></div><div class="label-inc" id="label-inc"></div>
+      <div class="income">
+        <div class="judul-grafik">Pendapatan rendah, <em>kematian tinggi</em></div>
+        <div class="kecil">Median per 1.000 kelahiran hidup, menurut kelompok pendapatan</div>
+        <div class="batang-inc" id="batang-inc"></div>
       </div>
     </div>
     <div class="pencar-baris" id="pencar"></div>
     <div class="legenda-inc" id="legenda-inc"></div>
   </section>
 
-  <!-- ===================== HASIL ===================== -->
-  <section class="pita hasil">
-    <div class="penanda"><span class="no">03</span><span class="kata">Hasil</span><span class="rule"></span><h2>Satu faktor <em>paling menentukan</em></h2></div>
+  <!-- ===================== 03 HASIL ===================== -->
+  <section class="pita hasil cek">
+    <div class="penanda"><span class="no">03</span><span class="kata">Hasil</span><h2>Satu faktor <em>paling menentukan</em></h2><span class="rule"></span></div>
     <div class="hasil-isi">
-      <div class="utama cek">
+      <div class="kartu utama">
         <img src="../www/img/foto/faktor-X1.jpg" alt="">
         <div class="isi"><span class="lbl">Belanja kesehatan per orang</span><div class="besar" id="besar-X1"></div><p id="teks-X1"></p></div>
       </div>
-      <div class="peringkat cek">
+      <div class="kartu peringkat">
         <div class="judul-grafik">Seberapa besar peran tiap faktor?</div>
-        <div class="kecil" style="margin-bottom:2px">Sumbangan tiap faktor dalam menjelaskan perbedaan antarnegara.</div>
+        <div class="kecil">Sumbangan tiap faktor dalam menjelaskan perbedaan antarnegara</div>
         <div id="peringkat"></div>
       </div>
-      <div class="efek-kecil cek" id="efek-kecil"></div>
+      <div class="efek-kecil" id="efek-kecil"></div>
     </div>
   </section>
 
-  <!-- ===================== KESIMPULAN + REKOMENDASI ===================== -->
+  <!-- ===================== 04 KESIMPULAN + 05 REKOMENDASI ===================== -->
   <section class="pita tutup">
     <div class="kesimpulan gelap cek">
       <div class="penanda"><span class="no">04</span><span class="kata">Kesimpulan</span><span class="rule"></span></div>
       <ul class="simpul" id="simpul"></ul>
-      <p class="kutip"><i class="fa-solid fa-circle-info"></i>Temuan ini menunjukkan hubungan antarnegara pada satu tahun, bukan sebab-akibat. Arah kebijakan di samping disusun dari pola tersebut.</p>
+      <p class="catatan"><i class="fa-solid fa-circle-info"></i><span>Temuan ini menunjukkan hubungan antarnegara pada satu tahun, bukan sebab-akibat. Rekomendasi disusun dari pola tersebut.</span></p>
     </div>
-    <div class="rekom">
-      <div class="penanda"><span class="no">05</span><span class="kata">Rekomendasi</span><span class="rule"></span><h2>Dari temuan <em>ke tindakan</em></h2></div>
-      <div class="rekom-grid" id="rekom"></div>
-      <div class="idn cek">
-        <div>
-          <h3><i class="fa-solid fa-location-dot"></i>Posisi Indonesia dibanding median dunia</h3>
+    <div class="rekom cek">
+      <div class="penanda"><span class="no">05</span><span class="kata">Rekomendasi</span><h2>Dari temuan <em>ke tindakan</em></h2><span class="rule"></span></div>
+      <div class="rekom-isi">
+        <div class="aksi-daftar" id="rekom"></div>
+        <div class="kartu idn">
+          <h3><i class="fa-solid fa-location-dot"></i>Indonesia dibanding median 176 negara</h3>
           <div id="profil"></div>
-          <div class="kecil" style="margin-top:6px"><span style="display:inline-block;width:2px;height:10px;background:var(--muted);vertical-align:-1px"></span> median 176 negara &nbsp;·&nbsp; <span style="color:var(--teal);font-weight:800">●</span> lebih baik &nbsp; <span style="color:var(--rust-500);font-weight:800">●</span> lebih buruk dari median</div>
-        </div>
-        <div>
+          <div class="kecil"><span style="display:inline-block;width:2px;height:9px;background:var(--muted);vertical-align:-1px"></span> median &nbsp;·&nbsp; <span style="color:var(--teal)">●</span> lebih baik &nbsp;·&nbsp; <span style="color:var(--rust-500)">●</span> lebih buruk</div>
+          <div class="pisah"></div>
           <h3><i class="fa-solid fa-arrow-trend-down"></i>Bila pola ini berlaku di Indonesia</h3>
-          <div class="tangga" id="tangga"></div>
-          <div class="kecil" style="margin-top:6px" id="ket-tangga"></div>
+          <div id="tangga"></div>
+          <div class="kecil" id="ket-tangga"></div>
         </div>
       </div>
     </div>
@@ -312,58 +326,59 @@ fetch("data.json").then(r => r.json()).then(D => {
   const rendah = inc[0], tinggi = inc[inc.length - 1], I = D.idn, M = D.median, S = D.skenario_idn;
 
   // ---------- HOOK
-  $("lead").innerHTML = `Di negara berpendapatan rendah, sekitar <b>${Math.round(rendah.med)} dari setiap 1.000 anak</b> meninggal sebelum ulang tahun kelimanya. Di negara berpendapatan tinggi, hanya sekitar <b>${Math.round(tinggi.med)}</b>. Sebagian besar kematian itu dapat dicegah.`;
-  $("ringkas").innerHTML = [[n, "negara dianalisis"], [n - D.n_sdg, "negara belum mencapai SDG 3.2"], [Math.round(D.rasio) + "×", "kali lipat: pendapatan rendah vs tinggi"]]
+  $("lead").innerHTML = `Di negara berpendapatan rendah, sekitar <b>${Math.round(rendah.med)} dari 1.000 anak</b> meninggal sebelum usia lima tahun. Di negara berpendapatan tinggi, hanya sekitar <b>${Math.round(tinggi.med)}</b>.`;
+  $("ringkas").innerHTML = [[n, "negara dianalisis"], [n - D.n_sdg, "negara belum mencapai<br>Target SDG 3.2"], [Math.round(D.rasio) + "×", "lebih tinggi di negara<br>berpendapatan rendah"]]
     .map(([b, t]) => `<div><b>${b}</b>${t}</div>`).join("");
   const panel = (jml, judul, ket) => `<figure><div class="judul"><b>${jml}</b><span>${judul}</span></div>
     <div class="titik">${Array.from({ length: 1000 }, (_, i) => `<i class="${i < jml ? "mati" : ""}"></i>`).join("")}</div><figcaption>${ket}</figcaption></figure>`;
-  $("seribu").innerHTML = panel(Math.round(rendah.med), "dari 1.000 anak<br>di negara berpendapatan rendah", "Median " + rendah.n + " negara · 1 titik = 1 anak")
-                        + panel(Math.round(tinggi.med), "dari 1.000 anak<br>di negara berpendapatan tinggi", "Median " + tinggi.n + " negara · 1 titik = 1 anak");
+  $("seribu").innerHTML = panel(Math.round(rendah.med), "dari 1.000 anak di negara<br>berpendapatan rendah", `Median ${rendah.n} negara · 1 titik = 1 anak`)
+                        + panel(Math.round(tinggi.med), "dari 1.000 anak di negara<br>berpendapatan tinggi", `Median ${tinggi.n} negara · 1 titik = 1 anak`);
 
-  // ---------- PENGANTAR
-  $("teks-pengantar").innerHTML = `Angka kematian balita menghitung jumlah anak yang meninggal sebelum usia lima tahun per 1.000 kelahiran hidup. Penyebab utamanya, seperti pneumonia, diare, malaria, dan komplikasi persalinan, sebagian besar <b>dapat dicegah atau diobati</b>. Kami menelusuri data <b>${n} negara</b> untuk melihat kondisi yang menyertai angka tinggi atau rendah, lalu merumuskan langkah yang dapat diambil.`;
-  $("teks-target").innerHTML = `<b>≤ ${D.ambang}</b><span>kematian per 1.000 kelahiran hidup pada 2030 (Target SDG 3.2). Baru <strong>${D.n_sdg} dari ${n} negara</strong> yang mencapainya.</span>`;
-  $("waffle").innerHTML = [...D.negara].sort((a, b) => a.Y - b.Y).map(c => `<i class="${c.Y <= D.ambang ? "capai" : ""} ${c.kode === "IDN" ? "indo" : ""}"></i>`).join("");
-  $("ket-foto").innerHTML = `<b>Afrika Sub-Sahara.</b> ${D.ssa_atas} dari ${D.ssa_n} negara di kawasan ini masih di atas ambang SDG 3.2, dengan median ${angka(D.ssa_med)} per 1.000.`;
+  // ---------- 01 PENGANTAR
+  $("teks-pengantar").innerHTML = `Angka kematian balita menghitung jumlah anak yang meninggal sebelum usia lima tahun per 1.000 kelahiran hidup. Penyebab utamanya, seperti pneumonia, diare, malaria, dan komplikasi persalinan, sebagian besar <b>dapat dicegah atau diobati</b>. Kami menelusuri data <b>${n} negara</b> untuk melihat kondisi yang menyertai angka tinggi atau rendah, lalu merumuskan langkah yang dapat diambil. Lima faktor yang ditelusuri:`;
+  $("teks-target").innerHTML = `<b>≤ ${D.ambang} per 1.000</b>Target SDG 3.2 pada 2030. Baru <strong>${D.n_sdg} dari ${n} negara</strong> yang mencapainya.`;
+  $("waffle").innerHTML = [...D.negara].sort((a, b) => a.Y - b.Y).map(c => `<i class="${c.kode === "IDN" ? "indo" : c.Y <= D.ambang ? "capai" : ""}"></i>`).join("");
+  $("ket-foto").innerHTML = `<b>Afrika Sub-Sahara.</b> ${D.ssa_atas} dari ${D.ssa_n} negara di kawasan ini masih di atas ambang, dengan median ${angka(D.ssa_med)} per 1.000.`;
 
-  // ---------- BUKTI: peta
+  // ---------- 02 BUKTI: peta
   const gd = $("peta");
   Plotly.newPlot(gd, [{
     type: "choropleth", locations: D.negara.map(c => c.kode), z: D.negara.map(c => Math.log10(c.Y)), zmin: Math.log10(1.5), zmax: Math.log10(120),
-    colorscale: [[0, "#FBE3D8"], [0.35, "#E49F91"], [0.6, "#B8492A"], [0.8, "#7C3116"], [1, "#2E1816"]],
-    colorbar: { thickness: 8, len: .55, x: 0, xanchor: "left", y: .3, tickvals: [2, 5, 10, 25, 50, 100].map(Math.log10), ticktext: ["2", "5", "10", "25", "50", "100"], tickfont: { size: 10, color: "#7A6862" }, outlinewidth: 0 },
+    colorscale: [[0, "#FBE3D8"], [0.35, "#E49F91"], [0.6, "#B8492A"], [0.8, "#7C3116"], [1, "#2E1816"]], showscale: false,
     marker: { line: { color: "#fff", width: .4 } }, hoverinfo: "skip"
   }, { type: "choropleth", locations: ["IDN"], z: [1], colorscale: [[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]], showscale: false, marker: { line: { color: "#231815", width: 1.6 } }, hoverinfo: "skip" }],
-  { margin: { l: 0, r: 0, t: 0, b: 0 }, paper_bgcolor: "rgba(0,0,0,0)",
-    geo: { domain: { x: [0, .76], y: [0, 1] }, projection: { type: "natural earth" }, showframe: false, showcoastlines: false, showcountries: false, showland: true, landcolor: "#EFE6E1", bgcolor: "rgba(0,0,0,0)", lataxis: { range: [-56, 84] }, lonaxis: { range: [-170, 190] } } },
+  { margin: { l: 0, r: 0, t: 0, b: 0 }, paper_bgcolor: "rgba(0,0,0,0)", width: 500, height: 242,
+    geo: { projection: { type: "natural earth" }, showframe: false, showcoastlines: false, showcountries: false, showland: true, landcolor: "#EFE6E1", bgcolor: "rgba(0,0,0,0)", lataxis: { range: [-56, 84] }, lonaxis: { range: [-170, 190] } } },
   { staticPlot: true, topojsonURL: "../www/topojson/" }).then(() => {
-    // callout dengan garis penunjuk, posisinya dihitung dari proyeksi peta
-    const pr = gd._fullLayout.geo._subplot.projection, top = gd.offsetTop, sv = $("garis-callout");
-    const titik = (lon, lat) => { const [x, y] = pr([lon, lat]); return [x, y + top]; };
-    const pasang = (id, lonlat, kx, ky, html) => {
-      const [x, y] = titik(...lonlat); const c = $(id); c.innerHTML = html; c.style.left = kx + "px"; c.style.top = ky + "px";
+    // garis penunjuk dari titik di peta ke callout di sisi kanan
+    const pr = gd._fullLayout.geo._subplot.projection, wadah = gd.parentElement.getBoundingClientRect(), pg = gd.getBoundingClientRect(), sv = $("garis-callout");
+    const tunjuk = (id, lonlat) => {
+      const [x0, y0] = pr(lonlat), x = x0 + pg.left - wadah.left, y = y0 + pg.top - wadah.top;
+      const c = $(id).getBoundingClientRect(), cx = c.left - wadah.left, cy = c.top - wadah.top + 1;
       el("circle", { cx: x, cy: y, r: 3.5, fill: "#231815" }, sv);
-      el("path", { d: `M${x},${y} L${kx - 6},${ky - 8} L${kx},${ky - 8}`, stroke: "#231815", "stroke-width": 1.1, fill: "none" }, sv);
+      el("path", { d: `M${x},${y} L${cx - 14},${cy} L${cx},${cy}`, stroke: "#231815", "stroke-width": 1.1, fill: "none" }, sv);
     };
-    pasang("co-ssa", [22, 2], gd.offsetWidth * .79, top + 40, `<b>${D.ssa_atas} dari ${D.ssa_n}</b>negara Afrika Sub-Sahara masih di atas ambang SDG 3.2`);
-    pasang("co-idn", [116, -2], gd.offsetWidth * .79, top + 150, `<b>${angka(I.Y)}</b>Indonesia sudah di bawah ambang; peringkat ${I.rank} dari ${n}`);
+    tunjuk("co-ssa", [22, 2]); tunjuk("co-idn", [116, -2]);
+    document.body.dataset.siap = "1";
   });
+  $("co-ssa").innerHTML = `<b>${D.ssa_atas} dari ${D.ssa_n}</b>negara Afrika Sub-Sahara masih di atas ambang SDG 3.2`;
+  $("co-idn").innerHTML = `<b>${angka(I.Y)}</b>Indonesia sudah di bawah ambang; peringkat ${I.rank} dari ${n}`;
 
-  // ---------- BUKTI: kelompok pendapatan
-  const ymaks = 72, tp = 166 - 26;   // tinggi area batang (px) setelah ruang label angka
-  $("kolom-inc").innerHTML = inc.map(g => `<div class="k"><b style="color:${WARNA_INC[g.lab]}">${angka(g.med)}</b><div style="height:${tp * g.med / ymaks}px;background:${WARNA_INC[g.lab]}"></div></div>`).join("")
-    + `<i class="ambang" style="bottom:${tp * D.ambang / ymaks}px"><small>Ambang SDG 3.2 (${D.ambang})</small></i>`;
-  $("label-inc").innerHTML = inc.map(g => `<span>${g.lab}<small>${g.n} negara</small></span>`).join("");
+  // ---------- 02 BUKTI: kelompok pendapatan (batang mendatar)
+  const ymaks = 80;
+  $("batang-inc").innerHTML = inc.map(g => `<div class="baris"><span class="lbl">${g.lab}<small>${g.n} negara</small></span>
+      <div class="trek"><span style="width:${100 * g.med / ymaks}%;background:${WARNA_INC[g.lab]}"></span><b style="color:${WARNA_INC[g.lab]}">${angka(g.med)}</b></div></div>`).join("")
+    + `<i class="ambang" style="left:calc(124px + (100% - 124px) * ${D.ambang / ymaks})"><small>Ambang SDG 3.2 = ${D.ambang}</small></i>`;
 
-  // ---------- BUKTI: tiga diagram pencar
+  // ---------- 02 BUKTI: tiga diagram pencar
   const P = [
-    { k: "X1", judul: "Belanja kesehatan lebih tinggi, <em>kematian lebih rendah</em>", log: true, d: [20, 20000], t: [30, 100, 300, 1000, 3000, 10000], f: usd, sumbu: "Belanja kesehatan per orang (US$, log)",
-      ket: `Penurunan paling curam terjadi pada negara berbelanja rendah.` },
+    { k: "X1", judul: "Belanja kesehatan naik, <em>kematian turun</em>", log: true, d: [20, 20000], t: [30, 100, 300, 1000, 3000, 10000], f: usd, sumbu: "Belanja kesehatan per orang (US$, log)",
+      ket: "Penurunan paling curam terjadi pada negara berbelanja rendah." },
     { k: "X2", judul: "Sanitasi makin luas, <em>kematian makin rendah</em>", log: false, d: [0, 100], t: [0, 25, 50, 75, 100], f: v => v + "%", sumbu: "Penduduk dengan sanitasi dasar (%)",
-      ket: `Negara dengan sanitasi hampir merata umumnya sudah di bawah ambang.` },
+      ket: "Negara dengan sanitasi hampir merata umumnya sudah di bawah ambang." },
     { k: "X5", judul: "Kelahiran remaja tinggi, <em>kematian ikut tinggi</em>", log: true, d: [1, 200], t: [2, 5, 10, 25, 50, 100], f: v => v, sumbu: "Kelahiran per 1.000 perempuan 15–19 th (log)",
-      ket: `Titik naik ke kanan: pola searah yang konsisten.` }];
-  const W = 412, H = 162, m = { l: 30, r: 16, t: 16, b: 28 };
+      ket: "Titik naik ke kanan: pola searah yang konsisten." }];
+  const W = 411, H = 146, m = { l: 30, r: 14, t: 16, b: 28 };
   $("pencar").innerHTML = P.map(p => `<div class="pencar"><div class="judul-grafik">${p.judul}</div><svg id="p-${p.k}" width="${W}" height="${H}"></svg><p class="ket">${p.ket}</p></div>`).join("");
   const ly = v => H - m.b - Math.log10(v) / Math.log10(150) * (H - m.t - m.b);
   P.forEach(p => {
@@ -372,20 +387,19 @@ fetch("data.json").then(r => r.json()).then(D => {
     p.t.forEach(t => { el("line", { x1: sx(t), x2: sx(t), y1: m.t, y2: H - m.b, stroke: "#F3EAE5" }, sv); el("text", { x: sx(t), y: H - m.b + 13, "text-anchor": "middle", "font-size": 9.5, fill: "#7A6862" }, sv).textContent = p.f(t); });
     [2, 5, 10, 25, 50, 100].forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: ly(t), y2: ly(t), stroke: "#F3EAE5" }, sv); el("text", { x: m.l - 5, y: ly(t) + 3.5, "text-anchor": "end", "font-size": 9.5, fill: "#7A6862" }, sv).textContent = t; });
     el("line", { x1: m.l, x2: W - m.r, y1: ly(D.ambang), y2: ly(D.ambang), stroke: "#2A1A16", "stroke-dasharray": "4 3", "stroke-width": 1 }, sv);
-    D.negara.forEach(c => el("circle", { cx: sx(Math.max(c[p.k], p.d[0])), cy: ly(c.Y), r: 3, fill: WARNA_INC[c.income], "fill-opacity": .8, stroke: "#fff", "stroke-width": .6 }, sv));
-    const id = D.negara.find(c => c.kode === "IDN");
-    el("circle", { cx: sx(id[p.k]), cy: ly(id.Y), r: 6, fill: "none", stroke: "#231815", "stroke-width": 2 }, sv);
-    const kanan = sx(id[p.k]) > W * .62;
-    el("text", { x: sx(id[p.k]) + (kanan ? -9 : 9), y: ly(id.Y) - 8, "text-anchor": kanan ? "end" : "start", "font-size": 10.5, "font-weight": 800, fill: "#231815", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, sv).textContent = "Indonesia";
+    D.negara.forEach(c => el("circle", { cx: sx(Math.max(c[p.k], p.d[0])), cy: ly(c.Y), r: 2.8, fill: WARNA_INC[c.income], "fill-opacity": .8, stroke: "#fff", "stroke-width": .6 }, sv));
+    const id = D.negara.find(c => c.kode === "IDN"), ix = sx(id[p.k]), iy = ly(id.Y), kanan = ix > W * .62;
+    el("circle", { cx: ix, cy: iy, r: 5.5, fill: "none", stroke: "#231815", "stroke-width": 2 }, sv);
+    el("text", { x: ix + (kanan ? -9 : 9), y: iy + 15, "text-anchor": kanan ? "end" : "start", "font-size": 10.5, "font-weight": 800, fill: "#231815", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, sv).textContent = "Indonesia";
     el("text", { x: W - m.r, y: H - 1, "text-anchor": "end", "font-size": 9.5, "font-weight": 700, fill: "#4A3530" }, sv).textContent = p.sumbu + " →";
     el("text", { x: 0, y: 9, "font-size": 9.5, "font-weight": 700, fill: "#4A3530" }, sv).textContent = "↑ Kematian balita per 1.000 (log)";
   });
   $("legenda-inc").innerHTML = Object.entries(WARNA_INC).map(([k, w]) => `<span><i style="background:${w}"></i>Pendapatan ${k.toLowerCase()}</span>`).join("")
-    + `<span><i style="background:none;border:2px solid #231815"></i>Indonesia</span><span>Garis putus-putus: ambang SDG 3.2</span>`;
+    + `<span><i style="background:none;box-shadow:inset 0 0 0 2px #231815"></i>Indonesia</span><span><i style="width:18px;height:0;border-radius:0;border-top:1.5px dashed #2A1A16"></i>Ambang SDG 3.2 (25)</span>`;
 
-  // ---------- HASIL
+  // ---------- 03 HASIL
   $("besar-X1").textContent = tanda(e.X1_q) + "%";
-  $("teks-X1").innerHTML = `kematian balita bila belanja kesehatan naik dari <b>${usd(e.q1)}</b> ke <b>${usd(e.q3)}</b> per orang. Manfaat tambahan dana makin kecil di atas sekitar ${usd(D.titik_balik)}; hanya ${D.n_atas} negara yang sudah melewatinya.`;
+  $("teks-X1").innerHTML = `kematian balita bila belanja kesehatan naik dari <b>${usd(e.q1)}</b> ke <b>${usd(e.q3)}</b> per orang. Manfaatnya makin kecil di atas sekitar ${usd(D.titik_balik)}; baru ${D.n_atas} negara yang melewatinya.`;
   const lab = { X1: "Belanja kesehatan", X5: "Kelahiran remaja", X2: "Sanitasi dasar", X3: "Air minum dasar", X4: "Imunisasi campak" };
   const sig = { X1: true, X5: e.p.log_X5_c < .05, X2: e.p.X2_c < .05, X3: e.p.X3_c < .05, X4: e.p.X4_c < .05 };
   const mk = D.turun_R2.X1;
@@ -393,18 +407,18 @@ fetch("data.json").then(r => r.json()).then(D => {
     <div class="trek"><span style="width:${Math.max(.8, 100 * D.turun_R2[k] / mk)}%;background:${sig[k] ? (k === "X1" ? "#9A3412" : "#CC6A45") : "#D9CFCB"}"></span></div>
     <small>${k === "X1" ? "terbesar" : sig[k] ? "≈ 1/" + Math.round(mk / D.turun_R2[k]) + " belanja" : "tidak signifikan"}</small></div>`).join("");
   $("efek-kecil").innerHTML = `
-    <div><b>${tanda(e.X5_ganda)}%</b><span>kematian balita bila <b>kelahiran remaja</b> dua kali lipat</span></div>
-    <div><b>${tanda(e.X2_10)}%</b><span>kematian balita setiap tambahan <b>10% penduduk</b> dengan sanitasi dasar</span></div>`;
+    <div class="kartu"><b>${tanda(e.X5_ganda)}%</b><span>kematian balita bila <strong>kelahiran remaja</strong> naik dua kali lipat</span></div>
+    <div class="kartu"><b>${tanda(e.X2_10)}%</b><span>kematian balita setiap tambahan <strong>10% penduduk</strong> bersanitasi dasar</span></div>`;
 
-  // ---------- KESIMPULAN
+  // ---------- 04 KESIMPULAN
   $("simpul").innerHTML = [
-    `<b>Kesenjangannya besar.</b> ${n - D.n_sdg} negara belum mencapai Target SDG 3.2, dan ${D.ssa_atas} di antaranya berada di Afrika Sub-Sahara.`,
+    `<b>Kesenjangannya besar.</b> ${n - D.n_sdg} negara belum mencapai Target SDG 3.2; ${D.ssa_atas} di antaranya di Afrika Sub-Sahara.`,
     `<b>Belanja kesehatan paling menentukan,</b> terutama di negara yang belanjanya masih rendah.`,
     `<b>Sanitasi dan kelahiran remaja</b> juga berpengaruh nyata, meskipun lebih kecil.`,
     `Kelima faktor bersama-sama menjelaskan sekitar <b>${angka(100 * B1.R2)}%</b> perbedaan kematian balita antarnegara.`]
     .map((t, i) => `<li><span class="n">${String(i + 1).padStart(2, "0")}</span><span>${t}</span></li>`).join("");
 
-  // ---------- REKOMENDASI
+  // ---------- 05 REKOMENDASI
   const R = [
     { ik: "hand-holding-medical", judul: "Prioritaskan anggaran kesehatan dasar", isi: "Arahkan tambahan dana ke layanan persalinan, tenaga kesehatan, dan obat di wilayah yang belanjanya masih rendah.", dasar: `Dasar: belanja kesehatan, faktor terkuat (${tanda(e.X1_q)}%)` },
     { ik: "graduation-cap", judul: "Cegah kehamilan usia remaja", isi: "Perluas pendidikan kesehatan reproduksi, pertahankan anak perempuan di sekolah, dan cegah perkawinan anak.", dasar: `Dasar: kelahiran remaja dua kali lipat, ${tanda(e.X5_ganda)}%` },
@@ -413,31 +427,29 @@ fetch("data.json").then(r => r.json()).then(D => {
   $("rekom").innerHTML = R.map(r => `<div class="aksi ${r.lanjut ? "lanjut" : ""}"><span class="ik"><i class="fa-solid fa-${r.ik}"></i></span>
     <div><h3>${r.judul}</h3><p>${r.isi}</p><div class="dasar">${r.dasar}</div></div></div>`).join("");
 
-  // ---------- INDONESIA: profil terhadap median
+  // ---------- Indonesia: posisi terhadap median 176 negara
   const PR = [
-    { k: "X1", lab: "Belanja kesehatan", d: [0, 3000], f: usd, baik: "naik" },
-    { k: "X2", lab: "Sanitasi dasar", d: [50, 100], f: v => angka(v, 0) + "%", baik: "naik" },
-    { k: "X3", lab: "Air minum dasar", d: [50, 100], f: v => angka(v, 0) + "%", baik: "naik" },
-    { k: "X4", lab: "Imunisasi campak", d: [50, 100], f: v => angka(v, 0) + "%", baik: "naik" },
-    { k: "X5", lab: "Kelahiran remaja", d: [0, 80], f: v => angka(v, 0), baik: "turun" }];
+    { k: "X1", lab: "Belanja kesehatan", d: [0, 3000], f: usd, naik: true },
+    { k: "X2", lab: "Sanitasi dasar", d: [50, 100], f: v => angka(v, 0) + "%", naik: true },
+    { k: "X3", lab: "Air minum dasar", d: [50, 100], f: v => angka(v, 0) + "%", naik: true },
+    { k: "X4", lab: "Imunisasi campak", d: [50, 100], f: v => angka(v, 0) + "%", naik: true },
+    { k: "X5", lab: "Kelahiran remaja", d: [0, 80], f: v => angka(v, 0), naik: false }];
   $("profil").innerHTML = PR.map(p => {
     const pos = v => Math.min(100, Math.max(0, 100 * (v - p.d[0]) / (p.d[1] - p.d[0])));
-    const lebihBaik = p.baik === "naik" ? I[p.k] > M[p.k] : I[p.k] < M[p.k];
+    const baik = p.naik ? I[p.k] > M[p.k] : I[p.k] < M[p.k], w = baik ? "#00879E" : "#B8492A";
     return `<div class="profil-baris"><span>${p.lab}</span><div class="profil-trek"><span class="med" style="left:${pos(M[p.k])}%"></span>
-      <span class="idn-t" style="left:${pos(I[p.k])}%;background:${lebihBaik ? "#00879E" : "#B8492A"}"></span><span class="nilai" style="left:${pos(I[p.k])}%">${p.f(I[p.k])}</span></div></div>`;
+      <span class="titik-idn" style="left:${pos(I[p.k])}%;background:${w}"></span></div><b style="color:${w}">${p.f(I[p.k])}</b></div>`;
   }).join("");
 
-  // ---------- INDONESIA: gambaran arah (persentase dari model B1, diterapkan pada nilai 2023)
+  // ---------- Indonesia: gambaran arah (persentase dari model B1, diterapkan pada nilai 2023)
   const T = [
     { lab: "Kondisi 2023", v: I.Y, w: "#7A6862" },
-    { lab: `Belanja kesehatan ×2`, v: I.Y * (1 + S.X1_ganda / 100), w: "#CC6A45" },
+    { lab: "Belanja kesehatan ×2", v: I.Y * (1 + S.X1_ganda / 100), w: "#CC6A45" },
     { lab: "Kelahiran remaja ÷2", v: I.Y * (1 + S.X5_separuh / 100), w: "#CC6A45" },
     { lab: "Sanitasi +10%", v: I.Y * (1 + S.X2_10 / 100), w: "#CC6A45" },
     { lab: "Ketiganya bersamaan", v: I.Y * (1 + S.gabung / 100), w: "#9A3412", gabung: true }];
-  $("tangga").innerHTML = T.map((t, i) => `<div class="tangga-baris ${t.gabung ? "gabung" : ""}"><span>${t.lab}</span><div class="trek"><span style="width:${100 * t.v / 20}%;background:${t.w}"></span></div><b>${t.gabung || i ? "≈" : ""}${angka(t.v)}</b></div>`).join("");
-  $("ket-tangga").innerHTML = `Kematian balita per 1.000. Gambaran arah dari pola ${n} negara dengan kondisi lain tetap, bukan proyeksi.`;
-
-  document.body.dataset.siap = "1";
+  $("tangga").innerHTML = T.map((t, i) => `<div class="tangga-baris ${t.gabung ? "gabung" : ""}"><span>${t.lab}</span><div class="trek"><span style="width:${100 * t.v / 20}%;background:${t.w}"></span></div><b>${i ? "≈" : ""}${angka(t.v)}</b></div>`).join("");
+  $("ket-tangga").innerHTML = `Kematian balita per 1.000, kondisi lain tetap. Gambaran arah dari pola ${n} negara, bukan proyeksi.`;
 });
 </script>
 </body>
