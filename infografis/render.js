@@ -22,7 +22,7 @@ const [nama = 'infografis_v2', lebar = '1400', tinggi = '1980'] = process.argv.s
   await p.waitForSelector('body[data-siap="1"]', { timeout: 20000 });
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(1500);
-  const luber = await p.evaluate(() => [...document.querySelectorAll('.kartu, .faktor, .langkah, .paham')]
+  const luber = await p.evaluate(() => [...document.querySelectorAll('.kartu, .faktor, .langkah, .paham, .cek')]
     .filter(e => e.scrollHeight > e.clientHeight + 1).map(e => (e.querySelector('.kartu-label, h3, h4')?.textContent || e.className).slice(0, 40) + ' +' + (e.scrollHeight - e.clientHeight)));
   await p.screenshot({ path: path.join(__dirname, nama + '.png') });
   await p.pdf({ path: path.join(__dirname, nama + '.pdf'), width: W + 'px', height: H + 'px', printBackground: true, pageRanges: '1' });
