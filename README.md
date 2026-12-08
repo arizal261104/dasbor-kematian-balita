@@ -1,6 +1,6 @@
 # Dasbor Kematian Balita Lintas Negara 2023
 
-Dasbor R Shiny untuk Final Project Eksplorasi dan Visualisasi Data, Kelompok 11 (SD-A1, Universitas Airlangga). Data yang dipakai: World Bank WDI 2023, 176 negara.
+Dasbor R Shiny untuk Final Project Eksplorasi dan Visualisasi Data, Kelompok 10 (SD-A1, Universitas Airlangga). Data yang dipakai: World Bank WDI 2023, 176 negara.
 
 ## Menjalankan
 
@@ -41,7 +41,7 @@ Saat dibuka, aplikasi menghitung ulang semua model sekitar 5 detik, sehingga ang
 4. **Pemodelan**: alur pemilihan model dalam empat langkah, hasil estimasi (KPI dan interpretasinya, persamaan, uji t, koefisien), empat uji asumsi klasik, grafik diagnostik (terlipat), perbandingan empat model, dan rincian teknis pemilihan bentuk data (terlipat).
 5. **Simulasi**: penggeser prediktor atau isian dari negara, kurva prediksi dengan CI/PI, elastisitas lokal, peringatan titik balik B1.
 6. **Kepekaan**: Cook's D dan leverage. Negara bisa dikeluarkan dengan klik atau lewat skenario cepat, lalu model diestimasi ulang langsung.
-7. **Tentang**: identitas proyek, empat anggota Kelompok 11 beserta NIM, metodologi, kesimpulan, sumber data, teknologi.
+7. **Tentang**: identitas proyek, empat anggota Kelompok 10 beserta NIM, metodologi, kesimpulan, sumber data, teknologi.
 
 Filter region dan pendapatan di kanan atas hanya berlaku di halaman Data dan Eksplorasi. Model selalu diestimasi pada 176 negara.
 

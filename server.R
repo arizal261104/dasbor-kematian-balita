@@ -884,7 +884,7 @@ function(input, output, session) {
     pengaruh = c("Klik titik di grafik untuk mengeluarkan atau memasukkan kembali negara.",
                  "Skenario cepat mengikuti uji kepekaan di laporan (Bab 10.2 dan 17.2).",
                  "Kartu bertanda oranye menunjukkan kesimpulan yang berubah."),
-    tentang = c("Identitas proyek, anggota Kelompok 11 beserta NIM, langkah analisis, kesimpulan, dan sumber data.",
+    tentang = c("Identitas proyek, anggota Kelompok 10 beserta NIM, langkah analisis, kesimpulan, dan sumber data.",
                 "Rincian lengkap perhitungan ada di laporan Rmd dan PDF.")
   )
   output$panduan_isi <- renderUI({

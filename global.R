@@ -1,5 +1,5 @@
 # =============================================================================
-# Dasbor Kematian Balita Lintas Negara 2023 — Kelompok 11 (SD-A1, Unair)
+# Dasbor Kematian Balita Lintas Negara 2023 — Kelompok 10 (SD-A1, Unair)
 # global.R: paket, data, model, dan semua hitungan yang dipakai bersama
 # Semua angka dihitung ulang dari data bersih, sehingga sama dengan laporan Rmd.
 # =============================================================================
