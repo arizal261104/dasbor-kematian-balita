@@ -4020,7 +4020,7 @@
   },
   "files": {
     "README.md": {
-      "checksum": "7da0e879f0cbe0175bb1a2fce1dba8ef"
+      "checksum": "8de9adda3c1250eb3d3b4114fa942e14"
     },
     "app.R": {
       "checksum": "13a22b093c5676fc6a46e876647a6190"
@@ -4035,10 +4035,10 @@
       "checksum": "92d1c0453be124e0a048607824363d3b"
     },
     "ui.R": {
-      "checksum": "b58431912a0080e153cadf7d5826ca95"
+      "checksum": "d17046e1cc251a42deb8c448c36d4b81"
     },
     "www/css/tema.css": {
-      "checksum": "d0c9b539597b0928051ee91e933c529e"
+      "checksum": "186d39acbf4c5612637d430078d958db"
     },
     "www/fonts/OFL-LICENSE.txt": {
       "checksum": "c8c3d03ed567ab3a6935f7cd6b99d19e"
