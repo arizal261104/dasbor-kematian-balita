@@ -637,16 +637,18 @@ fluidPage(
             span(class = "tim-nama", "Kelompok 10"), span(class = "tim-kelas", "SD-A1 · Unair"))
       ),
       tags$main(class = "utama",
+        # Baris 1: jejak di kiri, logo institusi di kanan atas (tampil di semua halaman).
+        # Baris 2: filter global di bawah logo (hanya halaman Data dan Eksplorasi).
         div(class = "bilah-atas",
-          span(class = "jejak", icon("chart-simple"), "Eksplorasi dan Visualisasi Data · Kematian balita lintas negara"),
-          div(class = "bilah-kanan",
-            conditionalPanel("input.nav == 'data' || input.nav == 'eksplorasi'", class = "filter-global",
-              selectizeInput("f_region", NULL, choices = sort(unique(dat$region_id)), multiple = TRUE, width = "230px",
-                             options = list(placeholder = "Semua region", plugins = list("remove_button"))),
-              selectizeInput("f_income", NULL, choices = lab_income, multiple = TRUE, width = "210px",
-                             options = list(placeholder = "Semua pendapatan", plugins = list("remove_button"))),
-              span(class = "chip-n", icon("earth-asia"), textOutput("n_aktif", inline = TRUE))),
-            logo_institusi)
+          div(class = "bilah-baris",
+            span(class = "jejak", icon("chart-simple"), "Eksplorasi dan Visualisasi Data · Kematian balita lintas negara"),
+            logo_institusi),
+          conditionalPanel("input.nav == 'data' || input.nav == 'eksplorasi'", class = "filter-global",
+            selectizeInput("f_region", NULL, choices = sort(unique(dat$region_id)), multiple = TRUE, width = "230px",
+                           options = list(placeholder = "Semua region", plugins = list("remove_button"))),
+            selectizeInput("f_income", NULL, choices = lab_income, multiple = TRUE, width = "210px",
+                           options = list(placeholder = "Semua pendapatan", plugins = list("remove_button"))),
+            span(class = "chip-n", icon("earth-asia"), textOutput("n_aktif", inline = TRUE)))
         ),
         tabsetPanel(id = "halaman", type = "hidden",
                     hal_home, hal_data, hal_eksplorasi, hal_pemodelan, hal_simulator, hal_pengaruh, hal_tentang)
