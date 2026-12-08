@@ -1,4 +1,4 @@
-# Dasbor Kematian Balita Lintas Negara 2023
+# PediaScope: Dasbor Kematian Balita Lintas Negara 2023
 
 Dasbor R Shiny untuk Final Project Eksplorasi dan Visualisasi Data, Kelompok 10 (SD-A1, Universitas Airlangga). Data yang dipakai: World Bank WDI 2023, 176 negara.
 

@@ -67,7 +67,8 @@ button { font-family: var(--font); }
            border: 1px solid rgba(255, 255, 255, .95); box-shadow: var(--bayang-1), 0 24px 50px rgba(154, 52, 18, .08);
            -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .merek { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.merek-logo { width: 44px; height: 44px; display: block; }   /* logo resmi Unair: tanpa latar, bayangan, atau ubah warna */
+.merek-tanda { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--grad-hero);
+               color: var(--peach-200); font-size: 19px; box-shadow: 0 8px 18px rgba(46, 24, 22, .22); }   /* gelap agar beda dari menu aktif */
 .merek-nama { font-size: 13.5px; font-weight: 600; color: var(--rust-700); letter-spacing: -.01em; white-space: nowrap; }
 .merek-nama b { font-weight: 800; }
 .navi { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 2px; flex: 1; overflow-y: auto; scrollbar-width: none; padding: 4px 0; width: 100%; }
@@ -490,7 +491,7 @@ button { font-family: var(--font); }
 .proyek h3 { color: #fff; font-size: 26px; line-height: 1.25; font-weight: 800; letter-spacing: -.02em; }
 .proyek-fakta { display: grid; gap: 10px; }
 .proyek-fakta div { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: var(--r-sm); background: rgba(255, 255, 255, .1); font-size: 13px; color: rgba(255, 255, 255, .9); }
-.proyek-fakta .fa, .proyek-fakta svg { width: 16px; color: var(--peach-300); }
+.proyek-fakta i, .proyek-fakta svg { flex: 0 0 20px; width: 20px; text-align: center; color: var(--peach-300); }
 .proyek-fakta b { color: #fff; }
 .tim-grid { margin-bottom: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
 .anggota { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 22px 14px 18px; border-radius: var(--r-lg);
