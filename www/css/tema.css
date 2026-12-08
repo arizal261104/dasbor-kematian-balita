@@ -67,8 +67,7 @@ button { font-family: var(--font); }
            border: 1px solid rgba(255, 255, 255, .95); box-shadow: var(--bayang-1), 0 24px 50px rgba(154, 52, 18, .08);
            -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .merek { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.merek-tanda { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--grad-aksen);
-               color: #fff; font-weight: 800; font-size: 13px; letter-spacing: -.02em; box-shadow: var(--bayang-aksen); }
+.merek-logo { width: 44px; height: 44px; display: block; }   /* logo resmi Unair: tanpa latar, bayangan, atau ubah warna */
 .merek-nama { font-size: 13.5px; font-weight: 600; color: var(--rust-700); letter-spacing: -.01em; white-space: nowrap; }
 .merek-nama b { font-weight: 800; }
 .navi { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 2px; flex: 1; overflow-y: auto; scrollbar-width: none; padding: 4px 0; width: 100%; }
@@ -85,12 +84,6 @@ button { font-family: var(--font); }
 .navi-item.is-active .navi-label { color: var(--rust-700); font-weight: 800; }
 .navi-item:focus-visible { outline: none; }
 .navi-item:focus-visible .navi-ikon { outline: 2px solid var(--rust-500); outline-offset: 3px; }
-.tim { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
-.tim-avatar { position: relative; width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center;
-              background: var(--grad-hero); color: var(--peach-300); font-weight: 800; font-size: 13px; margin-bottom: 4px; }
-.tim-titik { position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--rust-500); border: 2px solid #fff; }
-.tim-nama { font-size: 11.5px; font-weight: 700; color: var(--ink); }
-.tim-kelas { font-size: 10.5px; color: var(--muted); }
 
 /* ---------- area utama ---------- */
 .utama { min-width: 0; padding: 14px 8px 48px; }
@@ -553,7 +546,6 @@ button { font-family: var(--font); }
 .institusi-nama { font-size: 12.5px; font-weight: 800; color: #1B4A7E; letter-spacing: -.005em; white-space: nowrap; }
 .institusi-garis { width: 1px; height: 22px; background: var(--line); }
 .institusi .logo-ftmm { height: 21px; width: auto; display: block; }
-.tim-logo { width: 46px; height: 46px; display: block; margin-bottom: 4px; }
 .proyek-logo { display: flex; width: fit-content; align-items: center; gap: 12px; padding: 7px 14px 7px 7px; border-radius: 999px; background: #fff; margin-bottom: 16px; }
 .proyek-logo .logo-unair { width: 34px; height: 34px; display: block; }
 .proyek-logo .logo-ftmm { height: 24px; width: auto; display: block; }
@@ -693,7 +685,7 @@ button { font-family: var(--font); }
   .gelembung .fa + span { display: none; }
   .sidebar { position: fixed; z-index: 30; left: 10px; right: 10px; bottom: 10px; top: auto; height: auto; max-height: none; flex-direction: row;
              padding: 8px; border-radius: var(--r-lg); box-shadow: var(--bayang-2); }
-  .merek, .tim { display: none; }
+  .merek { display: none; }
   .navi { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
   .navi-item { width: 70px; flex: 0 0 70px; }
   .utama { padding: 12px 6px 32px; }
@@ -720,6 +712,3 @@ button { font-family: var(--font); }
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .tab-content > .tab-pane.active { animation: none; }
 }
-
-/* layar pendek: sembunyikan blok tim agar semua menu muat */
-@media (max-height: 940px) and (min-width: 761px) { .tim { display: none; } }
