@@ -549,17 +549,11 @@ hal_pengaruh <- tabPanelBody("pengaruh",
 # =============================================================================
 # 7. Tentang
 # =============================================================================
-svg_garis  <- HTML('<svg viewBox="0 0 120 34" aria-hidden="true"><path d="M4 6 L116 29"/></svg>')
-svg_lengkung <- HTML('<svg viewBox="0 0 120 34" aria-hidden="true"><path d="M4 4 C 22 26, 56 31, 116 31"/></svg>')
 langkah_metode <- list(
   list("Mengumpulkan data", sprintf("Enam indikator World Bank tahun 2023 dikumpulkan. Negara dan wilayah yang datanya tidak lengkap dikeluarkan, sehingga tersisa %d negara.", n_obs)),
   list("Mengenali pola data", "Sebaran setiap variabel dan hubungannya dengan kematian balita dilihat lewat grafik, statistik deskriptif, dan korelasi."),
   list("Menyesuaikan skala", "Variabel yang sangat timpang (kematian balita, belanja kesehatan, dan kelahiran remaja) diubah ke skala logaritma agar polanya lebih teratur."),
-  list("Membangun dua jenis model", "Regresi linear berganda mengasumsikan hubungan berupa garis lurus; regresi polinomial menambahkan kuadrat belanja kesehatan agar hubungan boleh melengkung.",
-       div(class = "langkah-versus",
-           div(class = "versus", svg_garis, tags$b("Linear berganda"), "Pengaruh belanja sama di semua tingkat belanja."),
-           div(class = "versus", svg_lengkung, tags$b("Polinomial"), "Pengaruh belanja boleh berubah: besar saat belanja rendah, kecil saat tinggi."))),
-  list("Memilih dan menguji model", "Model dengan galat prediksi terkecil (validasi silang) dan nilai AIC/BIC terendah dipilih, lalu diperiksa empat asumsi klasik dan kepekaannya terhadap negara ekstrem.")
+  list("Memilih dan menguji model", "Model regresi linear berganda dan regresi polinomial dibandingkan. Model dengan galat prediksi terkecil (validasi silang) dan nilai AIC/BIC terendah dipilih, lalu diperiksa empat asumsi klasik dan kepekaannya terhadap negara ekstrem.")
 )
 anggota <- data.frame(
   nama = c("Moch. Arizal", "Kevin Yehezkiel Harianja", "Jonathan De Valentino Siahaan", "Muhammad Haifan Muzaffar"),
@@ -590,7 +584,7 @@ hal_tentang <- tabPanelBody("tentang",
   div(class = "tim-grid", kartu_anggota),
   div(class = "blok-judul", h3("Cara penelitian ini dilakukan"), span("Ringkas; rincian lengkap ada di laporan")),
   div(class = "grid-2",
-    kartu(judul = "Lima langkah analisis",
+    kartu(judul = "Empat langkah analisis",
           div(class = "metode", lapply(seq_along(langkah_metode), function(i) {
             l <- langkah_metode[[i]]
             div(class = "metode-item", span(class = "metode-no", i), div(tags$b(l[[1]]), p(l[[2]]), if (length(l) > 2) l[[3]]))
