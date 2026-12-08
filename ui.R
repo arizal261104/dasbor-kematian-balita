@@ -624,7 +624,7 @@ fluidPage(
   div(class = "kanvas",
     div(class = "cangkang",
       tags$aside(class = "sidebar",
-        div(class = "merek", span(class = "merek-tanda", "3.2"), span(class = "merek-nama", HTML("SDG<b>Lens</b>"))),
+        div(class = "merek", span(class = "merek-tanda", "3.2"), span(class = "merek-nama", HTML("Kelompok <b>10</b>"))),
         tags$nav(class = "navi", `aria-label` = "Navigasi halaman",
           nav_item("home", "Home", "house", TRUE),
           nav_item("data", "Data", "table"),

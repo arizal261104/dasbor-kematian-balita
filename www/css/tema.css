@@ -69,7 +69,7 @@ button { font-family: var(--font); }
 .merek { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .merek-tanda { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--grad-aksen);
                color: #fff; font-weight: 800; font-size: 13px; letter-spacing: -.02em; box-shadow: var(--bayang-aksen); }
-.merek-nama { font-size: 15px; font-weight: 600; color: var(--rust-700); letter-spacing: -.01em; }
+.merek-nama { font-size: 13.5px; font-weight: 600; color: var(--rust-700); letter-spacing: -.01em; white-space: nowrap; }
 .merek-nama b { font-weight: 800; }
 .navi { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 2px; flex: 1; overflow-y: auto; scrollbar-width: none; padding: 4px 0; width: 100%; }
 .navi::-webkit-scrollbar { display: none; }
