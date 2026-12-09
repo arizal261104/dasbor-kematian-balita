@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Capaian Target SDGs 3.2 per wilayah · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster: grafik batang persentase negara yang sudah mencapai batas 25, per wilayah
+     (kartu putih, sudut membulat, latar luar transparan). Warna batang diambil dari skala warna peta:
+     "sudah ≤ 25" = #E49F91 (angka rendah di peta), "masih > 25" = #7C3116 (angka tinggi di peta).
+     Semua angka dihitung dari data.json (hasil global.R).
+     Render: TRANSPARAN=1 node infografis/render.js batang_capaian_wilayah 520 440 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #4A3530; --muted: #7A6862; --rust-700: #9A3412;
+  --sudah: #E49F91; --masih: #7C3116;   /* dua titik skala warna peta */
+  --r: 14px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 520px; height: 440px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink); overflow: hidden; }
+.kartu { width: 520px; height: 440px; background: #fff; border-radius: var(--r); padding: 16px 20px 12px; display: flex; flex-direction: column; overflow: hidden; }
+.judul-grafik { font-size: 14.5px; line-height: 1.25; font-weight: 800; }
+.judul-grafik em { font-style: normal; color: var(--rust-700); }
+.kecil { font-size: 11px; line-height: 1.45; color: var(--muted); }
+.legenda { display: flex; gap: 18px; margin-top: 8px; font-size: 11px; color: var(--ink-2); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; } .legenda i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.batang { position: relative; flex: 1; min-height: 0; margin-top: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+.batang .baris { position: relative; z-index: 1; display: grid; grid-template-columns: 130px 1fr 36px; column-gap: 10px; align-items: center; height: 29px; }
+.batang .lbl { text-align: right; font-size: 11.5px; line-height: 1.15; color: var(--ink-2); }
+.batang .lbl.ssa { font-weight: 800; color: var(--rust-700); }
+.batang .trek { position: relative; height: 26px; border-radius: 4px; background: var(--masih); overflow: hidden; }
+.batang .isi { position: absolute; left: 0; top: 0; bottom: 0; background: var(--sudah); display: flex; align-items: center; padding-left: 8px; font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.batang .isi small { margin-left: 8px; font-size: 11px; font-weight: 500; }
+.batang .cat { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding-left: 8px; font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; }
+.batang .cat small { margin-left: 8px; font-size: 10.5px; line-height: 1.12; font-weight: 500; white-space: normal; }
+.batang .pct { font-size: 13px; font-weight: 800; text-align: right; }
+.batang .pct.ssa { color: var(--rust-700); }
+.garis-bantu { position: absolute; z-index: 0; top: -2px; bottom: 0; left: 140px; right: 46px; pointer-events: none; }
+.garis-bantu i { position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(42,26,22,.16); }
+.sumbu { position: relative; height: 14px; margin: 6px 46px 0 140px; flex: none; }
+.sumbu span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: var(--muted); }
+.sumber { flex: none; margin-top: 8px; font-size: 10px; line-height: 1.4; color: var(--muted); }
+</style>
+</head>
+<body>
+<section class="kartu">
+  <div class="judul-grafik">Negara yang sudah mencapai target, <em>per wilayah</em></div>
+  <div class="kecil" id="ket-batang"></div>
+  <div class="legenda"><span><i style="background:var(--sudah)"></i>Sudah ≤ 25</span><span><i style="background:var(--masih)"></i>Masih &gt; 25</span></div>
+  <div class="batang" id="batang"></div>
+  <div class="sumbu" id="sumbu"></div>
+  <p class="sumber" id="sumber"></p>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+fetch("data.json").then(r => r.json()).then(D => {
+  const n = D.n, A = D.ambang, N = D.negara, belum = n - D.n_sdg;
+
+  // persentase negara dengan Y <= ambang, per wilayah
+  const reg = {};
+  N.forEach(c => { const r = reg[c.region] ??= { nama: c.region, ok: 0, tot: 0 }; r.tot++; if (c.Y <= A) r.ok++; });
+  const baris = Object.values(reg).map(r => ({ ...r, p: 100 * r.ok / r.tot })).sort((a, b) => b.p - a.p || b.tot - a.tot);
+  const idnRegion = N.find(c => c.kode === "IDN").region;
+
+  $("ket-batang").innerHTML = `Persentase negara dengan angka ≤ ${A} per 1.000 kelahiran hidup. Angka dalam bar: negara yang sudah mencapai dari seluruh negara di wilayah itu.`;
+  $("batang").innerHTML = `<div class="garis-bantu">${[0, 25, 50, 75, 100].map(v => `<i style="left:${v}%"></i>`).join("")}</div>` + baris.map(r => {
+    const ssa = r.nama === "Afrika Sub-Sahara", dalam = r.p >= 20, teks = `${r.ok}/${r.tot}`;
+    const isi = `<div class="isi" style="width:${r.p}%">${dalam ? teks : ""}${r.nama === idnRegion ? "<small>termasuk Indonesia</small>" : ""}</div>`;
+    const luar = !dalam ? `<div class="cat" style="left:${r.p}%">${teks}${ssa ? `<small>${D.ssa_atas} dari ${belum} negara yang<br>belum mencapai</small>` : ""}</div>` : "";
+    return `<div class="baris"><span class="lbl ${ssa ? "ssa" : ""}">${r.nama}</span><div class="trek">${isi}${luar}</div><span class="pct ${ssa ? "ssa" : ""}">${Math.round(r.p)}%</span></div>`;
+  }).join("");
+  $("sumbu").innerHTML = [0, 25, 50, 75, 100].map(v => `<span style="left:${v}%">${v}%</span>`).join("");
+  $("sumber").innerHTML = `Sumber: World Bank WDI 2023, ${n} negara; batas ${A} dari Target SDGs 3.2. Wilayah mengikuti data World Bank: Pakistan dan Afghanistan masuk Timur Tengah &amp; Afrika Utara. Amerika Utara hanya 2 negara dan Asia Selatan 6 negara.`;
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>
