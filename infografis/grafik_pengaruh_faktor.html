@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Grafik: siapa paling berpengaruh · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster: HANYA grafik batang kontribusi faktor (tanpa judul, kartu, atau latar).
+     Nilai = penurunan R² (poin persen) bila faktor dihapus dari model B1, dibaca dari data.json (turun_R2).
+     Render: TRANSPARAN=1 node infografis/render.js grafik_pengaruh_faktor 400 200 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --nol: #CDBDB5; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 400px; height: 200px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink); overflow: hidden; }
+.grafik { width: 400px; height: 200px; padding: 6px 4px; display: flex; flex-direction: column; justify-content: space-between; }
+.baris { display: grid; grid-template-columns: 132px 200px 40px; column-gap: 10px; align-items: center; height: 30px; }
+.lbl { font-size: 12.5px; font-weight: 500; color: var(--ink-2); line-height: 1.15; }
+.lbl.atas { font-weight: 800; color: var(--ink); }
+.trek { position: relative; height: 22px; border-left: 1.5px solid rgba(42,26,22,.35); }
+.trek i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 5px 5px 0; }
+.nilai { text-align: right; font-size: 14px; font-weight: 700; }
+.nilai.atas { font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="grafik" id="g"></div>
+<script>
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-9) * 10 ** d) / 10 ** d;
+const angka = (x, d = 2) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+fetch("data.json").then(r => r.json()).then(D => {
+  // urutan dan warna: makin besar kontribusi, makin gelap; kontribusi ≈ 0 diberi tanda abu-abu
+  const F = [["X1", "Belanja kesehatan", "#7C3116"], ["X5", "Kelahiran remaja", "#B8492A"], ["X2", "Sanitasi", "#CC6A45"], ["X3", "Air minum", null], ["X4", "Imunisasi campak", null]]
+    .map(([k, nama, w]) => ({ nama, w, v: D.turun_R2[k] })).sort((a, b) => b.v - a.v);
+  const maks = F[0].v;
+  document.getElementById("g").innerHTML = F.map((f, i) => {
+    const lebar = f.w ? (100 * f.v / maks).toFixed(2) + "%" : "3px";
+    return `<div class="baris"><span class="lbl ${i === 0 ? "atas" : ""}">${f.nama}</span><div class="trek"><i style="width:${lebar};background:${f.w || "var(--nol)"}"></i></div><span class="nilai ${i === 0 ? "atas" : ""}">${angka(f.v)}</span></div>`;
+  }).join("");
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>
