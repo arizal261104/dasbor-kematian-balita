@@ -440,6 +440,12 @@ median_income <- tapply(dat$Y, dat$income_id, median)
 n_income <- table(dat$income_id)
 rasio_income <- median_income[[1]] / median_income[[length(median_income)]]
 
+# Kurva B1 untuk grafik temuan di Home (sama dengan infografis/grafik_kurva_belanja.html):
+# 120 titik X1 berjarak log dari minimum ke maksimum; faktor lain ditahan pada rata-rata 176 negara
+# (X2, X3, X4 rata-rata biasa; X5 rata-rata geometrik karena masuk model sebagai ln X5)
+x1_kurva <- exp(seq(log(min(dat$X1)), log(max(dat$X1)), length.out = 120))
+y_kurva_B1 <- unname(exp(predict(model$B1, newdata = siapkan_profil(x1_kurva, rata[["X2"]], rata[["X3"]], rata[["X4"]], exp(rata[["log_X5"]])))))
+
 # Foto opsional di www/img/foto/ (lihat README.txt di folder itu); kredit dibaca dari kredit.csv
 kredit_foto <- if (file.exists("www/img/foto/kredit.csv")) {
   k <- read.csv("www/img/foto/kredit.csv", stringsAsFactors = FALSE, encoding = "UTF-8"); setNames(k$kredit, k$berkas)

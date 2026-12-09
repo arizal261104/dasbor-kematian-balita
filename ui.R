@@ -96,13 +96,29 @@ temuan <- function(tag, ikon, angka, kecil = NULL, judul, isi, goto, tombol, kel
 pilihan_neg_ring <- setNames(dat$kode, dat$negara)[order(dat$negara)]
 strip_sdg <- div(class = "sdg-strip", role = "img", `aria-label` = "17 Tujuan Pembangunan Berkelanjutan; Tujuan 3 dan 6 disorot",
   lapply(1:17, function(i) span(class = paste("sdg-sel", if (i %in% c(3, 6)) "is-sorot"), ikon_sdg(i, "sdg-strip-ikon"))))
-skala_kesenjangan <- max(median_income) * 1.06
-elemen_kesenjangan <- div(class = "batang-daftar", style = sprintf("--ambang:%.1f%%", 100 * ambang_sdg / skala_kesenjangan),
+# ----- grafik temuan di Home: sama dengan grafik infografis (infografis/grafik_*.html) -----
+# Kesenjangan pendapatan: median Y per kelompok; garis putus-putus = ambang SDG 3.2
+skala_kesenjangan <- ceiling(max(median_income) / 20) * 20
+elemen_kesenjangan <- div(class = "batang-daftar berambang", style = sprintf("--ambang:%.4f", ambang_sdg / skala_kesenjangan),
+  span(class = "ambang-garis", `aria-hidden` = "true"),
+  span(class = "ambang-teks", sprintf("Batas SDG 3.2 = %d", ambang_sdg)),
   lapply(lab_income, function(l) div(class = "batang-baris",
     span(class = "batang-label", l, tags$small(sprintf("%d negara", n_income[[l]]))),
     div(class = "batang-trek", span(style = sprintf("width:%.1f%%; background:%s", 100 * median_income[[l]] / skala_kesenjangan, warna_income[l]))),
-    span(class = "batang-nilai", fmt(median_income[[l]], 1)))),
-  div(class = "batang-legenda", span(class = "garis-ambang"), sprintf("Ambang Target SDG 3.2: %d per 1.000 kelahiran hidup", ambang_sdg)))
+    span(class = "batang-nilai", fmt(median_income[[l]], 1)))))
+# Kontribusi faktor: penurunan R² (poin persen) bila faktor dikeluarkan dari B1; kontribusi < 0,5 diberi tanda abu-abu
+nama_faktor <- c(X1 = "Belanja kesehatan", X2 = "Sanitasi", X3 = "Air minum", X4 = "Imunisasi campak", X5 = "Kelahiran remaja")
+kontribusi <- sort(100 * turun_R2_B1, decreasing = TRUE)
+warna_kontribusi <- c("#7C3116", "#B8492A", "#CC6A45")
+elemen_pengaruh <- div(class = "batang-daftar pengaruh",
+  lapply(seq_along(kontribusi), function(i) {
+    v <- kontribusi[[i]]; besar <- i <= length(warna_kontribusi) && v >= 0.5
+    div(class = paste("batang-baris", if (i == 1) "teratas"),
+      span(class = "batang-label", nama_faktor[[names(kontribusi)[i]]]),
+      div(class = "batang-trek", span(class = if (!besar) "nol",
+        style = if (besar) sprintf("width:%.1f%%; background:%s", 100 * v / kontribusi[[1]], warna_kontribusi[i]))),
+      span(class = "batang-nilai", fmt(v, 2)))
+  }))
 
 hal_home <- tabPanelBody("home",
   # ----- hero -----
@@ -222,17 +238,27 @@ hal_home <- tabPanelBody("home",
            "simulator", "Buka simulasi prediksi")
   ),
 
-  # ----- kesenjangan (disorot) -----
-  div(class = "kartu kesenjangan",
-    div(class = "kesenjangan-angka",
-        span(class = "seksi-label", "Kesenjangan"),
-        div(class = "kesenjangan-rasio", paste0(fmt(rasio_income, 0), "×")),
-        p(sprintf("Di negara berpendapatan rendah, mediannya sekitar %d dari 1.000 anak meninggal sebelum usia lima tahun. Di negara berpendapatan tinggi, hanya sekitar %d.",
-                  round(median_income[[1]]), round(median_income[[length(median_income)]])))),
-    div(class = "kesenjangan-grafik",
-        h3(class = "kartu-judul", "Kematian balita menurut kelompok pendapatan negara"),
-        p(class = "kartu-sub", sprintf("Median per 1.000 kelahiran hidup. Kelompok yang sudah di bawah ambang SDG 3.2: pendapatan %s.", paste(tolower(lab_income[median_income <= ambang_sdg]), collapse = " dan "))),
-        elemen_kesenjangan)
+  # ----- grafik temuan (sama dengan tiga grafik infografis) -----
+  seksi("Grafik temuan", tagList("Temuan dalam ", span(class = "sorot sorot-lembut", "grafik")),
+        sprintf("Tiga grafik ringkas dari data %d negara dan model B1.", n_obs)),
+  div(class = "temuan-grafik",
+    kartu(kelas = "grafik-temuan", judul = "Siapa paling berpengaruh?", sub = "Penurunan R² (poin persen) bila faktor dihapus dari model.",
+          elemen_pengaruh,
+          p(class = "kartu-catatan", sprintf("Belanja kesehatan berperan sekitar %s kali faktor berikutnya. Kelima faktor menjelaskan %s%% perbedaan antarnegara.",
+                                             fmt(kontribusi[[1]] / kontribusi[[2]], 0), fmt(100 * ringkas$R2_B1, 1))),
+          p(class = "kartu-catatan tambahan", sprintf("Sanitasi dan air minum berkorelasi kuat (r = %s), sehingga tambahan penjelasan dari air minum di luar sanitasi hampir nol.",
+                                                      fmt(cor(dat$X2, dat$X3), 2)))),
+    kartu(kelas = "grafik-temuan", judul = "Kesenjangan pendapatan",
+          div(class = "kesenjangan-ringkas",
+              div(class = "kesenjangan-rasio", paste0(fmt(rasio_income, 0), "×")),
+              p(sprintf("Median %d dari 1.000 anak di negara berpendapatan rendah meninggal sebelum usia lima tahun, hanya %d di negara berpendapatan tinggi. Garis putus-putus = batas SDG 3.2 (%d).",
+                        round(median_income[[1]]), round(median_income[[length(median_income)]]), ambang_sdg))),
+          elemen_kesenjangan),
+    kartu(kelas = "grafik-temuan lebar", judul = "Belanja kesehatan dan kematian balita",
+          sub = sprintf("Faktor lain ditahan pada rata-rata %d negara. Kedua sumbu memakai skala log.", n_obs),
+          grafik("plot_temuan_kurva", "330px"),
+          p(class = "kartu-catatan", sprintf("Titik = negara (warna = kelompok pendapatan). Garis hitam = kurva model B1: turun tajam saat belanja masih rendah, lalu melandai. Di atas %s (%d dari %d negara, %s%%) kurva berbalik naik. Itu artefak bentuk parabola, bukan berarti belanja tinggi menaikkan kematian balita, sehingga tidak ditafsirkan.",
+                                             fmt_usd(titik_balik_B1), n_atas_B1, n_obs, fmt(100 * n_atas_B1 / n_obs, 1))))
   ),
 
   # ----- keterbatasan -----

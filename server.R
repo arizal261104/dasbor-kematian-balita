@@ -81,6 +81,45 @@ function(input, output, session) {
     )
   })
 
+  # Home: grafik temuan "Belanja kesehatan dan kematian balita" (sama dengan infografis/grafik_kurva_belanja.html)
+  output$plot_temuan_kurva <- renderPlotly({
+    tik_x <- c(30, 100, 300, 1000, 3000, 10000); tik_y <- c(2, 5, 10, 25, 50, 100)
+    p <- plot_ly()
+    for (l in lab_income) {
+      d <- dat[dat$income_id == l, ]
+      p <- add_trace(p, x = d$X1, y = d$Y, type = "scatter", mode = "markers", name = l, text = d$negara,
+                     marker = list(color = warna_income[[l]], size = 8, opacity = 0.8, line = list(color = "#FFFFFF", width = 0.8)),
+                     hovertemplate = "<b>%{text}</b><br>Belanja kesehatan: US$%{x:,.0f}<br>Kematian balita: %{y:.1f} per 1.000<extra></extra>")
+    }
+    i <- dat[dat$kode == "IDN", ]
+    p <- p |>
+      add_trace(x = x1_kurva, y = y_kurva_B1, type = "scatter", mode = "lines", name = "Kurva model B1",
+                line = list(color = "#231815", width = 2.6), hovertemplate = "Kurva B1<br>US$%{x:,.0f}: %{y:.1f}<extra></extra>") |>
+      add_trace(x = i$X1, y = i$Y, type = "scatter", mode = "markers", showlegend = FALSE, hoverinfo = "skip",
+                marker = list(size = 15, color = "rgba(0,0,0,0)", line = list(color = "#231815", width = 2.2)))
+    # bentuk pada sumbu log memakai nilai asli; anotasi memakai log10 (aturan plotly)
+    bentuk <- list(
+      list(type = "rect", xref = "x", yref = "paper", x0 = titik_balik_B1, x1 = 20000, y0 = 0, y1 = 1,
+           fillcolor = "rgba(154,52,18,0.09)", line = list(width = 0), layer = "below"),
+      list(type = "line", xref = "x", yref = "paper", x0 = titik_balik_B1, x1 = titik_balik_B1, y0 = 0, y1 = 1,
+           line = list(color = pal$rust_d, width = 1, dash = "dot")),
+      list(type = "line", xref = "paper", yref = "y", x0 = 0, x1 = 1, y0 = ambang_sdg, y1 = ambang_sdg,
+           line = list(color = pal$ink, width = 1.2, dash = "dash")))
+    catat <- list(
+      list(xref = "paper", yref = "y", x = 1, y = log10(ambang_sdg), text = sprintf("<b>Batas SDG 3.2 = %d</b>", ambang_sdg),
+           showarrow = FALSE, xanchor = "right", yanchor = "bottom", font = list(size = 11, color = pal$ink)),
+      list(xref = "paper", yref = "paper", x = 1, y = 1, showarrow = FALSE, xanchor = "right", yanchor = "top", align = "right",
+           text = sprintf("<b>Di atas %s (%d negara):</b><br>kurva berbalik naik, tidak ditafsirkan", fmt_usd(titik_balik_B1), n_atas_B1),
+           font = list(size = 11, color = pal$rust_d)),
+      list(x = log10(i$X1), y = log10(i$Y), text = "<b>Indonesia</b>", showarrow = FALSE, xanchor = "right", yanchor = "top",
+           xshift = -6, yshift = -8, font = list(size = 12, color = "#231815"), bgcolor = "rgba(255,255,255,0.75)"))
+    gaya(p,
+         x = sumbu("Belanja kesehatan per orang, US$ (skala log)", type = "log", range = log10(c(20, 20000)),
+                   tickvals = tik_x, ticktext = vapply(tik_x, fmt_usd, character(1))),
+         y = sumbu("Kematian balita per 1.000 (log)", type = "log", range = log10(c(1, 150)), tickvals = tik_y, ticktext = tik_y),
+         shapes = bentuk, annotations = catat, hovermode = "closest")
+  })
+
   # ---------------------------------------------------------------------------
   # Filter global (berlaku di Data dan Eksplorasi)
   # ---------------------------------------------------------------------------
