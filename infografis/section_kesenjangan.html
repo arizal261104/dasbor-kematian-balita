@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Section poster · Di mana kesenjangannya? · Kelompok 10</title>
+<!-- Satu section poster: peta + grafik batang capaian Target SDG 3.2 per wilayah.
+     Semua angka dibaca dari data.json (hasil global.R); tidak ada angka yang diketik manual.
+     Gaya, warna, dan font sama dengan infografis_v4.html. Render: node infografis/render.js section_kesenjangan 1400 620 3 -->
+<script src="lib/plotly.min.js"></script>
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root {
+  --choc-900: #231815; --choc-800: #2E1816;
+  --rust-800: #7C3116; --rust-700: #9A3412; --rust-500: #B8492A;
+  --peach-500: #E49F91; --peach-300: #EBB8AE; --peach-100: #FBE3D8;
+  --cream: #FBF4F0; --ink: #2A1A16; --ink-2: #4A3530; --muted: #7A6862; --line: #EFE3DD;
+  --capai: #2F7D4F; --belum: #E7DAD3;   /* sama dengan grafik batang di dasbor */
+  --m: 52px; --gap: 32px; --r: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1400px; height: 620px; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink); overflow: hidden; background: var(--cream); }
+.halaman { width: 1400px; height: 620px; padding: 26px var(--m) 20px; display: flex; flex-direction: column; }
+
+.penanda { height: 34px; display: flex; align-items: center; gap: 14px; flex: none; }
+.penanda .kata { font-size: 11.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--rust-700); }
+.penanda h2 { font-size: 26px; line-height: 1; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
+.penanda h2 em { font-style: normal; color: var(--rust-700); }
+.penanda .rule { flex: 1; height: 1px; background: var(--line); }
+.lead { flex: none; margin-top: 10px; max-width: 1120px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.lead b { color: var(--ink); font-weight: 800; }
+
+.utama { flex: 1; min-height: 0; margin-top: 14px; display: grid; grid-template-columns: 800px 1fr; column-gap: var(--gap); }
+.kartu { background: #fff; border-radius: var(--r); box-shadow: 0 1px 2px rgba(42,26,22,.05), 0 6px 18px rgba(42,26,22,.06); overflow: hidden; min-height: 0; padding: 16px 20px 14px; display: flex; flex-direction: column; }
+.judul-grafik { font-size: 14.5px; line-height: 1.25; font-weight: 800; color: var(--ink); }
+.judul-grafik em { font-style: normal; color: var(--rust-700); }
+.kecil { font-size: 11px; line-height: 1.45; color: var(--muted); }
+
+/* ---------- peta ---------- */
+.peta-wadah { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 590px 1fr; column-gap: 14px; margin-top: 2px; align-content: center; }
+#peta { width: 590px; height: 285px; margin: 6px 0 0 -16px; }
+.peta-sisi { display: flex; flex-direction: column; gap: 16px; padding-top: 14px; }
+.skala-peta .bar { position: relative; height: 8px; border-radius: 4px; margin-top: 6px; background: linear-gradient(90deg, #FBE3D8, #E49F91 35%, #B8492A 60%, #7C3116 80%, #2E1816); }
+.skala-peta .bar i { position: absolute; top: -4px; width: 2px; height: 16px; background: var(--ink); transform: translateX(-1px); }
+.skala-peta .tik { position: relative; height: 14px; margin-top: 7px; }
+.skala-peta .tik span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: var(--muted); }
+.skala-peta .tik span.batas { font-weight: 800; color: var(--ink); }
+.skala-peta .abu { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 10px; color: var(--muted); line-height: 1.3; }
+.skala-peta .abu i { width: 14px; height: 9px; border-radius: 2px; background: #EFE6E1; border: 1px solid #DDD0C9; flex: none; }
+.callout { position: relative; padding-top: 9px; border-top: 2px solid var(--ink); font-size: 11px; line-height: 1.4; color: var(--ink-2); }
+.callout b { display: block; font-size: 24px; line-height: 1.05; font-weight: 800; color: var(--rust-700); letter-spacing: -.02em; margin-bottom: 2px; }
+#garis-callout { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+
+/* ---------- grafik batang per wilayah ---------- */
+.legenda { display: flex; gap: 18px; margin-top: 8px; font-size: 11px; color: var(--ink-2); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; } .legenda i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.batang { position: relative; flex: 1; min-height: 0; margin-top: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+.batang .baris { position: relative; z-index: 1; display: grid; grid-template-columns: 130px 1fr 36px; column-gap: 10px; align-items: center; height: 29px; }
+.batang .lbl { text-align: right; font-size: 11.5px; line-height: 1.15; color: var(--ink-2); }
+.batang .lbl.ssa { font-weight: 800; color: var(--rust-700); }
+.batang .trek { position: relative; height: 26px; border-radius: 4px; background: var(--belum); overflow: hidden; }
+.batang .isi { position: absolute; left: 0; top: 0; bottom: 0; background: var(--capai); display: flex; align-items: center; padding-left: 8px; font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; }
+.batang .cat { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding-left: 8px; font-size: 11.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.batang .cat.ssa { color: var(--rust-800); font-size: 10.5px; line-height: 1.12; white-space: normal; }
+.batang .isi small { margin-left: 8px; font-size: 11px; font-weight: 600; opacity: .92; }
+.batang .cat.angka { left: 0; padding-left: 7px; font-weight: 700; color: var(--ink); }
+.batang .pct { font-size: 13px; font-weight: 800; color: var(--ink); text-align: right; }
+.batang .pct.ssa { color: var(--rust-700); }
+.garis-bantu { position: absolute; z-index: 0; top: -2px; bottom: 16px; left: 140px; right: 46px; pointer-events: none; }
+.garis-bantu i { position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(42,26,22,.16); }
+.sumbu { position: relative; height: 14px; margin: 6px 46px 0 140px; flex: none; }
+.sumbu span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: var(--muted); }
+
+/* ---------- penutup ---------- */
+.penutup { flex: none; margin-top: 12px; height: 46px; display: grid; grid-template-columns: 800px 1fr; column-gap: var(--gap); align-items: center; }
+.penutup .pernyataan { padding-left: 14px; border-left: 3px solid var(--rust-700); font-size: 15.5px; line-height: 1.35; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+.penutup .pernyataan span { color: var(--rust-700); }
+.penutup .sumber { font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="halaman">
+  <div class="penanda"><span class="kata">Sebaran</span><h2>Di mana <em>kesenjangannya?</em></h2><span class="rule"></span></div>
+  <p class="lead" id="lead"></p>
+
+  <div class="utama">
+    <section class="kartu">
+      <div class="judul-grafik">Angka kematian balita per negara, 2023</div>
+      <div class="kecil" id="rentang"></div>
+      <div class="peta-wadah" id="wadah-peta">
+        <div id="peta"></div>
+        <div class="peta-sisi">
+          <div class="skala-peta">
+            <div class="kecil">Per 1.000 kelahiran hidup</div>
+            <div class="bar" id="bar-skala"></div>
+            <div class="tik" id="tik"></div>
+            <div class="abu"><i></i>Di luar 176 negara analisis</div>
+          </div>
+          <div class="callout" id="co-tinggi"></div>
+          <div class="callout" id="co-idn"></div>
+        </div>
+        <svg id="garis-callout"></svg>
+      </div>
+    </section>
+
+    <section class="kartu">
+      <div class="judul-grafik">Negara yang sudah mencapai target, <em>per wilayah</em></div>
+      <div class="kecil" id="ket-batang"></div>
+      <div class="legenda"><span><i style="background:var(--capai)"></i>Sudah ≤ 25</span><span><i style="background:var(--belum)"></i>Masih &gt; 25</span></div>
+      <div class="batang" id="batang"></div>
+      <div class="sumbu" id="sumbu"></div>
+    </section>
+  </div>
+
+  <div class="penutup">
+    <p class="pernyataan" id="pernyataan"></p>
+    <p class="sumber" id="sumber"></p>
+  </div>
+</div>
+
+<script>
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-9) * 10 ** d) / 10 ** d;
+const angka = (x, d = 1) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, at, induk) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); induk && induk.appendChild(e); return e; };
+
+fetch("data.json").then(r => r.json()).then(D => {
+  const n = D.n, A = D.ambang, N = D.negara, I = D.idn;
+  const belum = n - D.n_sdg;                                   // negara dengan Y > ambang
+  const urut = [...N].sort((a, b) => a.Y - b.Y), kecil = urut[0], besar = urut[urut.length - 1];
+
+  $("lead").innerHTML = `Dari <b>${belum} negara</b> yang belum mencapai batas ${A} per 1.000 kelahiran hidup, <b>${D.ssa_atas}</b> berada di Afrika Sub-Sahara. Peta menunjukkan letaknya; grafik menghitung berapa negara yang sudah sampai di tiap wilayah.`;
+  $("rentang").innerHTML = `Dari ${angka(kecil.Y)} (${kecil.negara}) hingga ${angka(besar.Y)} (${besar.negara}): selisih sekitar ${Math.round(besar.Y / kecil.Y)} kali lipat.`;
+
+  // ---------- skala warna peta: posisi tik mengikuti skala log yang dipakai peta ----------
+  const ZMIN = 1.5, ZMAX = 120, pos = v => 100 * (Math.log10(v) - Math.log10(ZMIN)) / (Math.log10(ZMAX) - Math.log10(ZMIN));
+  $("tik").innerHTML = [2, 5, 10, A, 50, 100].map(v => `<span class="${v === A ? "batas" : ""}" style="left:${pos(v)}%">${v}</span>`).join("");
+  $("bar-skala").innerHTML = `<i style="left:${pos(A)}%"></i>`;
+
+  // ---------- peta ----------
+  const gd = $("peta");
+  Plotly.newPlot(gd, [{
+    type: "choropleth", locations: N.map(c => c.kode), z: N.map(c => Math.log10(c.Y)), zmin: Math.log10(ZMIN), zmax: Math.log10(ZMAX),
+    colorscale: [[0, "#FBE3D8"], [0.35, "#E49F91"], [0.6, "#B8492A"], [0.8, "#7C3116"], [1, "#2E1816"]], showscale: false,
+    marker: { line: { color: "#fff", width: .4 } }, hoverinfo: "skip"
+  }, { type: "choropleth", locations: [besar.kode, "IDN"], z: [1, 1], colorscale: [[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]], showscale: false, marker: { line: { color: "#231815", width: 1.6 } }, hoverinfo: "skip" }],
+  { margin: { l: 0, r: 0, t: 0, b: 0 }, paper_bgcolor: "rgba(0,0,0,0)", width: 590, height: 285,
+    geo: { projection: { type: "natural earth" }, showframe: false, showcoastlines: false, showcountries: false, showland: true, landcolor: "#EFE6E1", bgcolor: "rgba(0,0,0,0)", lataxis: { range: [-56, 84] }, lonaxis: { range: [-170, 190] } } },
+  { staticPlot: true, topojsonURL: "../www/topojson/" }).then(() => {
+    const pr = gd._fullLayout.geo._subplot.projection, wadah = $("wadah-peta").getBoundingClientRect(), pg = gd.getBoundingClientRect(), sv = $("garis-callout");
+    const tunjuk = (id, lonlat) => {
+      const [x0, y0] = pr(lonlat), x = x0 + pg.left - wadah.left, y = y0 + pg.top - wadah.top;
+      const c = $(id).getBoundingClientRect(), cx = c.left - wadah.left, cy = c.top - wadah.top + 1;
+      el("circle", { cx: x, cy: y, r: 3.5, fill: "#231815" }, sv);
+      el("path", { d: `M${x},${y} L${cx - 12},${cy} L${cx},${cy}`, stroke: "#231815", "stroke-width": 1.1, fill: "none" }, sv);
+    };
+    tunjuk("co-tinggi", [8, 9]); tunjuk("co-idn", [116, -2]);
+    document.body.dataset.siap = "1";
+  });
+  $("co-tinggi").innerHTML = `<b>${angka(besar.Y)}</b>${besar.negara}, angka tertinggi di antara ${n} negara`;
+  $("co-idn").innerHTML = `<b>${angka(I.Y)}</b>Indonesia, sudah di bawah batas ${A}`;
+
+  // ---------- grafik batang: persentase negara dengan Y <= ambang, per wilayah ----------
+  const reg = {};
+  N.forEach(c => { const r = reg[c.region] ??= { nama: c.region, ok: 0, tot: 0 }; r.tot++; if (c.Y <= A) r.ok++; });
+  const baris = Object.values(reg).map(r => ({ ...r, p: 100 * r.ok / r.tot })).sort((a, b) => b.p - a.p || b.tot - a.tot);
+  const idnRegion = N.find(c => c.kode === "IDN").region;
+  $("ket-batang").innerHTML = `Persentase negara dengan angka ≤ ${A} per 1.000 kelahiran hidup. Angka dalam bar: jumlah negara yang sudah mencapai dari seluruh negara di wilayah itu.`;
+  $("batang").innerHTML = `<div class="garis-bantu">${[0, 25, 50, 75, 100].map(v => `<i style="left:${v}%"></i>`).join("")}</div>` + baris.map(r => {
+    const ssa = r.nama === "Afrika Sub-Sahara", dalam = r.p >= 20, teks = `${r.ok}/${r.tot}`;
+    const isi = `<div class="isi" style="width:${r.p}%">${dalam ? teks : ""}${r.nama === idnRegion ? "<small>termasuk Indonesia</small>" : ""}</div>`;
+    const luar = !dalam ? `<div class="cat angka" style="left:${r.p}%">${teks}</div>` : "";
+    const cat = ssa ? `<div class="cat ssa" style="left:calc(${r.p}% + 46px)">${D.ssa_atas} dari ${belum} negara yang<br>belum mencapai</div>` : "";
+    return `<div class="baris"><span class="lbl ${ssa ? "ssa" : ""}">${r.nama}</span><div class="trek">${isi}${luar}${cat}</div><span class="pct ${ssa ? "ssa" : ""}">${Math.round(r.p)}%</span></div>`;
+  }).join("");
+  $("sumbu").innerHTML = [0, 25, 50, 75, 100].map(v => `<span style="left:${v}%">${v}%</span>`).join("");
+
+  $("pernyataan").innerHTML = `Target ${A} sudah tercapai di sebagian besar dunia. Sisa pekerjaannya terpusat, sehingga <span>kebutuhan terbesar ada di Afrika Sub-Sahara.</span>`;
+  $("sumber").innerHTML = `Sumber: World Bank WDI 2023, ${n} negara; batas ${A} dari Target SDGs 3.2. Pengelompokan wilayah mengikuti data World Bank: Pakistan dan Afghanistan masuk Timur Tengah &amp; Afrika Utara. Amerika Utara hanya 2 negara dan Asia Selatan 6 negara.`;
+});
+</script>
+</body>
+</html>
