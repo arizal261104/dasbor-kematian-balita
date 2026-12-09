@@ -4020,7 +4020,7 @@
   },
   "files": {
     "README.md": {
-      "checksum": "8de9adda3c1250eb3d3b4114fa942e14"
+      "checksum": "8b3d9661976ceadf7879cd251e5b6db6"
     },
     "app.R": {
       "checksum": "13a22b093c5676fc6a46e876647a6190"
@@ -4029,16 +4029,16 @@
       "checksum": "f623bcd889d6840d7d3f1eb0d395aa47"
     },
     "global.R": {
-      "checksum": "3840f615d60c33587ecbf70200db4d1d"
+      "checksum": "e27d19ddc93df2f5207569faa9d6e555"
     },
     "server.R": {
-      "checksum": "ea5ec344412dbcc4c15b792c31124a80"
+      "checksum": "a3a6c32c026ac3bd3af490632631f715"
     },
     "ui.R": {
-      "checksum": "d1fa1399e6ae41e8a62e60db47728082"
+      "checksum": "e70a259bd59ff11d1824af10ee16db6f"
     },
     "www/css/tema.css": {
-      "checksum": "3844537ecba4faf1d93afc96a76d2390"
+      "checksum": "831d73ca14c8916e10740174fb104832"
     },
     "www/fonts/OFL-LICENSE.txt": {
       "checksum": "c8c3d03ed567ab3a6935f7cd6b99d19e"
@@ -4143,7 +4143,7 @@
       "checksum": "82c8d7db0787dd6f17b1a32a195b2563"
     },
     "www/js/app.js": {
-      "checksum": "7175c0ac81ee329b3485e6b8eb173711"
+      "checksum": "439542ea2710cb412fd585781df419f0"
     },
     "www/topojson/world_110m.json": {
       "checksum": "bde0749b1cd0ecf1e168ec264165e7f9"

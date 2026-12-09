@@ -23,11 +23,11 @@ Saat dibuka, aplikasi menghitung ulang semua model sekitar 5 detik, sehingga ang
 | Berkas | Isi |
 |---|---|
 | `app.R` | Berkas utama untuk publikasi; memanggil `global.R`, `ui.R`, dan `server.R` |
-| `global.R` | Paket, data, empat model (B0, RLB, A1, B1) dengan ln X5, M1–M4, tabel X5/swap/delapan kombinasi, CV jujur, uji asumsi, palet warna |
+| `global.R` | Paket, data, empat model (B0, RLB, A1, B1) dengan ln X5, uji asumsi, validasi silang, uji F parsial, angka ringkas Home, palet warna |
 | `ui.R` | Tata letak tujuh halaman |
-| `server.R` | Grafik, tabel, simulator, dan uji kepekaan |
+| `server.R` | Grafik, tabel, simulator, dan uji sensitivitas |
 | `www/css/tema.css` | Tema: palet dari PPT, latar gradien lembut dengan kisi tipis, sidebar melayang, judul bersorot pil, font Open Sauce One, token gerak 100/150/200/300 ms |
-| `www/js/app.js` | Navigasi sidebar, kartu pilihan, panel panduan |
+| `www/js/app.js` | Navigasi sidebar, bagian terlipat, panel panduan |
 | `www/fonts/` | Open Sauce One (SIL Open Font License) |
 | `www/img/` | Logo Universitas Airlangga dan FTMM, 17 ikon SDG resmi PBB (`img/sdg/`, lihat `SUMBER.txt`), dan slot foto opsional (`img/foto/`, lihat `README.txt`) |
 | `www/topojson/` | Peta dunia untuk peta di halaman Home (Natural Earth, lewat sane-topojson) |
@@ -35,12 +35,12 @@ Saat dibuka, aplikasi menghitung ulang semua model sekitar 5 detik, sehingga ang
 
 ## Halaman
 
-1. **Home** (bahasa sederhana): judul penelitian, foto dan ringkasan topik, konteks kematian balita (apa yang diukur, penyebab utama, alasan perbedaan antarnegara), SDGs dan Target 3.2 dengan ikon SDG resmi, peta dunia interaktif (klik negara untuk melihat profilnya; Indonesia terpilih sejak awal), lima faktor yang diteliti, temuan utama dari model terbaik (B1), kesenjangan antarkelompok pendapatan, dan keterbatasan penelitian.
+1. **Home** (bahasa sederhana): judul penelitian, foto dan ringkasan topik, konteks kematian balita (apa yang diukur, penyebab utama, alasan perbedaan antarnegara), SDGs dan Target 3.2 dengan ikon SDG resmi, peta dunia interaktif (klik negara untuk melihat profilnya; Indonesia terpilih sejak awal), lima faktor yang diteliti, temuan utama dalam tiga grafik (faktor paling berpengaruh, kesenjangan antarkelompok pendapatan, dan kurva belanja kesehatan model B1), serta keterbatasan penelitian.
 2. **Data**: kamus variabel berupa enam kartu (arti, sebaran 176 negara dengan posisi Indonesia, median, nilai terendah/tertinggi, satuan, arah yang diharapkan, kode WDI), alur 217 menjadi 176 negara beserta rinciannya, tabel data, unduh CSV.
 3. **Eksplorasi**: histogram (skala asli/log), boxplot per kelompok pendapatan atau region, statistik deskriptif, capaian Target SDG 3.2 per region, diagram pencar dengan Y, dan korelasi Pearson/Spearman.
-4. **Pemodelan**: alur pemilihan model dalam empat langkah, hasil estimasi (KPI dan interpretasinya, persamaan, uji t, koefisien), empat uji asumsi klasik, grafik diagnostik (terlipat), perbandingan empat model, dan rincian teknis pemilihan bentuk data (terlipat).
+4. **Pemodelan**: alur pemilihan model dalam empat langkah, hasil estimasi (interpretasi nilai statistik, persamaan, uji t, koefisien), empat uji asumsi klasik dengan grafik residual (terlipat), dan tabel perbandingan empat model.
 5. **Simulasi**: penggeser prediktor atau isian dari negara, kurva prediksi dengan CI/PI, elastisitas lokal, peringatan titik balik B1.
-6. **Kepekaan**: Cook's D dan leverage. Negara bisa dikeluarkan dengan klik atau lewat skenario cepat, lalu model diestimasi ulang langsung.
+6. **Sensitivitas**: Cook's D dan leverage. Negara bisa dikeluarkan dengan klik atau lewat skenario cepat, lalu model diestimasi ulang langsung.
 7. **Tentang**: identitas proyek, empat anggota Kelompok 10 beserta NIM, metodologi, kesimpulan, sumber data, teknologi.
 
 Filter region dan pendapatan di kanan atas hanya berlaku di halaman Data dan Eksplorasi. Model selalu diestimasi pada 176 negara.
@@ -54,7 +54,7 @@ Filter region dan pendapatan di kanan atas hanya berlaku di halaman Data dan Eks
 
 ## Ikon SDG
 
-Ikon SDG milik Perserikatan Bangsa-Bangsa dan dipakai untuk tujuan informasi (non-komersial), yang menurut SDG Guidelines tidak memerlukan izin. Ikon harus tetap utuh: jangan dipotong, diubah warnanya, diberi bayangan, atau diberi sudut membulat. Penggunaan ini tidak menyiratkan dukungan PBB.
+Ikon SDG milik Perserikatan Bangsa-Bangsa dan dipakai untuk tujuan informasi (non-komersial), yang menurut SDG Guidelines tidak memerlukan izin. Ikon tidak dipotong, diberi bayangan, atau diberi sudut membulat. Di strip 17 tujuan pada Home, tujuan yang tidak dibahas ditampilkan hitam putih agar Tujuan 3 dan 6 menonjol. Penggunaan ini tidak menyiratkan dukungan PBB.
 
 ## Publikasi ke internet (GitHub + Posit Connect Cloud)
 

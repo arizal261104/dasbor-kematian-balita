@@ -1,4 +1,4 @@
-// Navigasi, kartu yang bisa dipilih, bagian terlipat, dan panel panduan
+// Navigasi, bagian terlipat, dan panel panduan
 (function () {
   "use strict";
   // daftar halaman diambil dari tombol sidebar, jadi cukup diatur di ui.R
@@ -35,14 +35,6 @@
   document.addEventListener("click", function (e) {
     var ke = e.target.closest("[data-goto]");
     if (ke && ke.getAttribute("data-goto")) { e.preventDefault(); aktifkan(ke.getAttribute("data-goto")); return; }
-
-    var pilih = e.target.closest("[data-pilih]");
-    if (pilih) {
-      var grup = pilih.parentElement;
-      grup.querySelectorAll("[data-pilih]").forEach(function (el) { el.classList.toggle("is-pilih", el === pilih); });
-      kirim(pilih.getAttribute("data-input"), pilih.getAttribute("data-pilih"));
-      return;
-    }
 
     var tombol = e.target.closest("[data-panduan]");
     if (tombol) { panduan(tombol.getAttribute("data-panduan") === "tutup" ? false : undefined); return; }
