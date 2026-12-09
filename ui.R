@@ -331,7 +331,7 @@ hal_eksplorasi <- tabPanelBody("eksplorasi",
 )
 
 # =============================================================================
-# 4. Pemodelan (pemilihan bentuk data, estimasi, asumsi, dan perbandingan model)
+# 4. Pemodelan (alur pemilihan model, estimasi, asumsi, dan perbandingan model)
 # =============================================================================
 pilihan_model <- setNames(urut_model, urut_model)
 lolos_reset <- banding$kode[banding$RESET_p >= alpha]
@@ -341,7 +341,7 @@ langkah_alur <- function(no, judul, isi, fokus = FALSE) {
 alur_model <- div(class = "alur",
   langkah_alur(1, "Menyesuaikan skala data",
                sprintf("Kematian balita, belanja kesehatan, dan kelahiran remaja sangat miring ke kanan, sehingga dipakai dalam bentuk logaritma (ln). Mengganti X5 dengan ln X5 saja menurunkan AIC %s poin.",
-                       fmt(tab_x5$AIC[1] - tab_x5$AIC[3], 1))),
+                       fmt(turun_aic_x5, 1))),
   langkah_alur(2, "Model dasar: regresi linear berganda",
                sprintf("RLB menjelaskan %s%% variasi ln Y, tetapi uji RESET menolak bentuk linear (p = %s): masih ada pola melengkung yang belum tertangkap.",
                        fmt(100 * banding["RLB", "R2"], 1), fmt_p(banding["RLB", "RESET_p"]))),
@@ -355,77 +355,11 @@ alur_model <- div(class = "alur",
 )
 lipat <- function(judul, ...) tags$details(class = "lipat", tags$summary(icon("chevron-right"), judul), div(class = "lipat-isi", ...))
 
-kartu_bentuk <- div(class = "bentuk-baris", lapply(names(rumus_bentuk), function(kd) {
-  b <- tab_bentuk[kd, ]; i <- info_bentuk[info_bentuk$kode == kd, ]
-  lolos <- function(p) if (p >= alpha) span(class = "status ok", icon("check"), "lolos") else span(class = "status gagal", icon("xmark"), "gagal")
-  tags$button(type = "button", class = paste("bentuk-kartu", if (kd == "M4") "is-pilih"),
-              `data-input` = "bentuk_pilih", `data-pilih` = kd,
-              div(class = "bentuk-atas", span(class = "bentuk-kode", kd), if (kd == "M4") span(class = "lencana", "Terpilih")),
-              div(class = "bentuk-rumus", sprintf("%s ~ %s + X2…X4 + ln X5", i$respons, i$x1)),
-              div(class = "bentuk-catatan", i$catatan),
-              div(class = "bentuk-metrik",
-                  div(span("AIC setara"), tags$b(fmt(b$AIC, 1))),
-                  div(span("Normalitas"), lolos(b$SW_p)),
-                  div(span("Homoskedastis"), lolos(b$BP_p))))
-}))
-rincian_teknis <- lipat("Rincian teknis pemilihan bentuk data dan model",
-  div(class = "blok-judul", h3("Langkah A · Bentuk X5"), span("Hasilnya dipakai di semua langkah berikutnya")),
-  div(class = "grid-2",
-    kartu(judul = "X5: skala asli, akar, atau ln?",
-          sub = sprintf("RLB dengan ln X1. ln X5 menurunkan AIC %s poin dan CV-RMSE dari %s ke %s.",
-                        fmt(tab_x5$AIC[1] - tab_x5$AIC[3], 1), fmt(tab_x5$CV_RMSE[1], 4), fmt(tab_x5$CV_RMSE[3], 4)),
-          reactableOutput("tabel_x5")),
-    kartu(judul = "Langkah C · Transformasi lain per variabel",
-          sub = "Selisih AIC terhadap RLB awal (X5 skala asli) bila satu variabel ditukar bentuknya. Hijau = membaik ≥ 2 poin.",
-          reactableOutput("tabel_swap"))),
-  div(class = "blok-judul", h3("Langkah B · Respons dan bentuk X1"), span("Empat kombinasi, dengan ln X5 di semuanya")),
-  kartu_bentuk,
-  kartu(judul = "Tabel M1–M4",
-        sub = "AIC dan BIC model ln Y diberi koreksi Jacobian (+2∑ ln Y) agar sebanding. CV dihitung pada skala Y asli (10-fold, 20 ulangan).",
-        reactableOutput("tabel_bentuk")),
-  div(class = "grid-2",
-    kartu(judul = "Profil Box-Cox untuk Y",
-          sub = sprintf("λ terbaik %s, CI 95%% [%s; %s]. λ = 0 berarti logaritma.", fmt(lambda_hat, 2), fmt(ci_lambda[1], 2), fmt(ci_lambda[2], 2)),
-          grafik("plot_boxcox", "280px")),
-    kartu(judul = "Kemiringan sebelum dan sesudah log", sub = "Skewness mendekati 0 berarti simetris.", grafik("plot_skew", "280px"))),
-  kartu(judul = "Diagnostik residual M1–M4", sub = uiOutput("teks_resid_bentuk", inline = TRUE),
-        aksi = span(class = "petunjuk", icon("hand-pointer"), "Klik kartu M1–M4 di atas untuk berganti model"),
-        div(class = "grid-2 tanpa-jarak", grafik("plot_resid_bentuk", "270px"), grafik("plot_qq_bentuk", "270px"))),
-  div(class = "grid-2",
-    kartu(kelas = "kartu-pro", judul = "Yang mendukung M4 (ln Y dan ln X1)",
-          tags$ul(
-            tags$li(sprintf("AIC dan BIC setara terendah (AIC %s; M3 %s; M2 %s; M1 %s).", fmt(tab_bentuk["M4", "AIC"], 1),
-                            fmt(tab_bentuk["M3", "AIC"], 1), fmt(tab_bentuk["M2", "AIC"], 1), fmt(tab_bentuk["M1", "AIC"], 1))),
-            tags$li(sprintf("Lolos normalitas dan homoskedastisitas (SW p = %s; BP p = %s), sedangkan M1 dan M2 gagal keduanya.",
-                            fmt_p(tab_bentuk["M4", "SW_p"]), fmt_p(tab_bentuk["M4", "BP_p"]))),
-            tags$li(sprintf("Skewness Y turun dari %s ke %s; X1 dari %s ke %s; X5 dari %s ke %s.",
-                            fmt_min(tab_skew$asli[6], 2), fmt_min(tab_skew$log[6], 2), fmt_min(tab_skew$asli[1], 2), fmt_min(tab_skew$log[1], 2),
-                            fmt_min(tab_skew$asli[5], 2), fmt_min(tab_skew$log[5], 2))),
-            tags$li(sprintf("Box-Cox: λ = 0 berada %s CI [%s; %s].",
-                            if (ci_lambda[1] <= 0 && ci_lambda[2] >= 0) "di dalam" else "di luar", fmt(ci_lambda[1], 2), fmt(ci_lambda[2], 2))))),
-    kartu(kelas = "kartu-kontra", judul = "Yang perlu dicatat",
-          tags$ul(
-            tags$li(sprintf("Galat absolut (CV-RMSE skala Y) lebih kecil pada model Y asli (%s vs %s), karena didominasi negara dengan Y besar.",
-                            fmt(tab_bentuk["M2", "CV_RMSE"], 1), fmt(tab_bentuk["M4", "CV_RMSE"], 1))),
-            tags$li(sprintf("RESET masih menolak kelinieran pada M4 (p = %s); inilah alasan regresi polinomial.", fmt_p(tab_bentuk["M4", "RESET_p"]))),
-            tags$li("Pada keluarga polinomial, akar X5 nyaris setara dengan ln X5 (selisih AIC < 2). ln X5 dipakai di semua model agar perbandingan konsisten.")))),
-  div(class = "blok-judul", h3("Langkah D · Delapan kombinasi akhir"), span("Dua pembanding (huruf miring) memakai X5 skala asli")),
-  kartu(judul = "Dari 72 kombinasi dipersempit menjadi 8", sub = uiOutput("teks_cvj", inline = TRUE),
-        reactableOutput("tabel_delapan"),
-        p(class = "kartu-catatan", "G6 menjadi B1; G1, G2, G5 menjadi RLB, B0, dan A1; G3, G4, G7, G8 (X3 → ln(101 − X3)) hanya uji sensitivitas.")),
-  div(class = "grid-2",
-    kartu(judul = "Uji F parsial di dalam pasangan", sub = "Uji F hanya sah untuk model bersarang (RLB → A1 dan B0 → B1). Antarpasangan dibandingkan dengan AIC, BIC, dan CV.",
-          reactableOutput("tabel_uji_f")),
-    kartu(judul = "Kandidat yang ditolak", sub = "Kuadrat ln X5, orde 3, dan interaksi, dibandingkan dengan induknya",
-          reactableOutput("tabel_kandidat")))
-)
-
 hal_pemodelan <- tabPanelBody("pemodelan",
   kepala("Pemodelan", "regresi",
          "Ringkasan pemodelan: bagaimana model dipilih, seberapa baik model menjelaskan data, dan apakah asumsinya terpenuhi. Respons semua model adalah ln Y."),
   alur_model,
   div(class = "blok-judul", h3("Hasil estimasi"), span(class = "kepala-kanan", segmen("model_pilih", pilihan_model, "B1"))),
-  uiOutput("model_strip"),
   uiOutput("model_tafsir"),
   kartu(kelas = "kartu-persamaan", uiOutput("model_persamaan")),
   div(class = "grid-2",
@@ -435,26 +369,12 @@ hal_pemodelan <- tabPanelBody("pemodelan",
   div(class = "blok-judul", h3("Empat uji asumsi klasik"), span("α = 0,05 · data potong lintang, sehingga autokorelasi tidak diuji")),
   uiOutput("model_asumsi"),
   lipat("Grafik diagnostik residual",
-    div(class = "grid-3",
-      kartu(judul = "Residual vs nilai prediksi", sub = "Pola acak di sekitar nol menandakan varians konstan", grafik("plot_resfit", "260px")),
-      kartu(judul = "Q-Q plot residual", sub = "Titik di sekitar garis menandakan residual normal", grafik("plot_qq", "260px")),
-      kartu(judul = "VIF tiap suku", sub = "Batas 10 untuk multikolinearitas", grafik("plot_vif", "260px")))),
+    div(class = "grid-2",
+      kartu(judul = "Residual vs nilai prediksi", sub = "Pola acak di sekitar nol menandakan varians konstan", grafik("plot_resfit", "280px")),
+      kartu(judul = "Q-Q plot residual", sub = "Titik di sekitar garis menandakan residual normal", grafik("plot_qq", "280px")))),
   div(class = "blok-judul", h3("Perbandingan empat model"), span("Respons sama (ln Y), sehingga AIC, BIC, dan galat validasi silang sebanding")),
   kartu(judul = "Ringkasan kebaikan model", sub = "Sorotan = nilai terbaik di tiap kolom. CV = RMSE validasi silang 10-fold × 20 pada skala ln Y.",
-        reactableOutput("tabel_banding")),
-  div(class = "grid-2",
-    kartu(judul = "Galat validasi silang", sub = "Makin pendek makin akurat untuk negara yang tidak dipakai mengestimasi model", grafik("plot_cv", "260px")),
-    kartu(judul = "Model untuk tujuan apa?",
-          div(class = "tujuan-daftar",
-            div(class = "tujuan is-fokus", tags$b("B1 · pola nonlinear dan prediksi"),
-                p(sprintf("Galat terkecil dan lolos RESET. Tidak ditafsirkan di atas %s (%d negara).", fmt_usd(titik_balik_B1), n_atas_B1))),
-            div(class = "tujuan", tags$b("RLB · komunikasi ringkas"),
-                p(sprintf("Satu elastisitas yang mudah disampaikan: belanja +1%% berasosiasi dengan kematian balita %s%%. Namun RESET menolak bentuk linear (p = %s).",
-                          fmt_min(ringkas$elastisitas_RLB, 2), fmt_p(banding["RLB", "RESET_p"])))),
-            div(class = "tujuan", tags$b("A1 · kurva yang tidak berbalik"),
-                p(sprintf("Memperluas RLB dan menjaga kurva tetap menurun hingga belanja tertinggi; RESET menolak tipis (p = %s).", fmt_p(banding["A1", "RESET_p"])))))))
-  ,
-  rincian_teknis
+        reactableOutput("tabel_banding"))
 )
 
 # =============================================================================
@@ -589,7 +509,7 @@ hal_tentang <- tabPanelBody("tentang",
             div(class = "catatan-sdg", tags$img(src = "img/sdg/sdg-03.png", class = "sdg-mini", alt = "SDG 3"),
                 p("Ikon SDG milik Perserikatan Bangsa-Bangsa (PBB), digunakan untuk tujuan informasi sesuai SDG Guidelines. Penggunaan ini tidak menyiratkan dukungan PBB."))),
       kartu(judul = "Teknologi",
-            p(sprintf("R %s.%s, Shiny, bslib, plotly, reactable, readxl, car, lmtest, tseries, MASS. Font Open Sauce One (SIL OFL). Versi dasbor %s.",
+            p(sprintf("R %s.%s, Shiny, bslib, plotly, reactable, readxl, car, lmtest, tseries. Font Open Sauce One (SIL OFL). Versi dasbor %s.",
                       R.version$major, R.version$minor, versi_app))))
   )
 )

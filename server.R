@@ -324,137 +324,13 @@ function(input, output, session) {
   })
 
   # ---------------------------------------------------------------------------
-  # Halaman Pemilihan bentuk data
+  # Grafik diagnostik residual
   # ---------------------------------------------------------------------------
-  output$tabel_bentuk <- renderReactable({
-    t <- tab_bentuk; rownames(t) <- NULL
-    t$model <- paste0(t$kode, " \u00b7 ", info_bentuk$catatan)
-    terbaik <- function(kol, fungsi = which.min) t$kode[fungsi(t[[kol]])]
-    sorot <- function(kol, fungsi = which.min) function(value, index) if (t$kode[index] == terbaik(kol, fungsi)) list(background = "#FBE3D8", fontWeight = 700)
-    p_sel <- function(value) span(class = if (value >= alpha) "teks-ok" else "teks-gagal", fmt_p(value))
-    reactable(t[, c("model", "AIC", "BIC", "CV_RMSE", "CV_MedAPE", "SW_p", "BP_p", "RESET_p", "VIF_maks", "Cook_maks", "Cook_negara")],
-              sortable = FALSE, defaultColDef = colDef(minWidth = 64), columns = list(
-                model = colDef(name = "Model", minWidth = 190, style = list(fontWeight = 600)),
-                AIC = colDef(name = "AIC setara", cell = function(v) fmt(v, 1), style = sorot("AIC")),
-                BIC = colDef(name = "BIC setara", cell = function(v) fmt(v, 1), style = sorot("BIC")),
-                CV_RMSE = colDef(name = "CV-RMSE (Y)", cell = function(v) fmt(v, 2), style = sorot("CV_RMSE")),
-                CV_MedAPE = colDef(name = "CV-MedAPE", cell = function(v) paste0(fmt(v, 1), "%"), style = sorot("CV_MedAPE")),
-                SW_p = colDef(name = "SW p", cell = p_sel), BP_p = colDef(name = "BP p", cell = p_sel),
-                RESET_p = colDef(name = "RESET p", cell = p_sel),
-                VIF_maks = colDef(name = "VIF maks", cell = function(v) fmt(v, 2)),
-                Cook_maks = colDef(name = "Cook maks", minWidth = 96, cell = function(v, i) paste0(fmt(v, 3), " \u00b7 ", t$Cook_negara[i])),
-                Cook_negara = colDef(show = FALSE)))
-  })
-  output$plot_boxcox <- renderPlotly({
-    p <- plot_ly() |>
-      add_trace(x = bc_df$lambda, y = bc_df$ll, type = "scatter", mode = "lines", name = "Log-likelihood",
-                line = list(color = pal$rust_d, width = 2.5),
-                hovertemplate = "\u03bb = %{x:.2f}<br>log-likelihood = %{y:.1f}<extra></extra>")
-    rentang <- range(bc_df$ll)
-    gaya(p, x = sumbu("\u03bb (0 = logaritma, 1 = tanpa transformasi)"),
-         y = sumbu("Log-likelihood", range = c(rentang[1] - 5, rentang[2] + 8)), legenda = FALSE,
-         shapes = list(
-           list(type = "rect", x0 = ci_lambda[1], x1 = ci_lambda[2], y0 = 0, y1 = 1, yref = "paper",
-                fillcolor = "rgba(228,159,145,0.28)", line = list(width = 0), layer = "below"),
-           list(type = "line", x0 = 0, x1 = 0, y0 = 0, y1 = 1, yref = "paper", line = list(color = pal$ink, width = 1.5, dash = "dot")),
-           list(type = "line", x0 = lambda_hat, x1 = lambda_hat, y0 = 0, y1 = 1, yref = "paper", line = list(color = pal$rust, width = 1.5))),
-         annotations = list(
-           list(x = 0, y = 0.06, yref = "paper", text = "log (\u03bb = 0)", showarrow = FALSE, xanchor = "right", xshift = -6,
-                font = list(size = 11, color = pal$ink)),
-           list(x = ci_lambda[2], y = 0.06, yref = "paper", text = sprintf("CI 95%%, \u03bb terbaik = %s", fmt(lambda_hat, 2)),
-                showarrow = FALSE, xanchor = "left", xshift = 6, font = list(size = 11, color = pal$ink))))
-  })
-  output$plot_skew <- renderPlotly({
-    t <- tab_skew; t$lab <- paste0(t$var, " ", kamus$pendek[match(t$var, kamus$kode)])
-    t <- t[order(match(t$var, c("Y", "X1", "X5", "X2", "X3", "X4"), nomatch = 9), decreasing = TRUE), ]
-    seg_x <- unlist(lapply(seq_len(nrow(t)), function(i) c(t$asli[i], t$log[i], NA)))
-    seg_y <- unlist(lapply(seq_len(nrow(t)), function(i) c(t$lab[i], t$lab[i], NA)))
-    plot_ly() |>
-      add_trace(x = seg_x, y = seg_y, type = "scatter", mode = "lines", line = list(color = "#E3D5CF", width = 3),
-                hoverinfo = "skip", showlegend = FALSE) |>
-      add_trace(x = t$asli, y = t$lab, type = "scatter", mode = "markers", name = "Skala asli",
-                marker = list(color = pal$muted, size = 11, line = list(color = "#FFFFFF", width = 2)),
-                hovertemplate = "%{y}<br>Skala asli: %{x:.2f}<extra></extra>") |>
-      add_trace(x = t$log, y = t$lab, type = "scatter", mode = "markers", name = "Setelah log",
-                marker = list(color = pal$rust_d, size = 11, line = list(color = "#FFFFFF", width = 2)),
-                hovertemplate = "%{y}<br>Setelah log: %{x:.2f}<extra></extra>") |>
-      gaya(x = sumbu("Skewness"), y = sumbu(NULL, categoryorder = "array", categoryarray = t$lab),
-           shapes = list(list(type = "line", x0 = 0, x1 = 0, y0 = 0, y1 = 1, yref = "paper",
-                              line = list(color = pal$ink, width = 1, dash = "dot"))))
-  })
-
-  # Langkah A: bentuk X5
-  output$tabel_x5 <- renderReactable({
-    t <- tab_x5
-    sorot <- function(kol, fungsi = which.min) function(value, index) if (index == fungsi(t[[kol]])) list(background = "#FBE3D8", fontWeight = 700)
-    p_sel <- function(value) span(class = if (value >= alpha) "teks-ok" else "teks-gagal", fmt_p(value))
-    reactable(t[, c("Spesifikasi", "Adj_R2", "AIC", "BIC", "CV_RMSE", "RESET_p", "VIF_maks")], sortable = FALSE, compact = TRUE,
-              defaultColDef = colDef(minWidth = 62), columns = list(
-                Spesifikasi = colDef(name = "Bentuk X5", minWidth = 120, style = list(fontWeight = 600)),
-                Adj_R2 = colDef(name = "R\u00b2 adj.", cell = function(v) fmt(v, 4), style = sorot("Adj_R2", which.max)),
-                AIC = colDef(cell = function(v) fmt(v, 1), style = sorot("AIC")),
-                BIC = colDef(cell = function(v) fmt(v, 1), style = sorot("BIC")),
-                CV_RMSE = colDef(name = "CV ln Y", cell = function(v) fmt(v, 4), style = sorot("CV_RMSE")),
-                RESET_p = colDef(name = "RESET p", minWidth = 86, cell = p_sel),
-                VIF_maks = colDef(name = "VIF maks", cell = function(v) fmt(v, 2))))
-  })
-  # Langkah C: selisih AIC bila satu variabel ditukar bentuknya
-  output$tabel_swap <- renderReactable({
-    t <- data.frame(Bentuk = rownames(tab_swap), tab_swap, check.names = FALSE, row.names = NULL)
-    sel <- function(v) if (is.na(v)) span(class = "teks-redup", "\u2014") else
-      span(class = if (v <= -2) "teks-ok" else if (v >= 2) "teks-gagal" else NULL, fmt_tanda(v, 1))
-    kol <- setNames(lapply(colnames(tab_swap), function(v) colDef(name = v, align = "right", cell = sel)), colnames(tab_swap))
-    reactable(t, sortable = FALSE, compact = TRUE, defaultColDef = colDef(minWidth = 60),
-              columns = c(list(Bentuk = colDef(name = "", minWidth = 100, style = list(fontWeight = 600))), kol))
-  })
-  # Langkah D: delapan kombinasi akhir dan dua pembanding
-  output$tabel_delapan <- renderReactable({
-    t <- tab_kombinasi; utama <- !t$Kode %in% c("R0", "B1-awal")
-    sorot <- function(kol, fungsi = which.min) function(value, index) {
-      if (utama[index] && t[[kol]][index] == fungsi(t[[kol]][utama])) list(background = "#FBE3D8", fontWeight = 700)
-    }
-    p_sel <- function(value) span(class = if (value >= alpha) "teks-ok" else "teks-gagal", fmt_p(value))
-    reactable(t[, c("Kode", "Pasangan", "Spesifikasi", "Adj_R2", "AIC", "BIC", "CV_RMSE", "p_F_kuadrat", "RESET_p", "VIF_maks")],
-              sortable = FALSE, compact = TRUE, defaultColDef = colDef(minWidth = 62),
-              rowStyle = function(index) if (!utama[index]) list(color = pal$muted, fontStyle = "italic"),
-              columns = list(
-                Kode = colDef(width = 74, style = list(fontWeight = 700)),
-                Pasangan = colDef(name = "Pasangan", width = 96, align = "center"),
-                Spesifikasi = colDef(minWidth = 230),
-                Adj_R2 = colDef(name = "R\u00b2 adj.", cell = function(v) fmt(v, 4), style = sorot("Adj_R2", which.max)),
-                AIC = colDef(cell = function(v) fmt(v, 1), style = sorot("AIC")),
-                BIC = colDef(cell = function(v) fmt(v, 1), style = sorot("BIC")),
-                CV_RMSE = colDef(name = "CV ln Y", cell = function(v) fmt(v, 4), style = sorot("CV_RMSE")),
-                p_F_kuadrat = colDef(name = "F parsial X1\u00b2", minWidth = 92, cell = function(v) if (is.na(v)) "\u2014" else fmt_p(v)),
-                RESET_p = colDef(name = "RESET p", cell = p_sel),
-                VIF_maks = colDef(name = "VIF maks", cell = function(v) span(class = if (v >= 10) "teks-gagal" else NULL, fmt(v, 2)))))
-  })
-  output$teks_cvj <- renderUI({
-    pil <- cvj$pilih
-    HTML(sprintf("Validasi silang jujur: bila pemilihan satu dari delapan model ikut diulang di tiap lipatan, RMSE = <b>%s</b> (G6: %s). G6 terpilih di %d dari %d lipatan, G8 di %d.",
-                 fmt(cvj$rmse, 4), fmt(tab8$CV_RMSE[tab8$Kode == "G6"], 4), pil[["G6"]], sum(pil), pil[["G8"]]))
-  })
-
-  bentuk_aktif <- reactive(if (is.null(input$bentuk_pilih)) "M4" else input$bentuk_pilih)
-  output$plot_resid_bentuk <- renderPlotly({
-    m <- model_bentuk[[bentuk_aktif()]]
-    plot_resfit(m, warna = pal$rust_d, ylab = "Residual")
-  })
-  output$plot_qq_bentuk <- renderPlotly(plot_qq(model_bentuk[[bentuk_aktif()]], warna = pal$rust_d))
-  output$teks_resid_bentuk <- renderUI({
-    k <- bentuk_aktif(); b <- tab_bentuk[k, ]
-    HTML(sprintf("<b>%s</b> (%s): Shapiro-Wilk p = %s, Breusch-Pagan p = %s.", k,
-                 info_bentuk$catatan[info_bentuk$kode == k], fmt_p(b$SW_p), fmt_p(b$BP_p)))
-  })
-
-  # ---------------------------------------------------------------------------
-  # Grafik diagnostik yang dipakai ulang
-  # ---------------------------------------------------------------------------
-  plot_resfit <- function(m, warna, ylab = "Residual") {
+  plot_resfit <- function(m, warna) {
     plot_ly(x = fitted(m), y = residuals(m), type = "scatter", mode = "markers", text = dat$negara,
             marker = list(color = warna, size = 8, opacity = 0.75, line = list(color = "#FFFFFF", width = 1)),
             hovertemplate = "<b>%{text}</b><br>Prediksi: %{x:.2f}<br>Residual: %{y:.2f}<extra></extra>") |>
-      gaya(x = sumbu("Nilai prediksi"), y = sumbu(ylab), legenda = FALSE,
+      gaya(x = sumbu("Nilai prediksi"), y = sumbu("Residual"), legenda = FALSE,
            shapes = list(list(type = "line", x0 = 0, x1 = 1, xref = "paper", y0 = 0, y1 = 0,
                               line = list(color = pal$ink, width = 1, dash = "dot"))))
   }
@@ -485,20 +361,9 @@ function(input, output, session) {
     x <- gsub("(Intercept)", "Intersep", x, fixed = TRUE)
     x
   }
-  output$model_strip <- renderUI({
-    k <- model_aktif(); b <- banding[k, ]; m <- model[[k]]
-    item <- function(lab, nilai, sub = NULL) div(class = "strip-item", span(class = "strip-label", lab),
-                                                  span(class = "strip-nilai", nilai), if (!is.null(sub)) span(class = "strip-sub", sub))
-    div(class = "strip",
-        div(class = "strip-model", span(class = "titik-model", style = sprintf("background:%s", warna_model[[k]])),
-            div(tags$b(paste0(k, " \u00b7 ", info_model[k, "judul"])), span(info_model[k, "peran"]))),
-        item("R\u00b2", fmt(b$R2, 4)), item("R\u00b2 adj.", fmt(b$R2_adj, 4)), item("RSE", fmt(b$RSE, 4)),
-        item("F simultan", fmt(b$F, 2), paste("p =", fmt_p(b$F_p))),
-        item("Obs. / parameter", sprintf("%d / %d", n_obs, b$k)))
-  })
   output$model_tafsir <- renderUI({
     k <- model_aktif(); b <- banding[k, ]; m <- model[[k]]
-    df1 <- b$k - 1; df2 <- df.residual(m); sel <- 100 * (b$R2 - b$R2_adj); rasio <- n_obs / b$k
+    df1 <- b$k - 1; df2 <- df.residual(m); sel <- 100 * (b$R2 - b$R2_adj)
     item <- function(ikon, nama, nilai, isi, vonis = NULL, waspada = FALSE)
       div(class = "tafsir-item",
           div(class = "tafsir-atas", ikon_tile(ikon), div(span(class = "tafsir-nama", nama), span(class = "tafsir-nilai", nilai))),
@@ -522,11 +387,7 @@ function(input, output, session) {
                  sprintf("H<sub>0</sub>: seluruh koefisien prediktor bernilai nol. Dengan derajat bebas (%d; %d), p = %s %s",
                          df1, df2, fmt_p(b$F_p),
                          if (b$F_p < alpha) "< 0,05, sehingga H<sub>0</sub> ditolak: prediktor secara bersama-sama berpengaruh signifikan terhadap ln Y." else "≥ 0,05, sehingga H<sub>0</sub> gagal ditolak."),
-                 if (b$F_p < alpha) "Signifikan" else "Tidak signifikan", waspada = b$F_p >= alpha),
-            item("hashtag", "Observasi per parameter", sprintf("%d / %d", n_obs, b$k),
-                 sprintf("%d negara dipakai untuk mengestimasi %d parameter (termasuk intersep), atau sekitar <b>%s observasi per parameter</b>, dengan derajat bebas residual %d. Sebagai acuan umum, 10–15 observasi per parameter sudah memadai.",
-                         n_obs, b$k, fmt(rasio, 1), df2),
-                 if (rasio >= 10) "Memadai" else "Terbatas", waspada = rasio < 10)))
+                 if (b$F_p < alpha) "Signifikan" else "Tidak signifikan", waspada = b$F_p >= alpha)))
   })
   output$model_persamaan <- renderUI({
     t <- koef_tabel(); k <- model_aktif()
@@ -604,16 +465,6 @@ function(input, output, session) {
   })
   output$plot_resfit <- renderPlotly(plot_resfit(model[[model_aktif()]], warna = warna_model[[model_aktif()]]))
   output$plot_qq <- renderPlotly(plot_qq(model[[model_aktif()]], warna = warna_model[[model_aktif()]]))
-  output$plot_vif <- renderPlotly({
-    v <- asumsi[[model_aktif()]]$VIF; lab <- nama_param(names(v)); o <- order(v)
-    plot_ly(x = v[o], y = lab[o], type = "bar", orientation = "h",
-            marker = list(color = ifelse(v[o] >= 10, pal$bad, warna_model[[model_aktif()]]), line = list(color = "#FFFFFF", width = 2)),
-            hovertemplate = "%{y}<br>VIF = %{x:.2f}<extra></extra>") |>
-      gaya(x = sumbu("VIF", range = c(0, max(11, max(v) * 1.1))), y = sumbu(NULL, categoryorder = "array", categoryarray = lab[o]),
-           legenda = FALSE, shapes = list(list(type = "line", x0 = 10, x1 = 10, y0 = 0, y1 = 1, yref = "paper",
-                                               line = list(color = pal$bad, width = 1.5, dash = "dash"))))
-  })
-
   # ---------------------------------------------------------------------------
   # Halaman Simulator
   # ---------------------------------------------------------------------------
@@ -740,34 +591,6 @@ function(input, output, session) {
                 RESET_p = colDef(name = "RESET p", cell = p_sel),
                 VIF_maks = colDef(name = "VIF maks", cell = function(v) fmt(v, 2))))
   })
-  output$plot_cv <- renderPlotly({
-    t <- banding[order(banding$CV, decreasing = TRUE), ]
-    plot_ly(x = t$CV, y = t$kode, type = "bar", orientation = "h", text = fmt(t$CV, 3), textposition = "outside",
-            textfont = list(color = pal$ink, size = 12), cliponaxis = FALSE,
-            marker = list(color = warna_model[t$kode], line = list(color = "#FFFFFF", width = 2)),
-            hovertemplate = "<b>%{y}</b><br>CV-RMSE ln Y = %{x:.4f}<extra></extra>") |>
-      gaya(x = sumbu("RMSE validasi silang (skala ln Y)", range = c(0, max(t$CV) * 1.15)),
-           y = sumbu(NULL, categoryorder = "array", categoryarray = t$kode), legenda = FALSE)
-  })
-  output$tabel_uji_f <- renderReactable({
-    reactable(tab_uji_f, sortable = FALSE, compact = TRUE, defaultColDef = colDef(minWidth = 60), columns = list(
-      Langkah = colDef(minWidth = 180, style = list(fontWeight = 600)),
-      dSSE = colDef(name = "\u0394SSE", align = "right", cell = function(v) fmt(v, 3)),
-      df = colDef(name = "q", width = 40, align = "center"),
-      F = colDef(align = "right", cell = function(v) fmt(v, 2)),
-      p = colDef(align = "right", minWidth = 84, cell = function(v) span(class = if (v < alpha) "teks-ok" else "teks-gagal", fmt_p(v)))))
-  })
-  output$tabel_kandidat <- renderReactable({
-    reactable(tab_kandidat, sortable = FALSE, compact = TRUE, defaultColDef = colDef(minWidth = 56), columns = list(
-      Kandidat = colDef(minWidth = 120, style = list(fontWeight = 600)),
-      Induk = colDef(width = 54, align = "center"),
-      F = colDef(align = "right", cell = function(v) fmt(v, 2)),
-      p = colDef(align = "right", cell = function(v) fmt_p(v)),
-      VIF_maks = colDef(name = "VIF maks", align = "right", cell = function(v)
-        span(class = if (v >= 10) "teks-gagal" else NULL, fmt(v, 2))),
-      Keputusan = colDef(name = "Alasan ditolak", minWidth = 130, style = list(color = pal$muted, fontSize = "12px"))))
-  })
-
   # ---------------------------------------------------------------------------
   # Halaman Sensitivitas (observasi berpengaruh)
   # ---------------------------------------------------------------------------
@@ -907,7 +730,7 @@ function(input, output, session) {
   isi_panduan <- list(
     home = c("Pilih variabel di atas peta, lalu klik negara untuk melihat profilnya. Profil juga bisa dipilih lewat kotak pencarian di samping peta.",
              "Bagian Konteks dan SDGs menjelaskan arti angka kematian balita dan Target 3.2.",
-             "Temuan utama ditulis dengan bahasa sederhana; tombol di tiap kartu membuka halaman hasil terkait."),
+             "Temuan utama merangkum hasil dalam tiga grafik: faktor paling berpengaruh, kesenjangan pendapatan, dan kurva belanja kesehatan."),
     data = c("Kamus variabel menjelaskan arti, satuan, sebaran, posisi Indonesia, dan kode WDI tiap variabel.",
              "Gunakan filter region dan pendapatan di kanan atas untuk menyaring tabel.",
              "Kotak pencarian menerima nama negara atau kode ISO3. Tombol CSV mengunduh data sesuai filter atau data lengkap."),
@@ -916,7 +739,7 @@ function(input, output, session) {
                    "Pada grafik hubungan, selisih besar antara Pearson dan Spearman menandakan hubungan melengkung. Filter di kanan atas berlaku di seluruh halaman ini."),
     pemodelan = c("Bagian atas merangkum empat langkah pemilihan model hingga B1 terpilih.",
                   "Pilih model (B1, A1, RLB, B0) untuk melihat ukuran kebaikan, koefisien, dan empat uji asumsi klasiknya.",
-                  "Rincian teknis (bentuk data, delapan kombinasi, uji F, kandidat yang ditolak) dapat dibuka di bagian paling bawah."),
+                  "Tabel di bagian bawah membandingkan keempat model; grafik residual dapat dibuka di bawah uji asumsi."),
     simulator = c("Pilih negara untuk mengisi semua penggeser, atau atur sendiri.",
                   "Pita warna adalah interval kepercayaan 95%; centang interval prediksi untuk ketidakpastian satu negara.",
                   sprintf("Area berarsir menandai wilayah di atas titik balik B1 (%s; %d negara) yang tidak ditafsirkan.", fmt_usd(titik_balik_B1), n_atas_B1)),

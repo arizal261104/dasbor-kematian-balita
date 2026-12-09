@@ -114,6 +114,8 @@ nama_var <- function(v) {
   ifelse(grepl("^log_", v), paste0("ln ", nm), nm)
 }
 label_var <- setNames(paste0(kamus$kode, " · ", kamus$pendek), kamus$kode)
+# Skewness (kemiringan) sampel: dipakai histogram dan statistik deskriptif di halaman Eksplorasi
+skew <- function(x) mean((x - mean(x))^3) / sd(x)^3
 
 # -----------------------------------------------------------------------------
 # 4. Model: pemusatan dan empat model utama
@@ -138,12 +140,6 @@ kode_model <- names(rumus)
 info_model <- data.frame(
   kode = kode_model,
   judul = c("RLB skala asli", "RLB log-log", "RLB + (ln X1)²", "B0 + X1²"),
-  spesifikasi = c("ln Y ~ X1 + X2 + X3 + X4 + ln X5",
-                  "ln Y ~ ln X1 + X2 + X3 + X4 + ln X5",
-                  "RLB + (ln X1)²",
-                  "B0 + X1²"),
-  pasangan = c("Pasangan 2 · skala asli", "Pasangan 1 · skala log", "Pasangan 1 · skala log", "Pasangan 2 · skala asli"),
-  peran = c("Pembanding B1", "Model utama Bagian I", "Polinomial skala log", "Polinomial skala asli"),
   stringsAsFactors = FALSE
 )
 rownames(info_model) <- kode_model
@@ -197,7 +193,7 @@ ringkas_model <- function(kode) {
 banding <- do.call(rbind, lapply(kode_model, ringkas_model))
 rownames(banding) <- banding$kode
 
-# Uji F parsial di dalam pasangan
+# Uji F parsial di dalam pasangan (dipakai langkah 3 alur pemilihan model)
 uji_f <- function(kecil, besar, ket) {
   a <- anova(model[[kecil]], model[[besar]])
   data.frame(Langkah = ket, dSSE = a$`Sum of Sq`[2], df = a$Df[2], F = a$F[2], p = a$`Pr(>F)`[2],
@@ -207,39 +203,12 @@ tab_uji_f <- rbind(
   uji_f("RLB", "A1", "RLB → A1 · tambah (ln X1)²"),
   uji_f("B0", "B1", "B0 → B1 · tambah X1²")
 )
-
-# Kandidat yang diuji lalu ditolak (kuadrat ln X5, orde 3, dan interaksi), dibandingkan dengan induknya
-kandidat <- list(
-  list(nama = "A1 + (ln X5)²", induk = "A1",
-       f = log_Y ~ log_X1_c + I(log_X1_c^2) + X2_c + X3_c + X4_c + log_X5_c + I(log_X5_c^2)),
-  list(nama = "A3: A1 + (ln X1)³", induk = "A1",
-       f = log_Y ~ log_X1_c + I(log_X1_c^2) + I(log_X1_c^3) + X2_c + X3_c + X4_c + log_X5_c),
-  list(nama = "A1 + ln X1·ln X5", induk = "A1",
-       f = log_Y ~ log_X1_c + I(log_X1_c^2) + X2_c + X3_c + X4_c + log_X5_c + I(log_X1_c * log_X5_c)),
-  list(nama = "A1 + ln X1·X2", induk = "A1",
-       f = log_Y ~ log_X1_c + I(log_X1_c^2) + X2_c + X3_c + X4_c + log_X5_c + I(log_X1_c * X2_c)),
-  list(nama = "B1 + (ln X5)²", induk = "B1",
-       f = log_Y ~ X1_c + I(X1_c^2) + X2_c + X3_c + X4_c + log_X5_c + I(log_X5_c^2)),
-  list(nama = "B2: B1 + X1³", induk = "B1",
-       f = log_Y ~ X1_c + I(X1_c^2) + I(X1_c^3) + X2_c + X3_c + X4_c + log_X5_c)
-)
-# B2 signifikan, tetapi bergantung pada AS: p suku kubik bila AS dikeluarkan
-p_kubik_tanpa_usa <- coef(summary(lm(kandidat[[6]]$f, data = dat[dat$kode != "USA", ])))["I(X1_c^3)", 4]
-kandidat[[6]]$alasan <- sprintf("signifikan, tetapi VIF > 10 dan p kubik %s tanpa AS", fmt(p_kubik_tanpa_usa, 2))
-tab_kandidat <- do.call(rbind, lapply(kandidat, function(k) {
-  m <- lm(k$f, data = dat); a <- anova(model[[k$induk]], m); v <- max(vif(m))
-  alasan <- if (!is.null(k$alasan)) k$alasan else {
-    x <- if (a$`Pr(>F)`[2] >= alpha) "p \u2265 0,05" else "signifikan marginal"
-    if (v > 10) paste0(x, " \u00b7 VIF > 10") else x
-  }
-  data.frame(Kandidat = k$nama, Induk = k$induk, F = a$F[2], p = a$`Pr(>F)`[2], VIF_maks = v,
-             Keputusan = alasan, stringsAsFactors = FALSE)
-}))
+# Mengganti X5 dengan ln X5 pada RLB: penurunan AIC (langkah 1 alur pemilihan model)
+turun_aic_x5 <- AIC(pasang(log_Y ~ log_X1 + X2 + X3 + X4 + X5, dat)) - AIC(model$RLB)
 
 # Titik balik
-bB1 <- coef(model$B1); bA1 <- coef(model$A1)
+bB1 <- coef(model$B1)
 titik_balik_B1 <- unname(rata[["X1"]] - bB1["X1_c"] / (2 * bB1["I(X1_c^2)"]))
-titik_A1_X1 <- unname(exp(rata[["log_X1"]] - bA1["log_X1_c"] / (2 * bA1["I(log_X1_c^2)"])))   # maksimum ln Y, di luar data
 n_atas_B1 <- sum(dat$X1 > titik_balik_B1)
 
 # Elastisitas lokal: persen perubahan Y untuk kenaikan X1 sebesar 1%
@@ -266,152 +235,14 @@ prediksi <- function(kode, nd, level = 0.95) {
 }
 
 # -----------------------------------------------------------------------------
-# 5. Pemilihan bentuk data (M1-M4)
+# 5. Angka ringkas untuk halaman Home (model utama B1)
 # -----------------------------------------------------------------------------
-rumus_bentuk <- list(
-  M1 = Y ~ X1 + X2 + X3 + X4 + log_X5,
-  M2 = Y ~ log_X1 + X2 + X3 + X4 + log_X5,
-  M3 = log_Y ~ X1 + X2 + X3 + X4 + log_X5,
-  M4 = log_Y ~ log_X1 + X2 + X3 + X4 + log_X5
-)
-info_bentuk <- data.frame(
-  kode = names(rumus_bentuk),
-  respons = c("Y", "Y", "ln Y", "ln Y"),
-  x1 = c("X1", "ln X1", "X1", "ln X1"),
-  catatan = c("Semua skala asli", "Hanya X1 di-log", "Hanya Y di-log (= B0)", "Y dan X1 di-log (= RLB)"),
-  stringsAsFactors = FALSE
-)
-respons_log <- c(M1 = FALSE, M2 = FALSE, M3 = TRUE, M4 = TRUE)
-model_bentuk <- lapply(rumus_bentuk, pasang, d = dat)
-
-cv_Y <- function(f, log_resp, d = dat, k = 10, ulang = 20) {
-  n <- nrow(d)
-  rowMeans(vapply(seq_len(ulang), function(u) {
-    set.seed(u)
-    lipat <- sample(rep(seq_len(k), length.out = n))
-    pred <- numeric(n)
-    for (i in seq_len(k)) {
-      m <- lm(f, data = d[lipat != i, ])
-      p <- predict(m, newdata = d[lipat == i, ])
-      pred[lipat == i] <- if (log_resp) exp(p) else p
-    }
-    c(RMSE = sqrt(mean((d$Y - pred)^2)), MedAPE = 100 * median(abs(d$Y - pred) / d$Y))
-  }, numeric(2)))
-}
-jacobian <- 2 * sum(log(dat$Y))
-tab_bentuk <- do.call(rbind, lapply(names(rumus_bentuk), function(kd) {
-  m <- model_bentuk[[kd]]; cd <- cooks.distance(m); cv <- cv_Y(rumus_bentuk[[kd]], respons_log[[kd]])
-  adj <- if (respons_log[[kd]]) jacobian else 0
-  data.frame(kode = kd, AIC = AIC(m) + adj, BIC = BIC(m) + adj,
-             CV_RMSE = cv[["RMSE"]], CV_MedAPE = cv[["MedAPE"]],
-             SW_p = shapiro.test(residuals(m))$p.value, BP_p = bptest(m)$p.value,
-             RESET_p = resettest(m, power = 2:3, type = "fitted")$p.value,
-             VIF_maks = max(vif(m)), Cook_maks = max(cd), Cook_negara = dat$kode[which.max(cd)],
-             stringsAsFactors = FALSE)
-}))
-rownames(tab_bentuk) <- tab_bentuk$kode
-
-skew <- function(x) mean((x - mean(x))^3) / sd(x)^3
-tab_skew <- data.frame(var = vars, asli = vapply(dat[vars], skew, 1), log = vapply(log(dat[vars]), skew, 1))
-
-bc <- MASS::boxcox(Y ~ log_X1 + X2 + X3 + X4 + log_X5, data = dat, lambda = seq(-1, 1, by = 0.01), plotit = FALSE)
-bc_df <- data.frame(lambda = bc$x, ll = bc$y)
-lambda_hat <- bc$x[which.max(bc$y)]
-batas_bc <- max(bc$y) - qchisq(1 - alpha, 1) / 2
-ci_lambda <- range(bc$x[bc$y >= batas_bc])
-
-# -----------------------------------------------------------------------------
-# 5b. Langkah A (bentuk X5), C (transformasi per variabel), D (delapan kombinasi)
-#     Sama dengan Bab 4.2, 4.4, dan 4.5 pada laporan Rmd.
-# -----------------------------------------------------------------------------
-ukuran_bentuk <- function(f, kode, label) {
-  m <- lm(f, data = dat)
-  data.frame(Kode = kode, Spesifikasi = label, k = length(coef(m)),
-             Adj_R2 = summary(m)$adj.r.squared, AIC = AIC(m), BIC = BIC(m), CV_RMSE = cv_lnY(f),
-             SW_p = shapiro.test(resid(m))$p.value, BP_p = bptest(m)$p.value,
-             RESET_p = resettest(m, power = 2:3, type = "fitted")$p.value,
-             VIF_maks = max(vif(m)), N_Cook = sum(cooks.distance(m) > 4 / nobs(m)), stringsAsFactors = FALSE)
-}
-bentuk_x5 <- list(
-  "X5 skala asli" = log_Y ~ log_X1 + X2 + X3 + X4 + X5,
-  "Akar kuadrat X5" = log_Y ~ log_X1 + X2 + X3 + X4 + I(sqrt(X5)),
-  "ln X5" = log_Y ~ log_X1 + X2 + X3 + X4 + log_X5)
-tab_x5 <- do.call(rbind, Map(function(f, nm) ukuran_bentuk(f, "", nm), bentuk_x5, names(bentuk_x5)))
-tab_x5$Kode <- NULL; rownames(tab_x5) <- NULL
-
-tf_term <- function(v, t) switch(t, mentah = v, akar = sprintf("sqrt(%s)", v), ln = sprintf("log(%s)", v), reflog = sprintf("log(101 - %s)", v))
-bentuk_dasar <- c(X1 = "ln", X2 = "mentah", X3 = "mentah", X4 = "mentah", X5 = "mentah")   # RLB awal
-aic_bentuk <- function(b) AIC(lm(reformulate(mapply(tf_term, names(b), b), response = "log_Y"), data = dat))
-aic_dasar <- aic_bentuk(bentuk_dasar)
-boleh <- list(X1 = c("mentah", "akar", "ln"), X2 = c("mentah", "akar", "ln", "reflog"), X3 = c("mentah", "akar", "ln", "reflog"),
-              X4 = c("mentah", "akar", "ln", "reflog"), X5 = c("mentah", "akar", "ln"))
-tab_swap <- sapply(names(boleh), function(v) sapply(c("mentah", "akar", "ln", "reflog"), function(t) {
-  if (!t %in% boleh[[v]]) return(NA_real_)
-  b <- bentuk_dasar; b[v] <- t; aic_bentuk(b) - aic_dasar }))
-rownames(tab_swap) <- c("Skala asli", "Akar kuadrat", "ln", "ln(101 − X)")
-
-f_kombinasi <- function(x1, x3, poli, x5 = "log_X5") {
-  t1 <- if (x1 == "ln") "log_X1" else "X1"
-  t3 <- if (x3 == "reflog") "log(101 - X3)" else "X3"
-  m1 <- mean(dat[[t1]])
-  reformulate(c(sprintf("I(%s - %.10f)", t1, m1), if (poli) sprintf("I((%s - %.10f)^2)", t1, m1), "X2", t3, "X4", x5), response = "log_Y")
-}
-grid8 <- expand.grid(X1 = c("ln", "mentah"), X3 = c("mentah", "reflog"), poli = c(FALSE, TRUE), stringsAsFactors = FALSE)
-grid8$Kode <- sprintf("G%d", seq_len(nrow(grid8)))
-grid8$Pasangan <- ifelse(grid8$X1 == "ln", "A", "B")
-grid8$Spesifikasi <- with(grid8, sprintf("%s%s%s", ifelse(X1 == "ln", "ln X1", "X1"), ifelse(poli, " + X1²", ""),
-                                         ifelse(X3 == "reflog", "; X3 → ln(101 − X3)", "")))
-f8 <- Map(function(a, b, c) f_kombinasi(a, b, c), grid8$X1, grid8$X3, grid8$poli)
-names(f8) <- grid8$Kode
-tab8 <- do.call(rbind, lapply(seq_len(nrow(grid8)), function(i) ukuran_bentuk(f8[[i]], grid8$Kode[i], grid8$Spesifikasi[i])))
-tab8$Pasangan <- grid8$Pasangan
-tab8$p_F_kuadrat <- NA_real_
-for (i in which(grid8$poli)) {
-  j <- which(grid8$X1 == grid8$X1[i] & grid8$X3 == grid8$X3[i] & !grid8$poli)
-  tab8$p_F_kuadrat[i] <- anova(lm(f8[[j]], dat), lm(f8[[i]], dat))$`Pr(>F)`[2]
-}
-tab_lama <- rbind(ukuran_bentuk(f_kombinasi("ln", "mentah", FALSE, x5 = "X5"), "R0", "RLB awal (ln X1; X5 skala asli)"),
-                  ukuran_bentuk(f_kombinasi("mentah", "mentah", TRUE, x5 = "X5"), "B1-awal", "B1 awal (X1 + X1²; X5 skala asli)"))
-tab_lama$Pasangan <- c("A", "B"); tab_lama$p_F_kuadrat <- NA_real_
-tab_kombinasi <- rbind(tab8, tab_lama)
-tab_kombinasi$dAIC <- tab_kombinasi$AIC - min(tab8$AIC)
-tab_kombinasi <- tab_kombinasi[order(match(tab_kombinasi$Kode, c(tab8$Kode[order(tab8$AIC)], "R0", "B1-awal"))), ]
-rownames(tab_kombinasi) <- NULL
-
-# CV jujur: di tiap lipatan latih, satu dari delapan model dipilih lewat AIC lalu dipakai memprediksi lipatan uji
-cv_jujur <- function(daftar_f, k = 10, ulang = 20) {
-  n <- nrow(dat)
-  hasil <- lapply(seq_len(ulang), function(u) {
-    set.seed(u); lipat <- sample(rep(seq_len(k), length.out = n)); e <- numeric(n); pilih <- character(k)
-    for (i in seq_len(k)) {
-      tr <- dat[lipat != i, ]; te <- dat[lipat == i, ]
-      ms <- lapply(daftar_f, lm, data = tr); j <- which.min(sapply(ms, AIC)); pilih[i] <- names(daftar_f)[j]
-      e[lipat == i] <- te$log_Y - predict(ms[[j]], newdata = te)
-    }
-    list(rmse = sqrt(mean(e^2)), pilih = pilih)
-  })
-  list(rmse = mean(sapply(hasil, `[[`, "rmse")),
-       pilih = table(factor(unlist(lapply(hasil, `[[`, "pilih")), levels = names(daftar_f))))
-}
-cvj <- cv_jujur(f8)
-
-# -----------------------------------------------------------------------------
-# 6. Angka ringkas untuk halaman Home (model utama B1)
-# -----------------------------------------------------------------------------
-b_rlb <- coef(model$RLB)
 # Kontribusi tiap faktor di B1: penurunan R² bila suku faktor itu dikeluarkan dari model
 suku_faktor <- list(X1 = c("X1_c", "I(X1_c^2)"), X2 = "X2_c", X3 = "X3_c", X4 = "X4_c", X5 = "log_X5_c")
 turun_R2_B1 <- sapply(suku_faktor, function(s)
   summary(model$B1)$r.squared - summary(pasang(reformulate(setdiff(attr(terms(model$B1), "term.labels"), s), "log_Y"), dat))$r.squared)
 
-ringkas <- list(
-  n = n_obs,
-  elastisitas_RLB = 100 * (1.01^b_rlb[["log_X1"]] - 1),
-  R2_RLB = banding["RLB", "R2"], R2_B1 = banding["B1", "R2"],
-  terbaik = banding$kode[which.min(banding$AIC)]
-)
-koef_B1 <- coef(summary(model$B1))
-sig_B1 <- function(suku) koef_B1[suku, 4] < alpha
+ringkas <- list(R2_RLB = banding["RLB", "R2"], R2_B1 = banding["B1", "R2"])
 
 # Alur data mentah (Bab 1.4 laporan; data mentah tidak disertakan di dasbor)
 alur_data <- c(metadata = 217, wilayah = 22, kecil = 8, lain = 11)
@@ -446,7 +277,7 @@ kredit_foto <- if (file.exists("www/img/foto/kredit.csv")) {
 } else character(0)
 
 # -----------------------------------------------------------------------------
-# 7. Gaya grafik plotly dan tabel reactable
+# 6. Gaya grafik plotly dan tabel reactable
 # -----------------------------------------------------------------------------
 ikon_tile <- function(ikon, kelas = "") span(class = paste("ikon-tile", kelas), icon(ikon))
 
