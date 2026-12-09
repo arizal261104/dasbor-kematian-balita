@@ -31,7 +31,8 @@ grafik <- function(id, tinggi = "320px") div(class = "grafik", plotlyOutput(id, 
 seksi <- function(label, judul, sub = NULL) {
   div(class = "seksi", span(class = "seksi-label", label), h3(judul), if (!is.null(sub)) p(sub))
 }
-# Ikon SDG resmi PBB: dipakai utuh (tanpa potong, ubah warna, atau bayangan) sesuai SDG Guidelines
+# Ikon SDG resmi PBB: dipakai utuh (tanpa potong atau bayangan) sesuai SDG Guidelines;
+# di strip 17 tujuan, tujuan yang tidak dibahas ditampilkan hitam putih (CSS .sdg-sel:not(.is-sorot))
 nama_sdg <- c("3" = "Kehidupan Sehat dan Sejahtera", "6" = "Air Bersih dan Sanitasi Layak")
 ikon_sdg <- function(no, kelas = "sdg-ikon", alt = NULL) {
   tags$img(src = sprintf("img/sdg/sdg-%02d.png", as.integer(no)), class = kelas,

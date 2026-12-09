@@ -544,6 +544,7 @@ button { font-family: var(--font); }
 .sdg-strip { display: flex; flex-wrap: wrap; gap: 6px; }
 .sdg-sel { display: block; padding: 3px; border-radius: 6px; border: 2px solid transparent; }
 .sdg-sel.is-sorot { border-color: var(--choc-800); }
+.sdg-sel:not(.is-sorot) .sdg-strip-ikon { filter: grayscale(1); }   /* tujuan yang tidak dibahas: hitam putih */
 .sdg-strip-ikon { width: 46px; height: 46px; }
 .sdg-catatan { margin-top: 12px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
 .sdg-catatan b { color: var(--ink-2); }
