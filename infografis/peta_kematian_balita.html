@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Peta kematian balita per negara 2023 · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster: peta, legenda, dan dua callout (kartu putih, sudut membulat, latar luar transparan).
+     Semua angka dibaca dari data.json (hasil global.R). Warna peta sama dengan dasbor dan infografis_v4.html.
+     Render: TRANSPARAN=1 node infografis/render.js peta_kematian_balita 800 392 4 -->
+<script src="lib/plotly.min.js"></script>
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #4A3530; --muted: #7A6862; --rust-700: #9A3412; --r: 14px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 800px; height: 392px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink); overflow: hidden; }
+.kartu { width: 800px; height: 392px; background: #fff; border-radius: var(--r); padding: 16px 20px 12px; display: flex; flex-direction: column; overflow: hidden; }
+.judul-grafik { font-size: 14.5px; line-height: 1.25; font-weight: 800; }
+.kecil { font-size: 11px; line-height: 1.45; color: var(--muted); }
+.peta-wadah { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 590px 1fr; column-gap: 14px; align-content: center; }
+#peta { width: 590px; height: 285px; margin: 0 0 0 -16px; }
+.peta-sisi { display: flex; flex-direction: column; gap: 16px; padding-top: 10px; }
+.skala-peta .bar { position: relative; height: 8px; border-radius: 4px; margin-top: 6px; background: linear-gradient(90deg, #FBE3D8, #E49F91 35%, #B8492A 60%, #7C3116 80%, #2E1816); }
+.skala-peta .bar i { position: absolute; top: -4px; width: 2px; height: 16px; background: var(--ink); transform: translateX(-1px); }
+.skala-peta .tik { position: relative; height: 14px; margin-top: 7px; }
+.skala-peta .tik span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: var(--muted); }
+.skala-peta .tik span.batas { font-weight: 800; color: var(--ink); }
+.skala-peta .abu { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 10px; color: var(--muted); line-height: 1.3; }
+.skala-peta .abu i { width: 14px; height: 9px; border-radius: 2px; background: #EFE6E1; border: 1px solid #DDD0C9; flex: none; }
+.callout { position: relative; padding-top: 9px; border-top: 2px solid var(--ink); font-size: 11px; line-height: 1.4; color: var(--ink-2); }
+.callout b { display: block; font-size: 24px; line-height: 1.05; font-weight: 800; color: var(--rust-700); letter-spacing: -.02em; margin-bottom: 2px; }
+#garis-callout { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.sumber { flex: none; font-size: 10px; line-height: 1.4; color: var(--muted); }
+</style>
+</head>
+<body>
+<section class="kartu">
+  <div class="judul-grafik">Angka kematian balita per negara, 2023</div>
+  <div class="kecil" id="rentang"></div>
+  <div class="peta-wadah" id="wadah-peta">
+    <div id="peta"></div>
+    <div class="peta-sisi">
+      <div class="skala-peta">
+        <div class="kecil">Per 1.000 kelahiran hidup</div>
+        <div class="bar" id="bar-skala"></div>
+        <div class="tik" id="tik"></div>
+        <div class="abu"><i></i>Di luar 176 negara analisis</div>
+      </div>
+      <div class="callout" id="co-tinggi"></div>
+      <div class="callout" id="co-idn"></div>
+    </div>
+    <svg id="garis-callout"></svg>
+  </div>
+  <p class="sumber" id="sumber"></p>
+</section>
+
+<script>
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-9) * 10 ** d) / 10 ** d;
+const angka = (x, d = 1) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, at, induk) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); induk && induk.appendChild(e); return e; };
+
+fetch("data.json").then(r => r.json()).then(D => {
+  const n = D.n, A = D.ambang, N = D.negara, I = D.idn;
+  const urut = [...N].sort((a, b) => a.Y - b.Y), kecil = urut[0], besar = urut[urut.length - 1];
+  $("rentang").innerHTML = `Dari ${angka(kecil.Y)} (${kecil.negara}) hingga ${angka(besar.Y)} (${besar.negara}): selisih sekitar ${Math.round(besar.Y / kecil.Y)} kali lipat.`;
+
+  // posisi tik mengikuti skala log yang dipakai peta
+  const ZMIN = 1.5, ZMAX = 120, pos = v => 100 * (Math.log10(v) - Math.log10(ZMIN)) / (Math.log10(ZMAX) - Math.log10(ZMIN));
+  $("tik").innerHTML = [2, 5, 10, A, 50, 100].map(v => `<span class="${v === A ? "batas" : ""}" style="left:${pos(v)}%">${v}</span>`).join("");
+  $("bar-skala").innerHTML = `<i style="left:${pos(A)}%"></i>`;
+
+  const gd = $("peta");
+  Plotly.newPlot(gd, [{
+    type: "choropleth", locations: N.map(c => c.kode), z: N.map(c => Math.log10(c.Y)), zmin: Math.log10(ZMIN), zmax: Math.log10(ZMAX),
+    colorscale: [[0, "#FBE3D8"], [0.35, "#E49F91"], [0.6, "#B8492A"], [0.8, "#7C3116"], [1, "#2E1816"]], showscale: false,
+    marker: { line: { color: "#fff", width: .4 } }, hoverinfo: "skip"
+  }, { type: "choropleth", locations: [besar.kode, "IDN"], z: [1, 1], colorscale: [[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]], showscale: false, marker: { line: { color: "#231815", width: 1.6 } }, hoverinfo: "skip" }],
+  { margin: { l: 0, r: 0, t: 0, b: 0 }, paper_bgcolor: "rgba(0,0,0,0)", width: 590, height: 285,
+    geo: { projection: { type: "natural earth" }, showframe: false, showcoastlines: false, showcountries: false, showland: true, landcolor: "#EFE6E1", bgcolor: "rgba(0,0,0,0)", lataxis: { range: [-56, 84] }, lonaxis: { range: [-170, 190] } } },
+  { staticPlot: true, topojsonURL: "../www/topojson/" }).then(() => {
+    const pr = gd._fullLayout.geo._subplot.projection, wadah = $("wadah-peta").getBoundingClientRect(), pg = gd.getBoundingClientRect(), sv = $("garis-callout");
+    const tunjuk = (id, lonlat) => {
+      const [x0, y0] = pr(lonlat), x = x0 + pg.left - wadah.left, y = y0 + pg.top - wadah.top;
+      const c = $(id).getBoundingClientRect(), cx = c.left - wadah.left, cy = c.top - wadah.top + 1;
+      el("circle", { cx: x, cy: y, r: 3.5, fill: "#231815" }, sv);
+      el("path", { d: `M${x},${y} L${cx - 12},${cy} L${cx},${cy}`, stroke: "#231815", "stroke-width": 1.1, fill: "none" }, sv);
+    };
+    tunjuk("co-tinggi", [8, 9]); tunjuk("co-idn", [116, -2]);
+    document.body.dataset.siap = "1";
+  });
+  $("co-tinggi").innerHTML = `<b>${angka(besar.Y)}</b>${besar.negara}, angka tertinggi di antara ${n} negara`;
+  $("co-idn").innerHTML = `<b>${angka(I.Y)}</b>Indonesia, sudah di bawah batas ${A}`;
+  $("sumber").innerHTML = `Sumber: World Bank WDI 2023, ${n} negara. Batas ${A} per 1.000 kelahiran hidup berasal dari Target SDGs 3.2.`;
+});
+</script>
+</body>
+</html>

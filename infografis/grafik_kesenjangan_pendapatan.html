@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Grafik: kesenjangan pendapatan · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster: HANYA grafik batang median kematian balita per kelompok pendapatan
+     (tanpa judul, angka besar 16×, kartu, atau latar). Garis putus-putus = batas SDG 3.2.
+     Warna kelompok sama dengan dasbor (global.R: warna_income). Semua angka dari data.json.
+     Render: TRANSPARAN=1 node infografis/render.js grafik_kesenjangan_pendapatan 380 200 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #5E4A44; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 380px; height: 200px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink); overflow: hidden; }
+.grafik { position: relative; width: 380px; height: 200px; padding: 22px 4px 4px; }
+.baris-wadah { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+.baris { position: relative; z-index: 1; display: grid; grid-template-columns: 112px 200px 40px; column-gap: 10px; align-items: center; height: 36px; }
+.lbl { font-size: 12.5px; font-weight: 700; line-height: 1.15; }
+.lbl small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); }
+.trek { position: relative; height: 22px; }
+.trek i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 5px 5px 0; }
+.nilai { text-align: right; font-size: 14px; font-weight: 800; }
+.ambang { position: absolute; z-index: 2; top: -4px; bottom: -2px; border-left: 1.5px dashed var(--ink); }
+.ambang-teks { position: absolute; z-index: 2; top: -20px; transform: translateX(-50%); white-space: nowrap; font-size: 10.5px; font-weight: 800; color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="grafik"><div class="baris-wadah" id="g"></div></div>
+<script>
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-9) * 10 ** d) / 10 ** d;
+const angka = (x, d = 1) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+// warna kelompok pendapatan sama dengan dasbor (global.R: warna_income)
+const WARNA_INC = { "Rendah": "#5E200C", "Menengah bawah": "#A13E1F", "Menengah atas": "#CC6A45", "Tinggi": "#E39A7E" };
+fetch("data.json").then(r => r.json()).then(D => {
+  const MAKS = 80, LBL = 112, GAP = 10, TREK = 200, xAmbang = LBL + GAP + TREK * D.ambang / MAKS;   // piksel, sama dengan lebar kolom di CSS
+  document.getElementById("g").innerHTML = D.income.map(g => `<div class="baris"><span class="lbl">${g.lab}<small>${g.n} negara</small></span>
+      <div class="trek"><i style="width:${100 * g.med / MAKS}%;background:${WARNA_INC[g.lab]}"></i></div><span class="nilai">${angka(g.med)}</span></div>`).join("")
+    + `<i class="ambang" style="left:${xAmbang}px"></i><span class="ambang-teks" style="left:${xAmbang}px">Batas SDG 3.2 = ${D.ambang}</span>`;
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>

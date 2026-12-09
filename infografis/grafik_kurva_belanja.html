@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Grafik: belanja kesehatan dan kematian balita · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster: HANYA diagram pencar belanja kesehatan (log) terhadap kematian balita (log)
+     beserta kurva model B1 (tanpa judul, kartu, atau latar). Titik = 176 negara, diwarnai menurut kelompok pendapatan.
+     Wilayah di atas titik balik B1 diarsir karena kurvanya berbalik naik (artefak parabola) dan tidak ditafsirkan.
+     Semua angka dari data.json (hasil global.R). Render: TRANSPARAN=1 node infografis/render.js grafik_kurva_belanja 560 210 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+* { margin: 0; padding: 0; }
+html, body { width: 560px; height: 210px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; overflow: hidden; }
+svg { display: block; font-family: "OSO", system-ui, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<svg id="g" width="560" height="210" viewBox="0 0 560 210"></svg>
+<script>
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-9) * 10 ** d) / 10 ** d;
+const angka = (x, d = 1) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const usd = x => "US$" + Math.round(x).toLocaleString("id-ID");
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, at, induk) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); induk && induk.appendChild(e); return e; };
+const WARNA_INC = { "Rendah": "#5E200C", "Menengah bawah": "#A13E1F", "Menengah atas": "#CC6A45", "Tinggi": "#E39A7E" };
+const INK = "#2A1A16", MUTED = "#5E4A44", RUST = "#7C3116";
+
+// tunggu font termuat agar lebar teks legenda terukur dengan font yang benar
+Promise.all([fetch("data.json").then(r => r.json()), document.fonts.load('500 10px OSO'), document.fonts.load('800 10px OSO')]).then(([D]) => {
+  const sv = document.getElementById("g"), W = 560, H = 210, m = { l: 44, r: 10, t: 28, b: 36 };
+  const lx = v => m.l + (Math.log10(v) - Math.log10(20)) / (Math.log10(20000) - Math.log10(20)) * (W - m.l - m.r);
+  const ly = v => H - m.b - Math.log10(v) / Math.log10(150) * (H - m.t - m.b);
+  const teks = (at, isi) => { el("text", at, sv).textContent = isi; };
+
+  // legenda kelompok pendapatan
+  const tulis = (at, isi) => { const e = el("text", at, sv); e.textContent = isi; return e.getComputedTextLength(); };
+  let x = m.l; x += tulis({ x, y: 11.5, "font-size": 10, "font-weight": 500, fill: MUTED }, "Kelompok pendapatan:") + 12;
+  D.income.forEach(g => { el("circle", { cx: x + 4, cy: 8, r: 4, fill: WARNA_INC[g.lab] }, sv); x += 12 + tulis({ x: x + 12, y: 11.5, "font-size": 10, "font-weight": 500, fill: INK }, g.lab) + 14; });
+
+  // wilayah di atas titik balik B1 (arsiran + garis putus-putus)
+  const xb = lx(D.titik_balik);
+  el("rect", { x: xb, y: m.t, width: W - m.r - xb, height: H - m.t - m.b, fill: "rgba(154,52,18,.09)" }, sv);
+  el("line", { x1: xb, x2: xb, y1: m.t, y2: H - m.b, stroke: RUST, "stroke-dasharray": "3 3", "stroke-width": 1, opacity: .7 }, sv);
+
+  // kisi dan sumbu
+  [30, 100, 300, 1000, 3000, 10000].forEach(t => { el("line", { x1: lx(t), x2: lx(t), y1: m.t, y2: H - m.b, stroke: "rgba(42,26,22,.10)" }, sv); teks({ x: lx(t), y: H - m.b + 13, "text-anchor": "middle", "font-size": 9.5, fill: MUTED }, usd(t)); });
+  [2, 5, 10, 25, 50, 100].forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: ly(t), y2: ly(t), stroke: "rgba(42,26,22,.10)" }, sv); teks({ x: m.l - 6, y: ly(t) + 3.5, "text-anchor": "end", "font-size": 9.5, fill: MUTED }, t); });
+  teks({ x: (m.l + W - m.r) / 2, y: H - 3, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: INK }, "Belanja kesehatan per orang, US$ (skala log)");
+  el("text", { transform: `translate(10 ${(m.t + H - m.b) / 2}) rotate(-90)`, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: INK }, sv).textContent = "Kematian balita per 1.000 (log)";
+
+  // batas SDG 3.2
+  el("line", { x1: m.l, x2: W - m.r, y1: ly(D.ambang), y2: ly(D.ambang), stroke: INK, "stroke-dasharray": "4 3", "stroke-width": 1.1 }, sv);
+  teks({ x: W - m.r - 2, y: ly(D.ambang) - 5, "text-anchor": "end", "font-size": 9.5, "font-weight": 800, fill: INK }, `Batas SDG 3.2 = ${D.ambang}`);
+
+  // titik negara, kurva B1, Indonesia
+  D.negara.forEach(c => el("circle", { cx: lx(c.X1), cy: ly(c.Y), r: 3.2, fill: WARNA_INC[c.income], "fill-opacity": .8, stroke: "#fff", "stroke-width": .7 }, sv));
+  el("path", { d: D.kurva.filter(p => p.y > 1).map((p, i) => (i ? "L" : "M") + lx(p.x).toFixed(1) + "," + ly(p.y).toFixed(1)).join(""), fill: "none", stroke: "#231815", "stroke-width": 2.4, "stroke-linejoin": "round" }, sv);
+  const id = D.negara.find(c => c.kode === "IDN");
+  el("circle", { cx: lx(id.X1), cy: ly(id.Y), r: 5.5, fill: "none", stroke: "#231815", "stroke-width": 2 }, sv);
+  el("text", { x: lx(id.X1) - 6, y: ly(id.Y) + 19, "text-anchor": "end", "font-size": 10.5, "font-weight": 800, fill: "#231815", class: "halo" }, sv).textContent = "Indonesia";
+
+  // keterangan wilayah di atas titik balik (ruang atas-kanan plot kosong karena tidak ada negara berkematian tinggi di sana)
+  teks({ x: W - m.r - 4, y: m.t + 12, "text-anchor": "end", "font-size": 9.5, "font-weight": 800, fill: RUST }, `Di atas ${usd(D.titik_balik)} (${D.n_atas} negara):`);
+  teks({ x: W - m.r - 4, y: m.t + 24, "text-anchor": "end", "font-size": 9.5, "font-weight": 500, fill: RUST }, "kurva berbalik naik, tidak ditafsirkan");
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>

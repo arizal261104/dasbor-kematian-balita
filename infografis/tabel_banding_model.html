@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel perbandingan empat model · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster: tabel perbandingan empat model, tanpa latar (transparan), gaya sederhana.
+     Model terpilih (B1) hanya ditandai teks tebal dan garis tipis di kiri; kartu B1 dibuat terpisah (kartu_model_terpilih).
+     Semua angka dari data.json (banding, hasil global.R).
+     Render: TRANSPARAN=1 node infografis/render.js tabel_banding_model 560 214 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --ok: #2F7D4F; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 560px; height: 214px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 560px; height: 214px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: minmax(0, 1fr) 62px 54px 48px 146px; column-gap: 10px; align-items: center; padding: 0 14px; }
+.baris > :not(:first-child) { text-align: right; }
+.kepala { height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.isi { position: relative; height: 40px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.isi > :first-child { white-space: nowrap; }
+.isi .kode { font-weight: 700; color: var(--ink); }
+.isi .ket { color: var(--muted); }
+.isi .reset { font-size: 12.5px; color: var(--muted); }
+.isi .reset b { font-weight: 700; }
+.isi .reset .tdk { color: var(--rust-700); }
+.isi .reset .ya { color: var(--ok); }
+/* model terpilih: cukup tebal + garis tipis di kiri */
+.isi.pilih { font-weight: 700; color: var(--ink); }
+.isi.pilih .ket { font-weight: 500; color: var(--ink-2); }
+.isi.pilih::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background: var(--rust-700); }
+.kaki { margin-top: auto; padding: 0 14px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-9) * 10 ** d) / 10 ** d;
+const angka = (x, d) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pTeks = p => p < .001 ? "p < 0,001" : "p = " + angka(p, 3);
+const NAMA = { B1: "polinomial", A1: "polinomial log", RLB: "linear berganda", B0: "linear" };
+fetch("data.json").then(r => r.json()).then(D => {
+  const M = [...D.banding].sort((a, b) => a.AIC - b.AIC), terbaik = M[0].kode;
+  const reset = b => b.RESET_p >= .05
+    ? `<b class="ya">Lolos</b> (${pTeks(b.RESET_p)})`
+    : `<b class="tdk">Tidak lolos</b> (${pTeks(b.RESET_p)})`;
+  document.getElementById("t").innerHTML =
+    `<div class="baris kepala"><span>Model</span><span>R² ↑</span><span>AIC ↓</span><span>CV ↓</span><span>Uji RESET</span></div>`
+    + M.map(b => `<div class="baris isi${b.kode === terbaik ? " pilih" : ""}">
+        <span><span class="kode">${b.kode}</span> <span class="ket">· ${NAMA[b.kode]}</span></span>
+        <span>${angka(b.R2, 4)}</span><span>${angka(b.AIC, 1)}</span><span>${angka(b.CV, 3)}</span>
+        <span class="reset">${reset(b)}</span></div>`).join("")
+    + `<p class="kaki">↑ makin besar makin baik · ↓ makin kecil makin baik · CV = galat validasi silang · uji RESET lolos bila p ≥ 0,05</p>`;
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>
