@@ -284,36 +284,11 @@ button { font-family: var(--font); }
 .pf-kaki { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
 
 
-/* temuan utama (bento) */
-.temuan-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-.temuan { position: relative; display: flex; flex-direction: column; gap: 8px; grid-column: span 2; padding: 24px 24px 20px; border-radius: var(--r-lg); overflow: hidden;
-          background: rgba(255, 255, 255, .95); border: 1px solid rgba(255, 255, 255, .9); box-shadow: var(--bayang-1); }
-.temuan.lebar { grid-column: span 3; }
-.temuan-atas { display: flex; align-items: center; gap: 10px; }
-.temuan-tag { font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--rust-700); }
-.temuan-angka { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -.035em; color: var(--rust-700); margin: 6px 0 2px; }
-.temuan-angka.teks { font-size: 32px; letter-spacing: -.025em; padding: 7px 0 3px; }
-.temuan.utama .temuan-angka.teks { font-size: 40px; }
-.temuan-angka small { display: block; margin-top: 6px; font-size: 14px; line-height: 1.3; font-weight: 700; letter-spacing: 0; color: var(--muted); }
-.temuan h4 { font-size: 18px; line-height: 1.3; font-weight: 800; letter-spacing: -.012em; color: var(--ink); }
-.temuan p { font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+/* tautan bergaya teks (dipakai di kartu Home) */
 .temuan-link { all: unset; box-sizing: border-box; cursor: pointer; margin-top: auto; padding-top: 10px; display: inline-flex; align-items: center; gap: 7px;
                font-size: 12.5px; font-weight: 800; color: var(--rust-700); }
 .temuan-link:hover { text-decoration: underline; }
 .temuan-link:focus-visible { outline: 2px solid var(--rust-500); outline-offset: 3px; border-radius: 6px; }
-.temuan.utama { background: var(--grad-hero); border: 0; box-shadow: var(--bayang-2); }
-.temuan.utama::after { content: ""; position: absolute; width: 320px; height: 320px; right: -110px; top: -140px; border-radius: 50%;
-                       background: radial-gradient(closest-side, rgba(228, 159, 145, .3), rgba(228, 159, 145, 0)); pointer-events: none; }
-.temuan.utama .temuan-tag { color: var(--peach-300); }
-.temuan.utama .temuan-angka { color: #fff; font-size: 56px; }
-.temuan.utama .temuan-angka.teks { font-size: 40px; }
-.temuan.utama .temuan-angka small { color: var(--peach-300); }
-.temuan.utama h4 { color: #fff; font-size: 21px; }
-.temuan.utama p { color: rgba(255, 255, 255, .84); }
-.temuan.utama .temuan-link { color: #fff; }
-.temuan.utama .ikon-tile { background: rgba(255, 255, 255, .14); color: var(--peach-300); }
-.temuan-lencana { display: inline-flex; padding: 4px 10px; border-radius: 999px; background: var(--peach-100); color: var(--rust-700); font-size: 11px; font-weight: 800; }
-.temuan.utama .temuan-lencana { background: rgba(255, 255, 255, .16); color: #fff; }
 
 .daftar-batas { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
 .daftar-batas li { display: flex; gap: 12px; align-items: flex-start; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
@@ -686,7 +661,6 @@ button { font-family: var(--font); }
   .kamus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sdg-utama { grid-template-columns: 120px minmax(0, 1fr); }
   .sdg-besar { width: 120px; height: 120px; }
-  .temuan, .temuan.lebar { grid-column: span 6; }
   .kontrol-baris { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {

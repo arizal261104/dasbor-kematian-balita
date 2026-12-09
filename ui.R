@@ -86,13 +86,6 @@ kartu_faktor <- function(k, lebar = FALSE) {
           span(class = "faktor-kode", k), h4(r$nama), p(f$isi),
           div(class = "faktor-sdg", ikon_sdg(f$sdg, "sdg-mini"), span(sprintf("SDG %s: %s", f$sdg, nama_sdg[[as.character(f$sdg)]])))))
 }
-temuan <- function(tag, ikon, angka, kecil = NULL, judul, isi, goto, tombol, kelas = "", teks = FALSE) {
-  div(class = paste("temuan", kelas),
-      div(class = "temuan-atas", ikon_tile(ikon), span(class = "temuan-tag", tag)),
-      div(class = paste("temuan-angka", if (teks) "teks"), angka, if (!is.null(kecil)) tags$small(kecil)),
-      h4(judul), p(isi),
-      tags$button(type = "button", class = "temuan-link", `data-goto` = goto, tombol, icon("arrow-right")))
-}
 pilihan_neg_ring <- setNames(dat$kode, dat$negara)[order(dat$negara)]
 strip_sdg <- div(class = "sdg-strip", role = "img", `aria-label` = "17 Tujuan Pembangunan Berkelanjutan; Tujuan 3 dan 6 disorot",
   lapply(1:17, function(i) span(class = paste("sdg-sel", if (i %in% c(3, 6)) "is-sorot"), ikon_sdg(i, "sdg-strip-ikon"))))
@@ -206,40 +199,8 @@ hal_home <- tabPanelBody("home",
     kartu_faktor("X1", lebar = TRUE), kartu_faktor("X5", lebar = TRUE),
     kartu_faktor("X2"), kartu_faktor("X3"), kartu_faktor("X4")),
 
-  # ----- temuan utama (angka dari koefisien B1, lihat global.R: ringkas) -----
-  seksi("Hasil", tagList("Temuan ", span(class = "sorot sorot-lembut", "utama"))),
-  div(class = "temuan-grid",
-    temuan("Belanja kesehatan", "hand-holding-dollar", paste0(fmt_min(efek_X1_kuartil, 0), "%"),
-           sprintf("bila belanja naik dari %s ke %s per orang", fmt_usd(kuartil_X1[1]), fmt_usd(kuartil_X1[2])),
-           "Belanja kesehatan paling menentukan.",
-           sprintf("Negara yang membelanjakan sekitar %s per orang untuk kesehatan diperkirakan memiliki angka kematian balita sekitar %s%% lebih rendah daripada negara yang hanya membelanjakan %s, walaupun kondisi lainnya sama. Dari lima faktor yang diteliti, pengaruh belanja kesehatan paling besar, sekitar %s kali faktor terkuat berikutnya.",
-                   fmt_usd(kuartil_X1[2]), fmt(abs(efek_X1_kuartil), 0), fmt_usd(kuartil_X1[1]),
-                   fmt(turun_R2_B1[["X1"]] / max(turun_R2_B1[-1]), 0)),
-           "pemodelan", "Lihat detail statistik", kelas = "utama lebar"),
-    temuan("Kelahiran remaja", "person-pregnant", paste0("+", fmt(ringkas$efek_X5_ganda, 0), "%"), "bila angkanya dua kali lipat",
-           "Makin banyak kelahiran remaja, makin tinggi kematian balita.",
-           sprintf("Negara dengan angka kelahiran remaja dua kali lipat cenderung memiliki angka kematian balita sekitar %s%% lebih tinggi, walaupun kondisi lainnya sama. Kelahiran remaja juga mencerminkan kondisi lain, seperti pendidikan perempuan dan akses layanan kesehatan reproduksi.",
-                   fmt(ringkas$efek_X5_ganda, 0)),
-           "pemodelan", "Lihat detail statistik", kelas = "lebar"),
-    temuan("Sanitasi", "toilet", paste0(fmt_min(ringkas$efek_X2_10, 0), "%"), "setiap tambahan 10% penduduk yang memiliki toilet layak",
-           "Sanitasi lebih baik, kematian balita lebih rendah.",
-           sprintf("Contohnya, bila penduduk yang memiliki toilet layak naik dari 80%% menjadi 90%%, angka kematian balita cenderung sekitar %s%% lebih rendah. Sanitasi dan air minum biasanya membaik bersamaan, sehingga peran keduanya sulit dipisahkan.",
-                   fmt(abs(ringkas$efek_X2_10), 0)),
-           "eksplorasi", "Lihat hubungan antarfaktor"),
-    temuan("Air minum dan imunisasi", "faucet-drip", "Tidak signifikan", NULL,
-           "Pengaruh tambahannya tidak terlihat dalam data.",
-           sprintf("Bukan berarti keduanya tidak penting. Air minum biasanya membaik bersamaan dengan sanitasi, sehingga perannya sudah ikut tercermin di sana. Imunisasi campak sudah menjangkau setidaknya %s%% anak di separuh negara, sehingga perbedaannya antarnegara kecil.",
-                   fmt(median(dat$X4), 0)),
-           "pemodelan", "Lihat detail statistik", teks = TRUE),
-    temuan("Kekuatan model", "bullseye", paste0(fmt(100 * ringkas$R2_B1, 1), "%"), "R² model terbaik (B1)",
-           "Lima faktor ini menjelaskan sebagian besar perbedaan antarnegara.",
-           sprintf("Dengan lima faktor ini saja, sekitar %s%% perbedaan angka kematian balita antarnegara dapat dijelaskan. Sisanya dipengaruhi hal lain yang tidak diteliti. Hasil ini bisa dicoba sendiri di halaman Simulasi.",
-                   fmt(100 * ringkas$R2_B1, 1)),
-           "simulator", "Buka simulasi prediksi")
-  ),
-
-  # ----- grafik temuan (sama dengan tiga grafik infografis) -----
-  seksi("Grafik temuan", tagList("Temuan dalam ", span(class = "sorot sorot-lembut", "grafik")),
+  # ----- temuan utama: tiga grafik (sama dengan tiga grafik infografis) -----
+  seksi("Hasil", tagList("Temuan ", span(class = "sorot sorot-lembut", "utama")),
         sprintf("Tiga grafik ringkas dari data %d negara dan model B1.", n_obs)),
   div(class = "temuan-grafik",
     kartu(kelas = "grafik-temuan", judul = "Siapa paling berpengaruh?", sub = "Penurunan R² (poin persen) bila faktor dihapus dari model.",
