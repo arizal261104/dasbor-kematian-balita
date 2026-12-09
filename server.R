@@ -769,7 +769,7 @@ function(input, output, session) {
   })
 
   # ---------------------------------------------------------------------------
-  # Halaman Pengaruh
+  # Halaman Sensitivitas (observasi berpengaruh)
   # ---------------------------------------------------------------------------
   peng_model <- reactive(if (is.null(input$peng_model)) "B1" else input$peng_model)
   keluar <- reactive(if (is.null(input$peng_keluar)) character(0) else input$peng_keluar)
@@ -898,7 +898,7 @@ function(input, output, session) {
                                           paste(nama_param(berubah), collapse = ", ")))
         else "Tidak ada suku yang berubah status signifikansinya: kesimpulan model tahan terhadap pengecualian ini."),
       p(sprintf("RESET p berubah dari %s menjadi %s.", fmt_p(ua$RESET_p), fmt_p(ub$RESET_p))),
-      p(class = "kartu-catatan", sprintf("Mengeluarkan negara hanya untuk uji kepekaan. Analisis utama tetap memakai %d negara karena nilai ekstrem itu data nyata.", n_obs)))
+      p(class = "kartu-catatan", sprintf("Mengeluarkan negara hanya untuk uji sensitivitas. Analisis utama tetap memakai %d negara karena nilai ekstrem itu data nyata.", n_obs)))
   })
 
   # ---------------------------------------------------------------------------
@@ -921,7 +921,7 @@ function(input, output, session) {
                   "Pita warna adalah interval kepercayaan 95%; centang interval prediksi untuk ketidakpastian satu negara.",
                   sprintf("Area berarsir menandai wilayah di atas titik balik B1 (%s; %d negara) yang tidak ditafsirkan.", fmt_usd(titik_balik_B1), n_atas_B1)),
     pengaruh = c("Klik titik di grafik untuk mengeluarkan atau memasukkan kembali negara.",
-                 "Skenario cepat mengikuti uji kepekaan di laporan (Bab 10.2 dan 17.2).",
+                 "Skenario cepat mengikuti uji sensitivitas di laporan (Bab 10.2 dan 17.2).",
                  "Kartu bertanda oranye menunjukkan kesimpulan yang berubah."),
     tentang = c("Identitas proyek, anggota Kelompok 10 beserta NIM, langkah analisis, kesimpulan, dan sumber data.",
                 "Rincian lengkap perhitungan ada di laporan Rmd dan PDF.")
@@ -929,7 +929,7 @@ function(input, output, session) {
   output$panduan_isi <- renderUI({
     h <- if (is.null(input$nav) || !input$nav %in% halaman_id) "home" else input$nav
     judul <- c(home = "Home", data = "Data", eksplorasi = "Eksplorasi", pemodelan = "Pemodelan regresi",
-               simulator = "Simulasi prediksi", pengaruh = "Uji kepekaan", tentang = "Tentang")
+               simulator = "Simulasi prediksi", pengaruh = "Uji sensitivitas", tentang = "Tentang")
     tagList(p(class = "panduan-halaman", judul[[h]]),
             tags$ol(class = "panduan-daftar", lapply(isi_panduan[[h]], tags$li)),
             div(class = "panduan-kaki", icon("keyboard"), "Tekan Esc untuk menutup panduan."))

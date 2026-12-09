@@ -229,7 +229,7 @@ hal_home <- tabPanelBody("home",
           tags$li(ikon_tile("link"), div(tags$b("Bersifat asosiatif, bukan sebab-akibat. "), "Data hanya mencakup satu tahun, sehingga belum dapat membuktikan bahwa suatu faktor menjadi penyebab langsung.")),
           tags$li(ikon_tile("earth-asia"), div(tags$b("Cakupan data terbatas. "), sprintf("Hanya %d dari %d negara dan wilayah yang datanya lengkap; negara berpendapatan tinggi sedikit kurang terwakili.", n_obs, alur_data[["metadata"]]))),
           tags$li(ikon_tile("chart-simple"), div(tags$b("Prediksi berupa perkiraan umum. "), "Hasil simulasi menggambarkan negara dengan kondisi serupa pada umumnya, bukan angka pasti suatu negara.")),
-          tags$li(ikon_tile("crosshairs"), div(tags$b("Semua negara tetap dianalisis. "), "Pencilan (nilai sangat tinggi atau sangat rendah) tidak dihapus karena datanya nyata; dampaknya diperiksa di halaman Kepekaan.")))),
+          tags$li(ikon_tile("crosshairs"), div(tags$b("Semua negara tetap dianalisis. "), "Pencilan (nilai sangat tinggi atau sangat rendah) tidak dihapus karena datanya nyata; dampaknya diperiksa di halaman Sensitivitas.")))),
 
   # ----- pita ajakan ke sisi teknis -----
   div(class = "pita",
@@ -412,7 +412,7 @@ rincian_teknis <- lipat("Rincian teknis pemilihan bentuk data dan model",
   div(class = "blok-judul", h3("Langkah D · Delapan kombinasi akhir"), span("Dua pembanding (huruf miring) memakai X5 skala asli")),
   kartu(judul = "Dari 72 kombinasi dipersempit menjadi 8", sub = uiOutput("teks_cvj", inline = TRUE),
         reactableOutput("tabel_delapan"),
-        p(class = "kartu-catatan", "G6 menjadi B1; G1, G2, G5 menjadi RLB, B0, dan A1; G3, G4, G7, G8 (X3 → ln(101 − X3)) hanya uji kepekaan.")),
+        p(class = "kartu-catatan", "G6 menjadi B1; G1, G2, G5 menjadi RLB, B0, dan A1; G3, G4, G7, G8 (X3 → ln(101 − X3)) hanya uji sensitivitas.")),
   div(class = "grid-2",
     kartu(judul = "Uji F parsial di dalam pasangan", sub = "Uji F hanya sah untuk model bersarang (RLB → A1 dan B0 → B1). Antarpasangan dibandingkan dengan AIC, BIC, dan CV.",
           reactableOutput("tabel_uji_f")),
@@ -501,14 +501,14 @@ hal_simulator <- tabPanelBody("simulator",
 )
 
 # =============================================================================
-# 6. Kepekaan (observasi berpengaruh)
+# 6. Sensitivitas (observasi berpengaruh)
 # =============================================================================
 pilihan_keluar <- setNames(dat$kode, paste0(dat$negara, " (", dat$kode, ")"))[order(dat$negara)]
 hal_pengaruh <- tabPanelBody("pengaruh",
-  kepala("Uji", "kepekaan", "Apakah kesimpulan model berubah bila negara dengan pengaruh terbesar dikeluarkan? Model diestimasi ulang secara langsung.",
+  kepala("Uji", "sensitivitas", "Apakah kesimpulan model berubah bila negara dengan pengaruh terbesar dikeluarkan? Model diestimasi ulang secara langsung.",
          kanan = segmen("peng_model", pilihan_model, "B1")),
   div(class = "catatan catatan-pembuka", icon("circle-info"),
-      div(tags$b("Cara membaca. "), sprintf("Cook's distance (D) mengukur seberapa besar hasil estimasi berubah bila satu negara dikeluarkan. Negara dengan D di atas 4/n (%s) patut diperiksa; D di atas 1 dianggap sangat berpengaruh. Pengecualian di halaman ini hanya untuk uji kepekaan, bukan untuk analisis utama.", fmt(4 / n_obs, 3)))),
+      div(tags$b("Cara membaca. "), sprintf("Cook's distance (D) mengukur seberapa besar hasil estimasi berubah bila satu negara dikeluarkan. Negara dengan D di atas 4/n (%s) patut diperiksa; D di atas 1 dianggap sangat berpengaruh. Pengecualian di halaman ini hanya untuk uji sensitivitas, bukan untuk analisis utama.", fmt(4 / n_obs, 3)))),
   kartu(kelas = "kartu-kontrol",
         div(class = "kontrol-baris",
             div(class = "kontrol-pilih",
@@ -541,7 +541,7 @@ langkah_metode <- list(
   list("Mengumpulkan data", sprintf("Enam indikator World Bank tahun 2023 dikumpulkan. Negara dan wilayah yang datanya tidak lengkap dikeluarkan, sehingga tersisa %d negara.", n_obs)),
   list("Mengenali pola data", "Sebaran setiap variabel dan hubungannya dengan kematian balita dilihat lewat grafik, statistik deskriptif, dan korelasi."),
   list("Menyesuaikan skala", "Variabel yang sangat timpang (kematian balita, belanja kesehatan, dan kelahiran remaja) diubah ke skala logaritma agar polanya lebih teratur."),
-  list("Memilih dan menguji model", "Model regresi linear berganda dan regresi polinomial dibandingkan. Model dengan galat prediksi terkecil (validasi silang) dan nilai AIC/BIC terendah dipilih, lalu diperiksa empat asumsi klasik dan kepekaannya terhadap negara ekstrem.")
+  list("Memilih dan menguji model", "Model regresi linear berganda dan regresi polinomial dibandingkan. Model dengan galat prediksi terkecil (validasi silang) dan nilai AIC/BIC terendah dipilih, lalu diperiksa empat asumsi klasik dan sensitivitasnya terhadap negara ekstrem.")
 )
 anggota <- data.frame(
   nama = c("Moch. Arizal", "Kevin Yehezkiel Harianja", "Jonathan De Valentino Siahaan", "Muhammad Haifan Muzaffar"),
@@ -621,7 +621,7 @@ fluidPage(
           nav_item("eksplorasi", "Eksplorasi", "chart-column"),
           nav_item("pemodelan", "Pemodelan", "square-root-variable"),
           nav_item("simulator", "Simulasi", "sliders"),
-          nav_item("pengaruh", "Kepekaan", "crosshairs"),
+          nav_item("pengaruh", "Sensitivitas", "crosshairs"),
           nav_item("tentang", "Tentang", "circle-info"))
       ),
       tags$main(class = "utama",

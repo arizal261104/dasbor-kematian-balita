@@ -4020,7 +4020,7 @@
   },
   "files": {
     "README.md": {
-      "checksum": "8de9adda3c1250eb3d3b4114fa942e14"
+      "checksum": "f7298f85d2edb4edc6f374ffe0603fdb"
     },
     "app.R": {
       "checksum": "13a22b093c5676fc6a46e876647a6190"
@@ -4032,10 +4032,10 @@
       "checksum": "86128e880b9d71c741eac68253210cdb"
     },
     "server.R": {
-      "checksum": "ea5ec344412dbcc4c15b792c31124a80"
+      "checksum": "334ef60d5b8123e65e999b28e34f7624"
     },
     "ui.R": {
-      "checksum": "f91579996794979264f4fa83a38ffcb2"
+      "checksum": "24e8d69d0f55b4570cfe17bcbb9fc5ba"
     },
     "www/css/tema.css": {
       "checksum": "edf6ee1c5953f100b313524aaabc7c90"
