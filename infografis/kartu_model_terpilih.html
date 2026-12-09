@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kartu model terpilih · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster: kartu model terpilih (B1), tanpa latar di luar kartu.
+     Angka dari data.json (banding, hasil global.R): model dengan AIC terkecil.
+     Render: TRANSPARAN=1 node infografis/render.js kartu_model_terpilih 380 168 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --peach-200: #F5D6CD; --peach-300: #EBB8AE;
+  --grad-hero: linear-gradient(120deg, #2E1816 0%, #4A2016 42%, #7C3116 78%, #9F482F 100%); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 380px; height: 168px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; overflow: hidden; font-variant-numeric: tabular-nums; }
+.kartu { width: 380px; height: 168px; padding: 18px 22px; border-radius: 18px; background: var(--grad-hero); color: #fff;
+         display: flex; flex-direction: column; }
+.label { font-size: 9.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--peach-300); }
+.nama { margin-top: 4px; display: flex; align-items: baseline; gap: 10px; }
+.nama b { font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.nama span { font-size: 15px; font-weight: 600; color: var(--peach-200); }
+.metrik { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(245, 214, 205, .22);
+          display: grid; grid-template-columns: 1.1fr .9fr .85fr 1.35fr; }
+.metrik div { display: flex; flex-direction: column; gap: 3px; }
+.metrik small { white-space: nowrap; font-size: 9.5px; font-weight: 600; color: var(--peach-300); }
+.metrik strong { font-size: 19px; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; display: inline-flex; align-items: center; gap: 5px; }
+.metrik svg { width: 14px; height: 14px; flex: none; }
+</style>
+</head>
+<body>
+<div class="kartu" id="k"></div>
+<script>
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-9) * 10 ** d) / 10 ** d;
+const angka = (x, d) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const CENTANG = '<svg viewBox="0 0 12 12"><path d="M2 6.4 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+fetch("data.json").then(r => r.json()).then(D => {
+  const b = [...D.banding].sort((x, y) => x.AIC - y.AIC)[0];
+  const reset = b.RESET_p >= .05 ? CENTANG + "Lolos" : "Tidak lolos";
+  document.getElementById("k").innerHTML =
+    `<span class="label">Model terpilih</span>
+     <div class="nama"><b>${b.kode}</b><span>Regresi polinomial</span></div>
+     <div class="metrik">
+       <div><small>R²</small><strong>${angka(b.R2, 4)}</strong></div>
+       <div><small>AIC</small><strong>${angka(b.AIC, 1)}</strong></div>
+       <div><small>CV</small><strong>${angka(b.CV, 3)}</strong></div>
+       <div><small>Uji RESET, p = ${angka(b.RESET_p, 3)}</small><strong>${reset}</strong></div>
+     </div>`;
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>
