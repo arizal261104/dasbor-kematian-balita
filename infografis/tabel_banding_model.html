@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel perbandingan empat model · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster: tabel perbandingan empat model, tanpa latar (transparan).
+     Baris B1 (model terpilih) disorot dengan gradasi gelap. Semua angka dari data.json (banding, hasil global.R).
+     Render: TRANSPARAN=1 node infografis/render.js tabel_banding_model 560 300 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4;
+  --rust-700: #9A3412; --peach-200: #F5D6CD; --peach-300: #EBB8AE; --ok: #2F7D4F;
+  --grad-hero: linear-gradient(120deg, #2E1816 0%, #4A2016 42%, #7C3116 78%, #9F482F 100%); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 560px; height: 300px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 560px; height: 300px; padding: 4px 6px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: minmax(0, 1fr) 82px 70px 64px 104px; column-gap: 10px; align-items: center; padding: 0 16px; }
+.baris > :not(:first-child) { text-align: right; }
+.kepala { height: 26px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.kepala span i { font-style: normal; color: var(--rust-700); letter-spacing: 0; margin-left: 2px; }
+
+/* baris model terpilih */
+.terpilih { position: relative; height: 66px; margin: 12px 0 6px; border-radius: 14px; background: var(--grad-hero); color: #fff;
+            box-shadow: 0 10px 22px rgba(46, 24, 22, .26); }
+.terpilih .nama b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.terpilih .nama span { font-size: 14px; font-weight: 600; color: var(--peach-200); }
+.terpilih .nama { white-space: nowrap; text-align: left !important; }
+.lencana { position: absolute; top: -9px; left: 14px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px;
+           background: var(--peach-200); color: #5E200C; font-size: 8.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+           box-shadow: 0 3px 8px rgba(46, 24, 22, .22); }
+.lencana svg { width: 9px; height: 9px; flex: none; }
+.terpilih .nilai { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+
+/* baris lain */
+.biasa { height: 48px; border-bottom: 1px solid var(--line); }
+.biasa .nama { font-size: 13.5px; color: var(--ink-2); }
+.biasa .nama b { font-weight: 800; color: var(--ink); }
+.biasa .nilai { font-size: 14.5px; font-weight: 500; color: var(--ink-2); }
+
+/* status uji RESET */
+.uji { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.pil { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 7px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.pil svg { width: 12px; height: 12px; flex: none; }
+.pil.lolos { background: #fff; color: var(--ok); }
+.pil.gagal { background: rgba(154, 52, 18, .08); color: var(--rust-700); font-weight: 700; }
+.uji small { font-size: 10px; color: var(--muted); }
+.terpilih .uji small { color: var(--peach-200); }
+
+.kaki { margin-top: auto; padding: 0 16px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+.kaki b { color: var(--rust-700); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-9) * 10 ** d) / 10 ** d;
+const angka = (x, d) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pTeks = p => p < .001 ? "p < 0,001" : "p = " + angka(p, 3);
+const CENTANG = '<svg viewBox="0 0 12 12"><path d="M2 6.4 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SILANG = '<svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3 3 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const BINTANG = '<svg viewBox="0 0 12 12"><path d="M6 .8l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 9l-3.2 1.7.6-3.6L.8 4.6l3.6-.5z" fill="currentColor"/></svg>';
+const NAMA = { B1: "polinomial", A1: "polinomial log", RLB: "linear berganda", B0: "linear" };
+fetch("data.json").then(r => r.json()).then(D => {
+  const M = [...D.banding].sort((a, b) => a.AIC - b.AIC), terbaik = M[0].kode;
+  const uji = b => `<span class="uji"><span class="pil ${b.RESET_p >= .05 ? "lolos" : "gagal"}">${b.RESET_p >= .05 ? CENTANG + "Lolos" : SILANG + "Tidak lolos"}</span><small>${pTeks(b.RESET_p)}</small></span>`;
+  document.getElementById("t").innerHTML =
+    `<div class="baris kepala"><span>Model</span><span>R²<i>↑</i></span><span>AIC<i>↓</i></span><span>CV<i>↓</i></span><span>Uji RESET</span></div>`
+    + M.map(b => b.kode === terbaik
+      ? `<div class="baris terpilih"><span class="lencana">${BINTANG}Model terpilih</span><div class="nama"><b>${b.kode}</b> <span>· ${NAMA[b.kode]}</span></div>
+           <span class="nilai">${angka(b.R2, 4)}</span><span class="nilai">${angka(b.AIC, 1)}</span><span class="nilai">${angka(b.CV, 3)}</span>${uji(b)}</div>`
+      : `<div class="baris biasa"><div class="nama"><b>${b.kode}</b> · ${NAMA[b.kode]}</div>
+           <span class="nilai">${angka(b.R2, 4)}</span><span class="nilai">${angka(b.AIC, 1)}</span><span class="nilai">${angka(b.CV, 3)}</span>${uji(b)}</div>`).join("")
+    + `<p class="kaki"><b>↑</b> makin besar makin baik, <b>↓</b> makin kecil makin baik. R² = bagian variasi kematian balita yang dijelaskan model; CV = galat validasi silang; uji RESET memeriksa bentuk model (lolos bila p ≥ 0,05).</p>`;
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>
