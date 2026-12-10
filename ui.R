@@ -57,6 +57,8 @@ logo_institusi <- div(class = "institusi",
   span(class = "institusi-garis"),
   tags$img(src = "img/logo-ftmm.png", class = "logo-ftmm", alt = "Logo Fakultas Teknologi Maju dan Multidisiplin"))
 judul_penelitian <- "Analisis Faktor-Faktor yang Berkaitan dengan Angka Kematian Balita Lintas Negara Tahun 2023 Menggunakan Regresi Linear Berganda dan Regresi Polinomial"
+# Judul di halaman Tentang;   (spasi tak terputus) menjaga "KURVA L", "SDG 3.2", dan "R SHINY" tetap satu baris
+judul_tentang <- "EKSPLORASI VISUAL POLA KURVA L, PERBEDAAN CAPAIAN SDG 3.2, DAN PENGEMBANGAN DASBOR INTERAKTIF R SHINY PADA ANGKA KEMATIAN BALITA DI 176 NEGARA TAHUN 2023"
 
 # =============================================================================
 # 1. Home
@@ -481,7 +483,7 @@ hal_tentang <- tabPanelBody("tentang",
     div(div(class = "proyek-logo", tags$img(src = "img/logo-unair.png", class = "logo-unair", alt = "Logo Universitas Airlangga"),
             tags$img(src = "img/logo-ftmm.png", class = "logo-ftmm", alt = "Logo Fakultas Teknologi Maju dan Multidisiplin")),
         span(class = "proyek-label", "Judul penelitian"),
-        h3(judul_penelitian)),
+        h3(judul_tentang)),
     div(class = "proyek-fakta",
         div(icon("children"), span(tags$b("Nama proyek "), "PediaScope")),
         div(icon("book"), span(tags$b("Mata kuliah "), "Eksplorasi dan Visualisasi Data")),
