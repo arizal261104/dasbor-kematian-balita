@@ -56,7 +56,8 @@ logo_institusi <- div(class = "institusi",
   span(class = "institusi-nama", "Universitas Airlangga"),
   span(class = "institusi-garis"),
   tags$img(src = "img/logo-ftmm.png", class = "logo-ftmm", alt = "Logo Fakultas Teknologi Maju dan Multidisiplin"))
-judul_penelitian <- "Analisis Faktor-Faktor yang Berkaitan dengan Angka Kematian Balita Lintas Negara Tahun 2023 Menggunakan Regresi Linear Berganda dan Regresi Polinomial"
+# Judul penelitian (Home dan Tentang). \u00a0 adalah spasi tak terputus: menjaga "KURVA L", "SDG 3.2", dan "R SHINY" tetap satu baris
+judul_penelitian <- "EKSPLORASI VISUAL POLA KURVA\u00a0L, PERBEDAAN CAPAIAN SDG\u00a03.2, DAN PENGEMBANGAN DASBOR INTERAKTIF R\u00a0SHINY PADA ANGKA KEMATIAN BALITA DI 176 NEGARA TAHUN 2023"
 
 # =============================================================================
 # 1. Home
