@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel pemilihan tahun data · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: perbandingan tahun 2020 sampai 2024 (negara lengkap dan indeks bias keterwakilan), tanpa latar (transparan).
+     Gaya dan lebar sama dengan tabel_statistik_deskriptif, tabel_skewness_transformasi, dan tabel_koefisien_rlb (740 px).
+     Tahun terpilih (2023) disorot peach dengan garis rust di kiri; 2024 diredupkan karena tidak ikut dibandingkan.
+     Angka dari laporan Analisis_Regresi_-_V2 (Bab 1: negara lengkap per tahun dan indeks bias); data mentah tidak disertakan di repositori,
+     jadi nilainya ditulis langsung di sini. Indeks bias = setengah jumlah selisih absolut persentase tiap kelompok pendapatan
+     (negara lengkap dibanding seluruh negara di metadata); makin kecil makin mewakili.
+     Render: TRANSPARAN=1 node infografis/render.js tabel_pemilihan_tahun 740 292 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --peach-100: #FBE3D8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 740px; height: 292px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 740px; height: 292px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: 84px 120px 104px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 0 14px; }
+.baris > :nth-child(2), .baris > :nth-child(3) { text-align: right; }
+.kepala { white-space: nowrap; height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.isi { position: relative; height: 40px; border-bottom: 1px solid var(--line); font-size: 13.5px; white-space: nowrap; }
+.isi .tahun { font-weight: 700; color: var(--ink); }
+/* tahun terpilih: sorotan peach + garis rust di kiri + teks tebal */
+.isi.pilih { background: var(--peach-100); border-bottom-color: rgba(154, 52, 18, .18); font-weight: 700; color: var(--ink); }
+.isi.pilih::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--rust-700); }
+/* tahun yang tidak dibandingkan: diredupkan */
+.isi.redup, .isi.redup .tahun { color: #8C7D77; font-weight: 400; }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const angka = (x, d) => x.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+// [tahun, negara lengkap, indeks bias (null = tidak dihitung), catatan, kelas]
+const T = [[2020, 182, 6.1, "Terbanyak; puncak pandemi", ""], [2021, 181, 5.9, "Puncak pandemi", ""],
+  [2022, 178, 5.9, "Lebih bias 0,4 poin", ""], [2023, 176, 5.5, "Bias terkecil; terbaru", "pilih"],
+  [2024, 22, null, "X<sub>1</sub> belum dirilis", "redup"]];
+document.getElementById("t").innerHTML =
+  `<div class="baris kepala"><span>Tahun</span><span>Negara lengkap</span><span>Indeks bias</span><span>Catatan</span></div>`
+  + T.map(([th, n, b, cat, k]) => `<div class="baris isi ${k}">
+      <span class="tahun">${th}</span><span>${n}</span><span>${b === null ? "–" : angka(b, 1)}</span><span>${cat}</span></div>`).join("")
+  + `<p class="kaki">Negara lengkap: negara dengan keenam variabel terisi · indeks bias: setengah jumlah selisih absolut persentase tiap kelompok pendapatan terhadap seluruh negara di metadata (makin kecil makin mewakili) · 2024 tidak dibandingkan</p>`;
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>
