@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel uji asumsi klasik · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: empat uji asumsi klasik model RLB (ln Y ~ ln X1 + X2 + X3 + X4 + ln X5, n = 176), tanpa latar (transparan).
+     Gaya dan lebar sama dengan tabel lain di folder ini (740 px). Kolom "Batas lolos" memuat nilai baseline yang menentukan lolos atau tidaknya uji;
+     status dihitung dari batas itu (p >= 0,05; VIF < 10 sama dengan tolerance > 0,1), sama dengan aturan di dasbor (model_asumsi di server.R).
+     Nilai dari uji_asumsi(lm(rumus$RLB)) pada data_2023_bersih.xlsx: shapiro.test, tseries::jarque.bera.test, lmtest::bptest,
+     lmtest::resettest(power = 2:3, type = "fitted"), car::vif. Baris yang tidak lolos disorot peach dengan garis rust di kiri.
+     Render: TRANSPARAN=1 node infografis/render.js tabel_asumsi_klasik 740 300 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --peach-100: #FBE3D8; --ok: #2F7D4F; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 740px; height: 300px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 740px; height: 300px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: minmax(0, 1fr) 112px 178px 100px 88px; column-gap: 10px; align-items: center; padding: 0 14px; }
+.kepala { white-space: nowrap; height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.isi { position: relative; height: 54px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.3; }
+.isi > span { display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
+.isi small { font-size: 11px; font-weight: 400; color: var(--muted); }
+.isi .asumsi b { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.isi .uji { color: var(--ink-2); }
+.isi .hasil b { font-weight: 700; color: var(--ink); }
+.isi .batas b { font-weight: 700; color: var(--ink-2); }
+.isi .status { flex-direction: row; justify-content: flex-start; align-items: center; gap: 5px; font-weight: 700; color: var(--ok); }
+.isi .status svg { width: 13px; height: 13px; flex: none; }
+/* uji yang tidak lolos: sorotan peach + garis rust di kiri */
+.isi.gagal { background: var(--peach-100); border-bottom-color: rgba(154, 52, 18, .18); }
+.isi.gagal::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--rust-700); }
+.isi.gagal .status { font-weight: 800; color: var(--rust-700); }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const CENTANG = '<svg viewBox="0 0 12 12"><path d="M2 6.4 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SILANG = '<svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const angka = (x, d) => x.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const ALPHA = 0.05, BATAS_VIF = 10;
+// nilai uji model RLB
+const SW = { W: 0.99386985, p: 0.67644827 }, JB = { JB: 0.90774303, p: 0.63516434 }, BP = { BP: 7.5411923, p: 0.18340012 },
+      VIF = { maks: 6.4356562, tolerance: 0.15538431 }, RESET = { F: 5.7972715, p: 0.0036758367 };
+const U = [
+  { asumsi: "Normalitas residual", h0: "H<sub>0</sub>: residual berdistribusi normal", uji: ["Shapiro-Wilk", "Jarque-Bera"],
+    hasil: [`W = ${angka(SW.W, 4)} · p = ${angka(SW.p, 4)}`, `JB = ${angka(JB.JB, 4)} · p = ${angka(JB.p, 4)}`], batas: ["p ≥ 0,05", "kedua uji"], lolos: SW.p >= ALPHA && JB.p >= ALPHA },
+  { asumsi: "Homoskedastisitas", h0: "H<sub>0</sub>: varians residual konstan", uji: ["Breusch-Pagan"],
+    hasil: [`BP = ${angka(BP.BP, 4)} · p = ${angka(BP.p, 4)}`], batas: ["p ≥ 0,05"], lolos: BP.p >= ALPHA },
+  { asumsi: "Non-multikolinearitas", h0: "korelasi antarprediktor rendah", uji: ["VIF", "tolerance"],
+    hasil: [`VIF maks = ${angka(VIF.maks, 4)} (X<sub>2</sub>)`, `tolerance min = ${angka(VIF.tolerance, 4)}`], batas: ["VIF < 10", "tolerance > 0,1"], lolos: VIF.maks < BATAS_VIF },
+  { asumsi: "Spesifikasi linear", h0: "H<sub>0</sub>: bentuk linear sudah tepat", uji: ["Ramsey RESET"],
+    hasil: [`F = ${angka(RESET.F, 4)} · p = ${angka(RESET.p, 4)}`, "pangkat 2 dan 3 dari nilai prediksi"], batas: ["p ≥ 0,05"], lolos: RESET.p >= ALPHA }
+];
+document.getElementById("t").innerHTML =
+  `<div class="baris kepala"><span>Asumsi</span><span>Uji</span><span>Hasil</span><span>Batas lolos</span><span>Status</span></div>`
+  + U.map(u => `<div class="baris isi${u.lolos ? "" : " gagal"}">
+      <span class="asumsi"><b>${u.asumsi}</b><small>${u.h0}</small></span>
+      <span class="uji">${u.uji.join("<br>")}</span>
+      <span class="hasil"><b>${u.hasil[0]}</b>${u.hasil[1] ? `<small>${u.hasil[1]}</small>` : ""}</span>
+      <span class="batas"><b>${u.batas[0]}</b>${u.batas[1] ? `<small>${u.batas[1]}</small>` : ""}</span>
+      <span class="status">${u.lolos ? CENTANG + "Lolos" : SILANG + "Tidak lolos"}</span></div>`).join("")
+  + `<p class="kaki">Model RLB (ln Y), n = 176 negara · α = 0,05 · uji lolos bila H<sub>0</sub> tidak ditolak (p ≥ 0,05); VIF &lt; 10 setara tolerance &gt; 0,1 · baris tersorot: tidak lolos</p>`;
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>
