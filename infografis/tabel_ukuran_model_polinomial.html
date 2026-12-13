@@ -6,19 +6,20 @@
 <!-- Gambar tersendiri untuk poster/slide: ukuran kecocokan dua model polinomial, Polinomial (ln X1) dan Polinomial (X1) (n = 176), tanpa latar (transparan).
      Gaya sama dengan tabel_koefisien_rlb dan tabel_asumsi_klasik; kolom model terpilih (Polinomial (X1)) diberi latar peach tipis.
      Nilai dari summary(lm) model A1 dan B1 pada data_2023_bersih.xlsx (kode lama A1 = Polinomial (ln X1), B1 = Polinomial (X1)):
-       R2, Adjusted R2, RSE (satuan ln Y), F simultan (db 6; 169), F gabungan dua suku belanja kesehatan (db 2; 169).
-     Render: TRANSPARAN=1 node infografis/render.js tabel_ukuran_model_polinomial 560 292 4 -->
+       R2, Adjusted R2, RSE (satuan ln Y), F simultan (db 6; 169), F gabungan dua suku belanja kesehatan (db 2; 169),
+       uji RESET (resettest, power = 2:3, type = "fitted"): p 0,0404 (A1) dan 0,1434 (B1); p >= 0,05 hijau (lolos), p < 0,05 rust (tidak lolos), sama dengan tabel_asumsi_klasik.
+     Render: TRANSPARAN=1 node infografis/render.js tabel_ukuran_model_polinomial 592 326 4 -->
 <style>
 @font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
 @font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
 @font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
 @font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
-:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --peach-100: #FBE3D8; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --peach-100: #FBE3D8; --ok: #2F7D4F; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 560px; height: 292px; background: transparent; }
+html, body { width: 592px; height: 326px; background: transparent; }
 body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
-.tabel { width: 560px; height: 292px; padding: 2px 4px; display: flex; flex-direction: column; }
-.baris { display: grid; grid-template-columns: minmax(0, 1fr) 160px 160px; }
+.tabel { width: 592px; height: 326px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: minmax(0, 1fr) 176px 176px; }
 .baris > * { padding: 0 14px; text-align: right; }
 .baris > :first-child { text-align: left; }
 .kepala { height: 42px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
@@ -33,7 +34,11 @@ body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow:
 .isi sub, .kepala sub { vertical-align: baseline; position: relative; top: .28em; }
 /* kolom model terpilih */
 .baris > :nth-child(3) { background: var(--peach-100); }
-.isi > :nth-child(3) { font-weight: 800; color: var(--rust-700); }
+.isi > :nth-child(3) { font-weight: 800; color: var(--ink); }
+.isi .lolos { color: var(--ok); }
+.isi .gagal { color: var(--rust-700); }
+.isi .lolos, .isi .gagal { font-weight: 800; }
+.isi small { font-size: 11.5px; font-weight: 700; }
 .kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
 </style>
 </head>
@@ -48,10 +53,13 @@ const U = [
   ["RSE", 0.43312486, 0.41679769, 4],
   ["F simultan", 165.591446, 181.068902, 2],
   ["F gabungan suku X<sub>1</sub>", 36.4363, 46.0968, 2]];
+// uji RESET: p >= 0,05 lolos (hijau), < 0,05 tidak lolos (rust)
+const reset = p => `<span class="${p >= 0.05 ? "lolos" : "gagal"}">${angka(p, 4)} <small>${p >= 0.05 ? "lolos" : "tidak lolos"}</small></span>`;
 document.getElementById("t").innerHTML =
   `<div class="baris kepala"><span>Ukuran</span><span>Polinomial (ln X<sub>1</sub>)<small class="kosong">x</small></span><span>Polinomial (X<sub>1</sub>)<small>model terpilih</small></span></div>`
   + U.map(([u, a, b, d]) => `<div class="baris isi"><span>${u}</span><span>${angka(a, d)}</span><span>${angka(b, d)}</span></div>`).join("")
-  + `<p class="kaki">RSE dalam satuan ln Y · F simultan: uji semua koefisien, db (6; 169) · F gabungan suku X<sub>1</sub>: uji dua suku belanja kesehatan sekaligus, db (2; 169) · semua p &lt; 0,001</p>`;
+  + `<div class="baris isi"><span>Uji RESET (p)</span><span>${reset(0.04036336698)}</span><span>${reset(0.1433797589)}</span></div>`
+  + `<p class="kaki">RSE dalam satuan ln Y · F simultan: db (6;&nbsp;169) · F gabungan suku X<sub>1</sub>: dua suku belanja kesehatan sekaligus, db (2;&nbsp;169) · p kedua uji F &lt; 0,001 · RESET: p ≥ 0,05 lolos (hijau), p &lt; 0,05 tidak lolos (rust)</p>`;
 document.body.dataset.siap = "1";
 </script>
 </body>
