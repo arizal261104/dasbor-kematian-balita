@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel empat model: Berganda dan Polinomial menurut skala X1 · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: susunan empat model menurut skala X1 (baris) dan ada tidaknya suku kuadrat (kolom), tanpa latar (transparan).
+     Nama baru dengan kode lama dalam kurung (global.R: rumus): Berganda (X1) = B0, Polinomial (X1) = B1, Berganda (ln X1) = RLB, Polinomial (ln X1) = A1.
+     Keempat model memuat X2, X3, X4 (skala asli) dan ln X5; yang berbeda hanya bentuk X1 dan ada tidaknya suku kuadratnya.
+     Render: TRANSPARAN=1 node infografis/render.js tabel_empat_model 800 154 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 800px; height: 154px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 800px; height: 154px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 0 14px; }
+.kepala { white-space: nowrap; height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.isi { height: 44px; border-bottom: 1px solid var(--line); font-size: 13.5px; white-space: nowrap; }
+.isi .skala { font-weight: 800; color: var(--ink); }
+.isi .model { font-weight: 700; color: var(--ink); }
+.isi .model small { margin-left: 6px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.kepala sub, .isi sub, .kaki sub, .kaki sup { font-size: .68em; }
+.kepala sub, .isi sub, .kaki sub { vertical-align: baseline; position: relative; top: .28em; }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+// [skala X1, [Berganda, kode], [Polinomial, kode]]
+const M = [
+  ["X<sub>1</sub> skala asli", ["Berganda (X<sub>1</sub>)", "B0"], ["Polinomial (X<sub>1</sub>)", "B1"]],
+  ["ln X<sub>1</sub>", ["Berganda (ln X<sub>1</sub>)", "RLB"], ["Polinomial (ln X<sub>1</sub>)", "A1"]]];
+const sel = ([nama, kode]) => `<span class="model">${nama}<small>kode ${kode}</small></span>`;
+document.getElementById("t").innerHTML =
+  `<div class="baris kepala"><span>Empat model</span><span>Berganda (tanpa suku kuadrat)</span><span>Polinomial (dengan suku kuadrat, orde 2)</span></div>`
+  + M.map(([skala, b, p]) => `<div class="baris isi"><span class="skala">${skala}</span>${sel(b)}${sel(p)}</div>`).join("")
+  + `<p class="kaki">Suku kuadrat: X<sub>1</sub><sup>2</sup> pada skala asli, (ln X<sub>1</sub>)<sup>2</sup> pada skala ln · keempat model sama-sama memuat X<sub>2</sub>, X<sub>3</sub>, X<sub>4</sub> (skala asli) dan ln X<sub>5</sub></p>`;
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>
