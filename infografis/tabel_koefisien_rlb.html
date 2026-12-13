@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Tabel koefisien regresi linear berganda (RLB) · Kelompok 10</title>
+<title>Tabel koefisien model Berganda (ln X1) · Kelompok 10</title>
 <!-- Gambar tersendiri untuk poster/slide: koefisien model RLB (ln Y ~ ln X1 + X2 + X3 + X4 + ln X5, n = 176), tanpa latar (transparan).
      Gaya dan lebar sama dengan tabel_statistik_deskriptif dan tabel_skewness_transformasi (740 px).
      Baris yang signifikan (p < 0,05) diberi sorotan peach dan garis rust di kiri.
@@ -61,7 +61,7 @@ document.getElementById("t").innerHTML =
       <span class="efek"><b>${tanda(ef, 4)}%</b> <small>${sat}</small></span>
       <span class="sig">${ya ? CENTANG + "Ya" : "Tidak"}</span></div>`;
   }).join("")
-  + `<p class="kaki">Model RLB (ln Y), n = 176 negara · baris tersorot: signifikan pada p &lt; 0,05 · efek eksak: 100·(1,01<sup>b</sup> − 1) untuk variabel ln, 100·(e<sup>b</sup> − 1) untuk X<sub>2</sub> sampai X<sub>4</sub></p>`;
+  + `<p class="kaki">Model Berganda (ln X<sub>1</sub>) · respons ln Y · n = 176 negara · baris tersorot: signifikan pada p &lt; 0,05 · efek eksak: 100·(1,01<sup>b</sup> − 1) untuk variabel ln, 100·(e<sup>b</sup> − 1) untuk X<sub>2</sub> sampai X<sub>4</sub></p>`;
 document.body.dataset.siap = "1";
 </script>
 </body>

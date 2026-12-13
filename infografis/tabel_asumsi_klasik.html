@@ -65,7 +65,7 @@ document.getElementById("t").innerHTML =
       <span class="hasil"><b>${u.hasil[0]}</b>${u.hasil[1] ? `<small>${u.hasil[1]}</small>` : ""}</span>
       <span class="batas"><b>${u.batas[0]}</b>${u.batas[1] ? `<small>${u.batas[1]}</small>` : ""}</span>
       <span class="status">${u.lolos ? CENTANG + "Lolos" : SILANG + "Tidak lolos"}</span></div>`).join("")
-  + `<p class="kaki">Model RLB (ln Y), n = 176 negara · α = 0,05 · uji lolos bila H<sub>0</sub> tidak ditolak (p ≥ 0,05); VIF &lt; 10 setara tolerance &gt; 0,1 · baris tersorot: tidak lolos</p>`;
+  + `<p class="kaki">Model Berganda (ln X<sub>1</sub>) · respons ln Y · n = 176 negara · α = 0,05 · uji lolos bila H<sub>0</sub> tidak ditolak (p ≥ 0,05); VIF &lt; 10 setara tolerance &gt; 0,1 · baris tersorot: tidak lolos</p>`;
 document.body.dataset.siap = "1";
 </script>
 </body>
