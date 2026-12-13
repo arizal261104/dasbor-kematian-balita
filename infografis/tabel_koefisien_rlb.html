@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel koefisien regresi linear berganda (RLB) · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: koefisien model RLB (ln Y ~ ln X1 + X2 + X3 + X4 + ln X5, n = 176), tanpa latar (transparan).
+     Gaya dan lebar sama dengan tabel_statistik_deskriptif dan tabel_skewness_transformasi (740 px).
+     Baris yang signifikan (p < 0,05) diberi sorotan peach dan garis rust di kiri.
+     Nilai dari lm(rumus$RLB) pada data_2023_bersih.xlsx (sama dengan tabel koefisien di dasbor):
+       efek eksak pada Y = 100 * (1,01^b - 1) untuk variabel ln (per +1%), 100 * (exp(b) - 1) untuk X2-X4 (per +1 poin).
+     Render: TRANSPARAN=1 node infografis/render.js tabel_koefisien_rlb 740 288 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --peach-100: #FBE3D8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 740px; height: 288px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 740px; height: 288px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: 108px 92px 104px minmax(0, 1fr) 92px; column-gap: 12px; align-items: center; padding: 0 14px; }
+.baris > :nth-child(2), .baris > :nth-child(3) { text-align: right; }
+.kepala { white-space: nowrap; height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.isi { position: relative; height: 40px; border-bottom: 1px solid var(--line); font-size: 13.5px; white-space: nowrap; }
+.isi .param { font-weight: 700; color: var(--ink); }
+.isi .param sub { font-size: .68em; vertical-align: baseline; position: relative; top: .28em; }
+.isi .efek { color: var(--ink-2); }
+.isi .efek b { font-weight: 700; color: var(--ink); }
+.isi .efek small { font-size: 11.5px; color: var(--muted); }
+.isi .sig { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; color: var(--muted); }
+/* baris signifikan: sorotan peach + garis rust di kiri */
+.isi.ya { background: var(--peach-100); border-bottom-color: rgba(154, 52, 18, .18); }
+.isi.ya::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--rust-700); }
+.isi.ya .sig { font-weight: 800; color: var(--rust-700); }
+.isi.ya .sig svg { width: 13px; height: 13px; }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const CENTANG = '<svg viewBox="0 0 12 12"><path d="M2 6.4 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-12) * 10 ** d) / 10 ** d;
+const angka = (x, d) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
+const tanda = (x, d) => (x < 0 ? "" : "+") + angka(x, d);
+const pTeks = p => p < 1e-4 ? p.toExponential(2).replace(".", ",") : angka(p, 4);
+const alpha = 0.05;
+// [parameter, estimasi (b), p-value, efek eksak (%), satuan efek]
+const K = [["ln X<sub>1</sub>", -0.3767713399, 4.390162318e-13, -0.3741980764, "per +1% X<sub>1</sub>"],
+  ["X<sub>2</sub>", -0.008163717596, 0.01113762062, -0.8130484949, "per +1 poin"],
+  ["X<sub>3</sub>", -0.001042608924, 0.8539491327, -0.1042065596, "per +1 poin"],
+  ["X<sub>4</sub>", 0.003359093507, 0.2693194769, 0.3364741584, "per +1 poin"],
+  ["ln X<sub>5</sub>", 0.298091739, 3.034730555e-10, 0.2970514689, "per +1% X<sub>5</sub>"]];
+document.getElementById("t").innerHTML =
+  `<div class="baris kepala"><span>Parameter</span><span>Estimasi</span><span>p-value</span><span>Efek eksak pada Y</span><span>Signifikan</span></div>`
+  + K.map(([nama, b, p, ef, sat]) => {
+    const ya = p < alpha;
+    return `<div class="baris isi${ya ? " ya" : ""}">
+      <span class="param">${nama}</span><span>${angka(b, 4)}</span><span>${pTeks(p)}</span>
+      <span class="efek"><b>${tanda(ef, 4)}%</b> <small>${sat}</small></span>
+      <span class="sig">${ya ? CENTANG + "Ya" : "Tidak"}</span></div>`;
+  }).join("")
+  + `<p class="kaki">Model RLB (ln Y), n = 176 negara · baris tersorot: signifikan pada p &lt; 0,05 · efek eksak: 100·(1,01<sup>b</sup> − 1) untuk variabel ln, 100·(e<sup>b</sup> − 1) untuk X<sub>2</sub> sampai X<sub>4</sub></p>`;
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>
