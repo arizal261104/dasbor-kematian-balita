@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Grafik prediksi angka kematian balita Indonesia menurut tiga model · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: prediksi angka kematian balita Indonesia 2023 dari tiga model, dibandingkan dengan nilai aktual (18,4), tanpa latar (transparan).
+     Titik = prediksi (exp dari prediksi ln Y, median kondisional); kotak = interval kepercayaan 95%; batang = interval prediksi (PI) 95%.
+     Warna = warna model di dasbor (palet_warna): Berganda (ln X1) teal, Polinomial (ln X1) ungu, Polinomial (X1) rust.
+     Nilai dari predict(lm, interval = "confidence" dan "prediction") pada profil Indonesia (X1 = 416,59; X2 = 86,94; X3 = 89,36; X4 = 82; X5 = 26,419),
+     data_2023_bersih.xlsx, lalu exp() (laporan Bab 17):
+       Berganda (ln X1) = RLB: 19,16; CI [17,07; 21,50]; PI [7,94; 46,24]   Polinomial (ln X1) = A1: 20,58; CI [18,20; 23,27]; PI [8,68; 48,82]
+       Polinomial (X1) = B1: 21,40; CI [19,02; 24,07]; PI [9,32; 49,13]
+     Render: TRANSPARAN=1 node infografis/render.js grafik_prediksi_indonesia 700 408 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+* { margin: 0; padding: 0; }
+html, body { width: 700px; height: 408px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; overflow: hidden; }
+svg { display: block; font-family: "OSO", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.tik { font-size: 11.5px; fill: #6E5A54; }
+.judul-sumbu { font-size: 12.5px; font-weight: 500; fill: #6E5A54; }
+.nama { font-size: 13.5px; font-weight: 800; fill: #2A1A16; }
+.ket { font-size: 12px; font-weight: 500; fill: #3D2A25; }
+.ket b { font-weight: 800; }
+.catatan { font-size: 10.5px; font-weight: 500; fill: #6E5A54; }
+</style>
+</head>
+<body>
+<svg id="g" width="700" height="408" viewBox="0 0 700 408"></svg>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, at, induk, teks) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (teks !== undefined) e.textContent = teks; induk && induk.appendChild(e); return e; };
+// teks dengan subskrip: "X_1" -> X dengan 1 turun
+const tulis = (induk, at, s) => {
+  const t = el("text", at, induk);
+  s.split(/(_\d)/).forEach((bag, i, a) => {
+    if (!bag) return;
+    if (bag[0] === "_") el("tspan", { dy: 3.5, "font-size": "0.72em" }, t, bag.slice(1));
+    else el("tspan", a[i - 1] && a[i - 1][0] === "_" ? { dy: -3.5 } : {}, t, bag);
+  });
+  return t;
+};
+const angka = (x, d = 2) => x.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const W = 700, H = 408, L = 150, R = 28, T = 52, PW = W - L - R, BARIS = 90, XMAKS = 60, AKTUAL = 18.4;
+const X = v => L + PW * v / XMAKS;
+const BAWAH = T + BARIS * 3;
+// [nama (dua baris), warna, prediksi, CI, PI]
+const M = [
+  { baris: ["Berganda", "(ln X_1)"], warna: "#00879E", fit: 19.15525, ci: [17.06987, 21.49541], pi: [7.93568, 46.23720] },
+  { baris: ["Polinomial", "(ln X_1)"], warna: "#7B4F8A", fit: 20.57966, ci: [18.20103, 23.26915], pi: [8.67543, 48.81864] },
+  { baris: ["Polinomial", "(X_1)"], warna: "#9A3412", fit: 21.39716, ci: [19.01833, 24.07354], pi: [9.31905, 49.12935] }];
+const g = document.getElementById("g");
+// kisi tegak dan sumbu
+for (let v = 0; v <= XMAKS; v += 10) {
+  el("line", { x1: X(v), x2: X(v), y1: T - 6, y2: BAWAH, stroke: v === 0 ? "rgba(42,26,22,.45)" : "#EADBD4", "stroke-width": v === 0 ? 1.2 : 1 }, g);
+  el("line", { x1: X(v), x2: X(v), y1: BAWAH, y2: BAWAH + 4, stroke: "rgba(42,26,22,.45)" }, g);
+  el("text", { x: X(v), y: BAWAH + 19, "text-anchor": "middle", class: "tik" }, g, v);
+}
+el("line", { x1: L, x2: W - R, y1: BAWAH, y2: BAWAH, stroke: "rgba(42,26,22,.45)", "stroke-width": 1.2 }, g);
+el("text", { x: L + PW / 2, y: BAWAH + 42, "text-anchor": "middle", class: "judul-sumbu" }, g, "Angka kematian balita (per 1.000 kelahiran hidup)");
+// pemisah antarmodel
+[1, 2].forEach(i => el("line", { x1: 8, x2: W - R, y1: T + BARIS * i - 2, y2: T + BARIS * i - 2, stroke: "#EADBD4" }, g));
+M.forEach((m, i) => {
+  const y0 = T + BARIS * i, yc = y0 + 58;
+  // nama model di kiri (dua baris)
+  m.baris.forEach((b, bi) => tulis(g, { x: 8, y: yc - 4 + 17 * bi, class: "nama" }, b));
+  // keterangan angka di atas batang
+  const k = el("text", { x: X(AKTUAL) + 12, y: y0 + 24, class: "ket" }, g);   // di kanan garis aktual agar tidak tertimpa
+  el("tspan", {}, k, "Prediksi ");
+  el("tspan", { "font-weight": 800 }, k, angka(m.fit));
+  el("tspan", {}, k, ` · PI 95% [${angka(m.pi[0])}; ${angka(m.pi[1])}]`);
+  // batang PI, kotak CI, titik prediksi
+  el("rect", { x: X(m.pi[0]), y: yc - 7, width: X(m.pi[1]) - X(m.pi[0]), height: 14, rx: 7, fill: m.warna, "fill-opacity": .28 }, g);
+  el("rect", { x: X(m.ci[0]), y: yc - 13, width: X(m.ci[1]) - X(m.ci[0]), height: 26, rx: 4, fill: m.warna }, g);
+  el("circle", { cx: X(m.fit), cy: yc, r: 6.5, fill: "#fff", stroke: "#2A1A16", "stroke-width": 2 }, g);
+});
+// nilai aktual Indonesia
+el("line", { x1: X(AKTUAL), x2: X(AKTUAL), y1: T - 14, y2: BAWAH, stroke: "#2A1A16", "stroke-width": 2, "stroke-dasharray": "6 4" }, g);
+el("text", { x: X(AKTUAL), y: T - 22, "text-anchor": "middle", style: "font-size:13.5px;font-weight:800;fill:#2A1A16" }, g, "Aktual Indonesia: " + angka(AKTUAL, 1));
+el("text", { x: L, y: H - 8, class: "catatan" }, g, "Titik: prediksi (median kondisional) · kotak: interval kepercayaan 95% · batang: interval prediksi (PI) 95%");
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>

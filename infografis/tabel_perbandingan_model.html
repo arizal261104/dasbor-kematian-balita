@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel perbandingan empat model · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: perbandingan empat model (Adjusted R2, AIC, CV-RMSE, p uji RESET; n = 176), tanpa latar (transparan).
+     Nama baru dengan kode lama dalam kurung: Berganda (X1) = B0, Berganda (ln X1) = RLB, Polinomial (ln X1) = A1, Polinomial (X1) = B1.
+     Nilai dari lm() keempat model pada data_2023_bersih.xlsx: AIC, CV-RMSE (10-fold, diulang 20 kali dengan seed 1 sampai 20, skala ln Y),
+     resettest(power = 2:3, type = "fitted"). Baris tersorot = model terpilih (Polinomial (X1)).
+     RESET p >= 0,05 hijau (lolos), < 0,05 rust (tidak lolos), sama dengan tabel_asumsi_klasik.
+     Render: TRANSPARAN=1 node infografis/render.js tabel_perbandingan_model 600 244 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --peach-100: #FBE3D8; --ok: #2F7D4F; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 600px; height: 244px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 600px; height: 244px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px 92px 92px; column-gap: 10px; align-items: center; padding: 0 14px; }
+.baris > :nth-child(n+2) { text-align: right; }
+.kepala { white-space: nowrap; height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.kepala .kecil { text-transform: none; letter-spacing: 0; }
+.isi { position: relative; height: 40px; border-bottom: 1px solid var(--line); font-size: 13.5px; white-space: nowrap; }
+.isi .model { font-weight: 700; color: var(--ink); }
+.isi sub { font-size: .68em; vertical-align: baseline; position: relative; top: .28em; }
+.kaki sub { font-size: .68em; vertical-align: baseline; position: relative; top: .28em; }
+.isi .lolos { font-weight: 700; color: var(--ok); }
+.isi .gagal { font-weight: 700; color: var(--rust-700); }
+/* model terpilih: sorotan peach + garis rust di kiri */
+.isi.pilih { background: var(--peach-100); border-bottom-color: rgba(154, 52, 18, .18); }
+.isi.pilih::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--rust-700); }
+.isi.pilih .model { font-weight: 800; }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const angka = (x, d) => x.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pTeks = p => p < 1e-3 ? p.toExponential(2).replace(".", ",") : angka(p, 4);
+// [model, Adjusted R2, AIC, CV-RMSE, p uji RESET, terpilih?]
+const M = [
+  ["Berganda (X<sub>1</sub>)", 0.8230405106, 241.3009430, 0.4854618656, 3.811658389e-05, false],
+  ["Berganda (ln X<sub>1</sub>)", 0.8428331008, 220.4251359, 0.4511430683, 3.675836746e-03, false],
+  ["Polinomial (ln X<sub>1</sub>)", 0.8494686687, 213.7946643, 0.4445773715, 4.036336698e-02, false],
+  ["Polinomial (X<sub>1</sub>)", 0.8606036876, 200.2690292, 0.4329345232, 1.433797589e-01, true]];
+document.getElementById("t").innerHTML =
+  `<div class="baris kepala"><span>Model</span><span>Adj. R<sup>2</sup></span><span>AIC</span><span>CV-RMSE</span><span>RESET <span class="kecil">p</span></span></div>`
+  + M.map(([m, r2, aic, cv, p, pilih]) => `<div class="baris isi${pilih ? " pilih" : ""}">
+      <span class="model">${m}</span><span>${angka(r2, 4)}</span><span>${angka(aic, 2)}</span><span>${angka(cv, 4)}</span>
+      <span class="${p >= 0.05 ? "lolos" : "gagal"}">${pTeks(p)}</span></div>`).join("")
+  + `<p class="kaki">Adj. R² makin besar, AIC dan CV-RMSE makin kecil, makin baik · CV-RMSE: validasi silang 10-fold diulang 20 kali, skala ln Y · RESET p ≥ 0,05 (hijau) lolos uji bentuk fungsi, p &lt; 0,05 (rust) tidak lolos · baris tersorot: model terpilih</p>`;
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>

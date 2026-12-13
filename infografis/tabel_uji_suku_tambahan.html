@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel uji suku tambahan (kuadrat, kubik, interaksi) · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: uji F parsial untuk suku yang ditambahkan ke model (kuadrat, kubik, kuadrat ln X5, dua interaksi),
+     pada skala ln X1 dan skala X1 (n = 176), tanpa latar (transparan). Gaya sama dengan tabel_koefisien_rlb dan tabel_asumsi_klasik.
+     Nilai dari anova() antara model induk dan model + suku (data_2023_bersih.xlsx, laporan Bab 14):
+       skala ln X1: (ln X1)^2 terhadap Berganda (ln X1); suku lain terhadap Polinomial (ln X1);
+       skala X1:    X1^2 terhadap Berganda (X1); suku lain terhadap Polinomial (X1).
+     Baris tersorot = suku diterima (signifikan, VIF < 10, dan tidak bergantung pada satu negara).
+     VIF = VIF maksimum model setelah suku ditambahkan. Orde 3 pada skala X1 ditolak walau p < 0,05 (laporan Bab 14.3).
+     Render: TRANSPARAN=1 node infografis/render.js tabel_uji_suku_tambahan 740 412 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --peach-100: #FBE3D8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 740px; height: 412px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 740px; height: 412px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: 96px minmax(0, 1fr) 100px 210px; column-gap: 12px; align-items: center; padding: 0 14px; }
+.baris > :nth-child(3) { text-align: right; }
+.kepala { white-space: nowrap; height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.isi { position: relative; height: 40px; border-bottom: 1px solid var(--line); font-size: 13.5px; white-space: nowrap; }
+.isi.awal-grup:not(:nth-child(2)) { border-top: 1.5px solid rgba(42, 26, 22, .22); }
+.isi .skala { font-weight: 800; color: var(--ink); }
+.isi .suku { font-weight: 700; color: var(--ink); }
+.kepala sub, .isi sub, .isi sup, .kaki sub { font-size: .68em; }
+.kepala sub, .isi sub, .kaki sub { vertical-align: baseline; position: relative; top: .28em; }
+.isi .keputusan { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; color: var(--muted); }
+.isi .keputusan small { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+/* suku diterima: sorotan peach + garis rust di kiri */
+.isi.terima { background: var(--peach-100); border-bottom-color: rgba(154, 52, 18, .18); }
+.isi.terima::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--rust-700); }
+.isi.terima .keputusan { font-weight: 800; color: var(--rust-700); }
+.isi.terima .keputusan svg { width: 13px; height: 13px; }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const CENTANG = '<svg viewBox="0 0 12 12"><path d="M2 6.4 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const angka = (x, d) => x.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pTeks = p => p < 1e-4 ? p.toExponential(2).replace(".", ",") : angka(p, 4);
+// [skala X1, suku yang ditambahkan, p-value uji F parsial, diterima?, VIF maksimum bila ditolak dan dicatat]
+const U = [
+  ["ln X<sub>1</sub>", "(ln X<sub>1</sub>)<sup>2</sup>", 0.004046494456, true, null],
+  ["", "(ln X<sub>1</sub>)<sup>3</sup>", 0.1518533876, false, null],
+  ["", "(ln X<sub>5</sub>)<sup>2</sup>", 0.3822200602, false, null],
+  ["", "Interaksi ln X<sub>1</sub> · ln X<sub>5</sub>", 0.6515227057, false, null],
+  ["", "Interaksi ln X<sub>1</sub> · X<sub>2</sub>", 0.07429472675, false, 9.995259532],
+  ["X<sub>1</sub>", "X<sub>1</sub><sup>2</sup>", 1.373636241e-10, true, null],
+  ["", "(ln X<sub>5</sub>)<sup>2</sup>", 0.1686238199, false, null],
+  ["", "X<sub>1</sub><sup>3</sup> (orde 3)", 0.02424757294, false, 28.563928054]];
+document.getElementById("t").innerHTML =
+  `<div class="baris kepala"><span>Skala X<sub>1</sub></span><span>Suku yang ditambahkan</span><span>p-value</span><span>Keputusan</span></div>`
+  + U.map(([skala, suku, p, terima, vif]) => `<div class="baris isi${skala ? " awal-grup" : ""}${terima ? " terima" : ""}">
+      <span class="skala">${skala}</span><span class="suku">${suku}</span><span>${pTeks(p)}</span>
+      <span class="keputusan">${terima ? CENTANG + "Diterima" : "Ditolak"}${vif ? `<small>VIF ${angka(vif, vif < 10 ? 3 : 2)}</small>` : ""}</span></div>`).join("")
+  + `<p class="kaki">Uji F parsial terhadap model induk: suku kuadrat terhadap model Berganda pada skala yang sama, suku lain terhadap model Polinomial pada skala yang sama · baris tersorot: suku diterima · orde 3 pada skala X<sub>1</sub> ditolak walau p &lt; 0,05: VIF sangat tinggi dan signifikansinya bergantung pada Amerika Serikat (tanpanya p = 0,173) · batas VIF: 10</p>`;
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>

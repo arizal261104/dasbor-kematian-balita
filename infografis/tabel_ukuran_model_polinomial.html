@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel ukuran kecocokan model Polinomial · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: ukuran kecocokan dua model polinomial, Polinomial (ln X1) dan Polinomial (X1) (n = 176), tanpa latar (transparan).
+     Gaya sama dengan tabel_koefisien_rlb dan tabel_asumsi_klasik; kolom model terpilih (Polinomial (X1)) diberi latar peach tipis.
+     Nilai dari summary(lm) model A1 dan B1 pada data_2023_bersih.xlsx (kode lama A1 = Polinomial (ln X1), B1 = Polinomial (X1)):
+       R2, Adjusted R2, RSE (satuan ln Y), F simultan (db 6; 169), F gabungan dua suku belanja kesehatan (db 2; 169).
+     Render: TRANSPARAN=1 node infografis/render.js tabel_ukuran_model_polinomial 560 292 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --peach-100: #FBE3D8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 560px; height: 292px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 560px; height: 292px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: minmax(0, 1fr) 160px 160px; }
+.baris > * { padding: 0 14px; text-align: right; }
+.baris > :first-child { text-align: left; }
+.kepala { height: 42px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+.kepala > :first-child { line-height: 42px; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.kepala > :not(:first-child) { padding-top: 7px; font-size: 13px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+.kepala small { display: block; font-size: 8.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--rust-700); }
+.kepala small.kosong { visibility: hidden; }
+.isi { height: 40px; line-height: 40px; border-bottom: 1px solid var(--line); font-size: 13.5px; white-space: nowrap; }
+.isi > :first-child { font-weight: 700; color: var(--ink); }
+.isi > :not(:first-child) { color: var(--ink-2); }
+.isi sub, .isi sup, .kepala sub { font-size: .68em; }
+.isi sub, .kepala sub { vertical-align: baseline; position: relative; top: .28em; }
+/* kolom model terpilih */
+.baris > :nth-child(3) { background: var(--peach-100); }
+.isi > :nth-child(3) { font-weight: 800; color: var(--rust-700); }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const angka = (x, d) => x.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+// [ukuran, Polinomial (ln X1) = A1, Polinomial (X1) = B1, digit]
+const U = [
+  ["R<sup>2</sup>", 0.85462974, 0.86538299, 4],
+  ["Adjusted R<sup>2</sup>", 0.84946867, 0.86060369, 4],
+  ["RSE", 0.43312486, 0.41679769, 4],
+  ["F simultan", 165.591446, 181.068902, 2],
+  ["F gabungan suku X<sub>1</sub>", 36.4363, 46.0968, 2]];
+document.getElementById("t").innerHTML =
+  `<div class="baris kepala"><span>Ukuran</span><span>Polinomial (ln X<sub>1</sub>)<small class="kosong">x</small></span><span>Polinomial (X<sub>1</sub>)<small>model terpilih</small></span></div>`
+  + U.map(([u, a, b, d]) => `<div class="baris isi"><span>${u}</span><span>${angka(a, d)}</span><span>${angka(b, d)}</span></div>`).join("")
+  + `<p class="kaki">RSE dalam satuan ln Y · F simultan: uji semua koefisien, db (6; 169) · F gabungan suku X<sub>1</sub>: uji dua suku belanja kesehatan sekaligus, db (2; 169) · semua p &lt; 0,001</p>`;
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>

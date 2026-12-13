@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Grafik kemiringan lokal kurva Polinomial (X1) · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: perubahan ln Y per tambahan US$100 belanja kesehatan pada empat tingkat belanja, model Polinomial (X1) = B1,
+     tanpa latar (transparan). Panjang batang = besar perubahan; teal = ln Y turun, rust = kurva berbalik naik (di atas titik balik US$7.413).
+     Nilai = (b1 + 2 b2 (X1 - rata-rata X1)) x 100 dari lm(B1) pada data_2023_bersih.xlsx (laporan Bab 15.3):
+       US$500: -0,0425; US$1.000: -0,0394; US$3.500: -0,0240; US$8.000: +0,0036.
+     Render: TRANSPARAN=1 node infografis/render.js grafik_kemiringan_lokal 580 244 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --teal: #00879E; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 580px; height: 244px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 580px; height: 244px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: 82px minmax(0, 1fr) 76px; column-gap: 14px; align-items: center; padding: 0 14px; }
+.baris > :last-child { text-align: right; }
+.kepala { white-space: nowrap; height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.kepala .kecil { text-transform: none; letter-spacing: 0; }
+.isi { height: 40px; border-bottom: 1px solid var(--line); font-size: 13.5px; white-space: nowrap; }
+.isi .tingkat { font-weight: 700; color: var(--ink); }
+.isi .jalur { display: block; height: 16px; }
+.isi .batang { height: 16px; border-radius: 4px; }
+.isi .nilai { font-weight: 800; }
+.isi .turun { background: var(--teal); }
+.isi .naik { background: var(--rust-700); }
+.isi .nilai.turun { background: none; color: var(--ink); }
+.isi .nilai.naik { background: none; color: var(--rust-700); }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+.kaki sub { font-size: .68em; vertical-align: baseline; position: relative; top: .28em; }
+.kepala sub { font-size: .68em; vertical-align: baseline; position: relative; top: .28em; }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const angka = (x, d) => x.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const rb = x => "US$" + x.toLocaleString("id-ID");
+const tanda = (x, d) => (x < 0 ? "−" : "+") + angka(Math.abs(x), d);
+// [belanja per kapita (US$ PPP), perubahan ln Y per tambahan US$100]
+const K = [[500, -0.0424572], [1000, -0.0393862], [3500, -0.0240313], [8000, 0.0036076]];
+const MAKS = Math.max(...K.map(k => Math.abs(k[1])));
+document.getElementById("t").innerHTML =
+  `<div class="baris kepala"><span>Belanja</span><span>Perubahan <span class="kecil">ln Y</span> per tambahan US$100</span><span></span></div>`
+  + K.map(([x, d]) => `<div class="baris isi">
+      <span class="tingkat">${rb(x)}</span>
+      <span class="jalur"><div class="batang ${d < 0 ? "turun" : "naik"}" style="width:${(100 * Math.abs(d) / MAKS).toFixed(2)}%"></div></span>
+      <span class="nilai ${d < 0 ? "turun" : "naik"}">${tanda(d, 4)}</span></div>`).join("")
+  + `<p class="kaki">Model Polinomial (X<sub>1</sub>): kemiringan kurva pada tiap tingkat belanja, dikali 100 · teal: ln Y turun · rust: kurva berbalik naik di atas titik balik US$7.413 (artefak bentuk parabola, tidak ditafsirkan)</p>`;
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>
