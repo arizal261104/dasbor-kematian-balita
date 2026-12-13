@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Grafik: ln Y terhadap belanja kesehatan (skala asli) · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: diagram pencar ln Y terhadap belanja kesehatan per kapita X1 pada skala asli (176 negara),
+     dengan garis putus-putus di sekitar US$3.000 (di bawahnya penurunan ln Y curam, di atasnya melandai: floor effect, laporan Bab 12),
+     tanpa latar (transparan). Gaya sama dengan grafik_kurva_belanja dan palet_warna: titik Rust 500, kisi Line, penanda Rust 700.
+     Data dari data.json (negara: X1 dan Y; ln Y dihitung di sini).
+     Render: TRANSPARAN=1 node infografis/render.js grafik_lny_vs_x1 600 400 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+* { margin: 0; padding: 0; }
+html, body { width: 600px; height: 400px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; overflow: hidden; }
+svg { display: block; font-family: "OSO", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.tik { font-size: 11.5px; fill: #6E5A54; }
+.judul-sumbu { font-size: 12.5px; font-weight: 500; fill: #6E5A54; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<svg id="g" width="600" height="400" viewBox="0 0 600 400"></svg>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, at, induk, teks) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (teks !== undefined) e.textContent = teks; induk && induk.appendChild(e); return e; };
+const id = x => x.toLocaleString("id-ID");
+const W = 600, H = 400, L = 46, R = 16, T = 30, B = 56, PW = W - L - R, PH = H - T - B, XMAKS = 14000, YMAKS = 5, BATAS = 3000;
+const X = v => L + PW * v / XMAKS, Y = v => T + PH * (1 - v / YMAKS);
+fetch("data.json").then(r => r.json()).then(D => {
+  const g = document.getElementById("g");
+  // kisi dan sumbu tegak
+  for (let v = 1; v <= YMAKS; v++) el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "#EADBD4", "stroke-width": 1 }, g);
+  for (let v = 0; v <= YMAKS; v++) el("text", { x: L - 8, y: Y(v) + 4, "text-anchor": "end", class: "tik" }, g, v);
+  el("text", { x: 4, y: 16, class: "judul-sumbu", "font-weight": 700, fill: "#2A1A16", style: "fill:#2A1A16;font-weight:700" }, g, "ln Y");
+  // sumbu mendatar
+  el("line", { x1: L, x2: W - R, y1: Y(0), y2: Y(0), stroke: "rgba(42,26,22,.45)", "stroke-width": 1.2 }, g);
+  [0, 4000, 8000, 12000].forEach(v => {
+    el("line", { x1: X(v), x2: X(v), y1: Y(0), y2: Y(0) + 4, stroke: "rgba(42,26,22,.45)" }, g);
+    el("text", { x: X(v), y: Y(0) + 19, "text-anchor": "middle", class: "tik" }, g, id(v));
+  });
+  el("text", { x: L + PW / 2, y: H - 8, "text-anchor": "middle", class: "judul-sumbu" }, g, "Belanja kesehatan per kapita X1 (US$ PPP)");
+  // garis batas US$3.000
+  el("line", { x1: X(BATAS), x2: X(BATAS), y1: T, y2: Y(0), stroke: "#9A3412", "stroke-width": 2, "stroke-dasharray": "6 4" }, g);
+  el("text", { x: X(BATAS) + 8, y: T + 14, "font-size": 13.5, "font-weight": 800, fill: "#9A3412", class: "halo" }, g, "≈ US$3.000");
+  // titik negara
+  D.negara.forEach(n => el("circle", { cx: X(n.X1), cy: Y(Math.log(n.Y)), r: 4.4, fill: "#B8492A", "fill-opacity": .78, stroke: "#fff", "stroke-width": 1 }, g));
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>
