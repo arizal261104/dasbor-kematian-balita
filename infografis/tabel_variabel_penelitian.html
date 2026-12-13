@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel variabel penelitian · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: enam variabel penelitian (simbol, indikator, satuan, bentuk dalam model, arah hubungan yang diharapkan), tanpa latar (transparan).
+     Isi sama dengan tabel pada slide dan dengan kamus variabel di dasbor (global.R: kamus) serta laporan (X1 dan X5 masuk model sebagai ln; polinomial pada X1 atau ln X1).
+     Harapan: arah hubungan yang diduga terhadap Y. Negatif = teal, positif = rust (sama dengan skala diverging dasbor dan grafik_kemiringan_lokal).
+     Render: TRANSPARAN=1 node infografis/render.js tabel_variabel_penelitian 900 296 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --teal: #00879E; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 900px; height: 296px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 900px; height: 296px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: 62px minmax(0, 1fr) 180px 160px 84px; column-gap: 14px; align-items: center; padding: 0 14px; }
+.kepala { white-space: nowrap; height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.isi { height: 40px; border-bottom: 1px solid var(--line); font-size: 13.5px; white-space: nowrap; }
+.isi.awal-grup:not(:nth-child(2)) { border-top: 1.5px solid rgba(42, 26, 22, .22); }
+.isi .simbol { font-weight: 800; color: var(--ink); }
+.isi .indikator { font-weight: 700; color: var(--ink); }
+.isi .harapan { font-weight: 800; }
+.isi .harapan.negatif { color: var(--teal); }
+.isi .harapan.positif { color: var(--rust-700); }
+.isi .harapan.respons { font-weight: 500; color: var(--muted); }
+.kepala sub, .isi sub, .kaki sub { font-size: .68em; vertical-align: baseline; position: relative; top: .28em; }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+// [simbol, indikator, satuan, bentuk dalam model, harapan (respons / negatif / positif)]
+const V = [
+  ["Y", "Angka kematian balita", "per 1.000 kelahiran hidup", "ln(Y)", "respons"],
+  ["X<sub>1</sub>", "Belanja kesehatan per kapita PPP", "US$ PPP", "ln(X<sub>1</sub>); polinomial", "negatif"],
+  ["X<sub>2</sub>", "Akses sanitasi dasar", "% penduduk", "skala asli", "negatif"],
+  ["X<sub>3</sub>", "Akses air minum dasar", "% penduduk", "skala asli", "negatif"],
+  ["X<sub>4</sub>", "Cakupan imunisasi campak (12–23 bulan)", "% anak", "skala asli", "negatif"],
+  ["X<sub>5</sub>", "Angka kelahiran remaja (15–19 tahun)", "per 1.000 perempuan", "ln(X<sub>5</sub>)", "positif"]];
+document.getElementById("t").innerHTML =
+  `<div class="baris kepala"><span>Simbol</span><span>Indikator</span><span>Satuan</span><span>Bentuk dalam model</span><span>Harapan</span></div>`
+  + V.map(([s, ind, sat, bentuk, h], i) => `<div class="baris isi${i === 1 ? " awal-grup" : ""}">
+      <span class="simbol">${s}</span><span class="indikator">${ind}</span><span>${sat}</span><span>${bentuk}</span><span class="harapan ${h}">${h}</span></div>`).join("")
+  + `<p class="kaki">Harapan: arah hubungan yang diduga dengan Y · negatif (teal): makin tinggi, kematian balita diduga makin rendah · positif (rust): makin tinggi, kematian balita diduga makin tinggi</p>`;
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>
