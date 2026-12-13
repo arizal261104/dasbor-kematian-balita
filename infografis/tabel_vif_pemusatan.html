@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel VIF sebelum dan sesudah pemusatan · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: VIF suku ln X1 dan X1 beserta kuadratnya sebelum dan sesudah pemusatan (X dikurangi rata-rata 176 negara),
+     model A1 (kuadratik ln X1) dan B1 (kuadratik X1), tanpa latar (transparan). Gaya sama dengan tabel_asumsi_klasik.
+     Nilai dari car::vif() pada lm model A1 dan B1 tanpa pemusatan (I(log_X1^2), I(X1^2) pada variabel asli) dan dengan pemusatan (rumus$A1, rumus$B1),
+     data_2023_bersih.xlsx. VIF suku X2, X3, X4, dan ln X5 tidak berubah oleh pemusatan.
+     Warna mengikuti aturan lolos/tidak di tabel_asumsi_klasik: VIF >= 10 rust (tidak lolos), VIF < 10 hijau (lolos).
+     Render: TRANSPARAN=1 node infografis/render.js tabel_vif_pemusatan 600 244 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --ok: #2F7D4F; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 600px; height: 244px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 600px; height: 244px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: 74px minmax(0, 1fr) 150px 150px; column-gap: 10px; align-items: center; padding: 0 14px; }
+.baris > :nth-child(n+3) { text-align: right; }
+.kepala { white-space: nowrap; height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.isi { height: 40px; border-bottom: 1px solid var(--line); font-size: 13.5px; white-space: nowrap; }
+.isi.awal-grup:not(:nth-child(2)) { border-top: 1.5px solid rgba(42, 26, 22, .22); }
+.isi .model { font-weight: 800; color: var(--ink); }
+.isi .suku { font-weight: 700; color: var(--ink); }
+.isi sub, .isi sup { font-size: .68em; }
+.isi sub { vertical-align: baseline; position: relative; top: .28em; }
+.isi .sebelum { font-weight: 700; color: var(--rust-700); }
+.isi .sesudah { font-weight: 700; color: var(--ok); }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const angka = (x, d) => x.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+// [model, suku, VIF tanpa pemusatan, VIF dengan pemusatan]
+const V = [["A1", "ln X<sub>1</sub>", 141.4917, 4.1102], ["", "(ln X<sub>1</sub>)<sup>2</sup>", 135.3572, 1.5532],
+  ["B1", "X<sub>1</sub>", 17.5745, 7.8725], ["", "X<sub>1</sub><sup>2</sup>", 11.4236, 4.0620]];
+const BATAS = 10;
+document.getElementById("t").innerHTML =
+  `<div class="baris kepala"><span>Model</span><span>Suku</span><span>Sebelum pemusatan</span><span>Sesudah pemusatan</span></div>`
+  + V.map(([m, s, a, b]) => `<div class="baris isi${m ? " awal-grup" : ""}">
+      <span class="model">${m}</span><span class="suku">${s}</span>
+      <span class="${a < BATAS ? "sesudah" : "sebelum"}">${angka(a, 2)}</span><span class="${b < BATAS ? "sesudah" : "sebelum"}">${angka(b, 2)}</span></div>`).join("")
+  + `<p class="kaki">VIF &lt; 10 lolos (hijau); VIF ≥ 10 tidak lolos (rust) · pemusatan: X dikurangi rata-rata 176 negara · VIF X<sub>2</sub> sampai ln X<sub>5</sub> tidak berubah oleh pemusatan</p>`;
+document.body.dataset.siap = "1";
+</script>
+</body>
+</html>
