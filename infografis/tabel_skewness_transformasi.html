@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel skewness dan keputusan transformasi · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: skewness enam variabel sebelum dan sesudah ln, beserta keputusan transformasi, tanpa latar (transparan).
+     Gaya dan ukuran sama dengan tabel_statistik_deskriptif (740 x 322) agar bisa ditumpuk sejajar.
+     Skewness = momen ketiga dibakukan dengan simpangan baku sampel (skew di global.R), dihitung dari data.json (negara).
+     Keputusan: log dipakai untuk variabel miring ke kanan (skewness > 1: Y, X1); X5 (0,99) tetap di-log karena AIC, BIC, dan CV;
+     X2 sampai X4 tidak di-log karena log memperburuk skewness (angka ln diberi warna rust).
+     Render: TRANSPARAN=1 node infografis/render.js tabel_skewness_transformasi 740 322 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 740px; height: 322px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 740px; height: 322px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: minmax(0, 1fr) 108px 108px 214px; column-gap: 10px; align-items: center; padding: 0 14px; }
+.baris > :nth-child(2), .baris > :nth-child(3) { text-align: right; }
+.kepala { white-space: nowrap; height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.isi { position: relative; height: 40px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.isi > :first-child { white-space: nowrap; }
+.isi .kode { font-weight: 700; color: var(--ink); }
+.isi .kode sub { font-size: .68em; vertical-align: baseline; position: relative; top: .28em; }
+.isi .ket { color: var(--muted); }
+.isi .ln { font-weight: 700; color: var(--ink); }
+.isi .ln.buruk { color: var(--rust-700); }
+.isi .putus { font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.isi .putus small { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.isi .putus.tidak { font-weight: 500; color: var(--muted); }
+/* variabel respons: tebal + garis tipis di kiri (sama dengan tabel statistik deskriptif) */
+.isi.respons .ket { font-weight: 500; color: var(--ink-2); }
+.isi.respons::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background: var(--rust-700); }
+.kaki { margin-top: auto; padding: 0 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-9) * 10 ** d) / 10 ** d;
+const angka = (x, d) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
+const rata = a => a.reduce((s, v) => s + v, 0) / a.length;
+const skew = a => { const m = rata(a), sd = Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); return rata(a.map(v => (v - m) ** 3)) / sd ** 3; };
+// urutan: yang di-log lebih dahulu, lalu yang tidak di-log
+const V = [["Y", "Y", "Angka kematian balita", true, "Di-log"], ["X1", "X<sub>1</sub>", "Belanja kesehatan", true, "Di-log"],
+  ["X5", "X<sub>5</sub>", "Angka kelahiran remaja", true, "Di-log <small>· dipilih lewat AIC, BIC, CV</small>"],
+  ["X2", "X<sub>2</sub>", "Akses sanitasi dasar", false, "Tidak di-log"], ["X3", "X<sub>3</sub>", "Akses air minum dasar", false, "Tidak di-log"],
+  ["X4", "X<sub>4</sub>", "Imunisasi campak", false, "Tidak di-log"]];
+fetch("data.json").then(r => r.json()).then(D => {
+  document.getElementById("t").innerHTML =
+    `<div class="baris kepala"><span>Variabel</span><span>Skewness asli</span><span>Skewness ln</span><span>Keputusan</span></div>`
+    + V.map(([k, kode, nama, dilog, putus]) => {
+      const x = D.negara.map(n => n[k]), a = skew(x), l = skew(x.map(Math.log));
+      return `<div class="baris isi${k === "Y" ? " respons" : ""}">
+        <span><span class="kode">${kode}</span> <span class="ket">· ${nama}</span></span>
+        <span>${angka(a, 2)}</span><span class="ln${Math.abs(l) > Math.abs(a) ? " buruk" : ""}">${angka(l, 2)}</span>
+        <span class="putus${dilog ? "" : " tidak"}">${putus}</span></div>`;
+    }).join("")
+    + `<p class="kaki">n = ${D.negara.length} negara · skewness momen (simpangan baku sampel) · rust: log memperburuk · garis tegak: variabel respons (Y)</p>`;
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>
