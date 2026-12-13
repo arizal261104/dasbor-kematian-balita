@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Grafik perbandingan kurva model Berganda dan Polinomial · Kelompok 10</title>
-<!-- Gambar tersendiri untuk poster/slide: ln Y terhadap belanja kesehatan per kapita X1 (176 negara) dengan tiga kurva model:
-     Berganda (ln X1) = RLB, Polinomial (ln X1) = A1, Polinomial (X1) = B1, serta titik balik B1 (US$7.413). Tanpa judul dan tanpa latar (transparan).
-     Warna kurva = warna model di dasbor (palet_warna): Berganda teal, Polinomial (ln X1) ungu, Polinomial (X1) rust.
+<!-- Gambar tersendiri untuk poster/slide: ln Y terhadap belanja kesehatan per kapita X1 (176 negara) dengan empat kurva model:
+     Berganda (X1) = B0, Berganda (ln X1) = RLB, Polinomial (ln X1) = A1, Polinomial (X1) = B1, serta titik balik B1 (US$7.413). Tanpa judul dan tanpa latar (transparan).
+     Warna kurva = warna model di dasbor (warna_model di global.R): Berganda (X1) hijau zaitun, Berganda (ln X1) teal, Polinomial (ln X1) ungu, Polinomial (X1) rust.
+     Model Berganda digambar putus-putus (B0: putus-titik), model Polinomial garis penuh.
      Seperti laporan Bab 15: X2 sampai X5 ditahan pada median sampel. Kurva dihitung di sini dari koefisien lm() (data_2023_bersih.xlsx):
-       ln Y = c0 + c1 u + c2 u^2, u = ln X1 - rata-rata ln X1 (Berganda dan A1) atau u = X1 - rata-rata X1 (B1); c0 sudah memuat median X2 sampai X5.
+       ln Y = c0 + c1 u + c2 u^2, u = ln X1 - rata-rata ln X1 (RLB dan A1) atau u = X1 - rata-rata X1 (B0 dan B1); c0 sudah memuat median X2 sampai X5.
      Titik dari data.json (negara: X1 dan Y).
      Render: TRANSPARAN=1 node infografis/render.js grafik_perbandingan_kurva 680 440 4 -->
 <style>
@@ -47,6 +48,7 @@ const X = v => L + PW * v / XMAKS, Y = v => T + PH * (1 - v / YMAKS);
 // koefisien kurva (X2 sampai X5 pada median sampel)
 const RATA_LNX1 = 6.84973827722, RATA_X1 = 2125.0513895, X1_MIN = 28.2618769027, X1_MAKS = 13473.1932167, TITIK_BALIK = 7412.628329;
 const MODEL = [
+  { nama: "Berganda (X_1)", warna: "#5F7A2A", lebar: 2.6, putus: "10 4 2 4", f: x => 2.57611173011 - 0.000126571362583 * (x - RATA_X1) },
   { nama: "Berganda (ln X_1)", warna: "#00879E", lebar: 2.6, putus: "7 5", f: x => 2.69036600643 - 0.376771339934 * (Math.log(x) - RATA_LNX1) },
   { nama: "Polinomial (ln X_1)", warna: "#7B4F8A", lebar: 2.8, f: x => { const u = Math.log(x) - RATA_LNX1; return 2.74197447251 - 0.382033926899 * u - 0.0581827256878 * u * u; } },
   { nama: "Polinomial (X_1)", warna: "#9A3412", lebar: 3, f: x => { const u = x - RATA_X1; return 2.37318671082 - 0.00032476184574 * u + 3.07098931577e-08 * u * u; } }];
