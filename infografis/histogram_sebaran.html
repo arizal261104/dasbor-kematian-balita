@@ -7,7 +7,7 @@
      Data dari data.json (negara, 176 negara). Batang = jumlah negara per interval (24 interval sama lebar);
      garis teal = median; skewness dihitung seperti di dasbor (skew di global.R).
      Warna mengikuti palet_warna (batang Rust 500, median Teal, kisi Line).
-     Render: TRANSPARAN=1 node infografis/render.js histogram_sebaran 800 604 4 -->
+     Render: TRANSPARAN=1 node infografis/render.js histogram_sebaran 800 628 4 -->
 <style>
 @font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
 @font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
@@ -15,16 +15,16 @@
 @font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
 :root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-500: #B8492A; --teal: #00879E; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 800px; height: 604px; background: transparent; }
+html, body { width: 800px; height: 628px; background: transparent; }
 body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
-.lembar { width: 800px; height: 604px; padding: 4px 6px 0; display: flex; flex-direction: column; }
+.lembar { width: 800px; height: 628px; padding: 4px 6px 0; display: flex; flex-direction: column; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; row-gap: 14px; }
 .panel { min-width: 0; }
-.judul { display: flex; align-items: baseline; gap: 8px; height: 22px; padding-left: 30px; }
+.judul { display: flex; align-items: baseline; gap: 8px; height: 32px; padding-left: 30px; }
 .judul .kode { font-size: 14px; font-weight: 800; color: var(--ink); }
 .judul .nama { font-size: 12px; font-weight: 500; color: var(--muted); }
 .judul .skew { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--muted); }
-.judul .skew b { font-weight: 700; color: var(--ink-2); }
+.judul .skew b { font-size: 22px; font-weight: 700; color: var(--ink-2); }   /* angka 2x (11 px -> 22 px) */
 svg { display: block; width: 100%; height: auto; overflow: visible; }
 svg text { font-family: "OSO", system-ui, sans-serif; font-size: 10.5px; fill: var(--muted); }
 .kaki { margin-top: auto; padding: 0 0 6px 30px; font-size: 10px; line-height: 1.45; color: var(--muted); display: flex; align-items: center; gap: 6px; }
