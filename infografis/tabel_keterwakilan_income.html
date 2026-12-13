@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tabel keterwakilan kelompok pendapatan · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: komposisi kelompok pendapatan pada sampel (176 negara, 2023) dibanding seluruh negara di metadata (217), tanpa latar (transparan).
+     Gaya dan lebar sama dengan tabel_pemilihan_tahun dan tabel lain di folder ini (740 px).
+     Sampel: dihitung dari data.json (negara). Seluruh negara: 86 High, 59 Upper middle, 47 Lower middle, 25 Low income dari 217.
+     Cacah ini disimpulkan dari persentase di laporan (39,6; 27,2; 21,7; 11,5 persen); tiap persentase hanya cocok dengan satu cacah bulat dan jumlahnya 217.
+     Selisih dihitung dari nilai tak dibulatkan, sehingga bisa berbeda 0,1 dari selisih angka yang sudah dibulatkan (mis. 27,8 - 27,2 tampil +0,7).
+     Baris tersorot: kelompok yang paling kurang terwakili (High income).
+     Render: TRANSPARAN=1 node infografis/render.js tabel_keterwakilan_income 740 248 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --peach-100: #FBE3D8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 740px; height: 248px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 740px; height: 248px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: minmax(0, 1fr) 124px 160px 104px; column-gap: 12px; align-items: center; padding: 0 14px; }
+.baris > :nth-child(n+2) { text-align: right; }
+.kepala { white-space: nowrap; height: 30px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.isi { position: relative; height: 40px; border-bottom: 1px solid var(--line); font-size: 13.5px; white-space: nowrap; }
+.isi .nama { font-weight: 700; color: var(--ink); }
+.isi .selisih { font-weight: 700; color: var(--ink); }
+.isi .selisih.kurang { color: var(--rust-700); }
+/* kelompok yang paling kurang terwakili: sorotan peach + garis rust di kiri */
+.isi.sorot { background: var(--peach-100); border-bottom-color: rgba(154, 52, 18, .18); }
+.isi.sorot::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--rust-700); }
+.isi.sorot .selisih { font-weight: 800; }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const bulat = (x, d) => Math.round((x + Math.sign(x) * 1e-9) * 10 ** d) / 10 ** d;
+const angka = (x, d) => bulat(x, d).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
+const tanda = (x, d) => (x < 0 ? "" : "+") + angka(x, d);
+const SEMUA = 217;
+// [nama, label di data.json, cacah di seluruh negara]
+const G = [["High income", "Tinggi", 86], ["Upper middle", "Menengah atas", 59], ["Lower middle", "Menengah bawah", 47], ["Low income", "Rendah", 25]];
+fetch("data.json").then(r => r.json()).then(D => {
+  const n = D.negara.length;
+  document.getElementById("t").innerHTML =
+    `<div class="baris kepala"><span>Kelompok pendapatan</span><span>Sampel (${n})</span><span>Seluruh negara (${SEMUA})</span><span>Selisih</span></div>`
+    + G.map(([nama, lab, semua], i) => {
+      const s = 100 * D.negara.filter(x => x.income === lab).length / n, a = 100 * semua / SEMUA, d = s - a;
+      return `<div class="baris isi${i === 0 ? " sorot" : ""}"><span class="nama">${nama}</span><span>${angka(s, 1)}%</span><span>${angka(a, 1)}%</span>
+        <span class="selisih${d < 0 ? " kurang" : ""}">${tanda(d, 1)}</span></div>`;
+    }).join("")
+    + `<p class="kaki">Sampel: ${n} negara yang dianalisis (2023) · seluruh negara: ${SEMUA} negara dan wilayah di metadata World Bank · selisih dalam poin persentase, dari nilai tak dibulatkan · baris tersorot: paling kurang terwakili</p>`;
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>
