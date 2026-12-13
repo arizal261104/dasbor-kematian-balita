@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Grafik korelasi Pearson dan Spearman terhadap Y · Kelompok 10</title>
+<!-- Gambar tersendiri untuk poster/slide: korelasi Pearson (r) dan Spearman (rho) tiap faktor X1 sampai X5 dengan Y pada skala asli (176 negara), tanpa latar (transparan).
+     Panjang batang = |korelasi| (skala 0 sampai 1,15 agar angka muat di ujung batang); selisih = ||rho| - |r||, dihitung dari nilai tak dibulatkan.
+     Baris tersorot = selisih > 0,1, aturan yang sama dengan teks diagram pencar di dasbor (server.R: teks_scatter, "Spearman jauh lebih kuat: hubungannya melengkung").
+     Nilai dari cor(X, Y) dan cor(X, Y, method = "spearman") pada data_2023_bersih.xlsx (dihitung di sini dari data.json).
+     Warna: Pearson teal, Spearman rust (sepasang dengan skala diverging dasbor).
+     Render: TRANSPARAN=1 node infografis/render.js grafik_pearson_spearman 640 372 4 -->
+<style>
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "OSO"; src: url("../www/fonts/open-sauce-one-latin-800-normal.woff2"); font-weight: 800; }
+:root { --ink: #2A1A16; --ink-2: #3D2A25; --muted: #6E5A54; --line: #EADBD4; --rust-700: #9A3412; --teal: #00879E; --peach-100: #FBE3D8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 640px; height: 372px; background: transparent; }
+body { font-family: "OSO", system-ui, sans-serif; color: var(--ink-2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tabel { width: 640px; height: 372px; padding: 2px 4px; display: flex; flex-direction: column; }
+.baris { display: grid; grid-template-columns: 138px minmax(0, 1fr) 84px; column-gap: 14px; align-items: center; padding: 0 14px; }
+.baris > :last-child { text-align: right; }
+.kepala { white-space: nowrap; height: 34px; border-bottom: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.legenda { display: flex; gap: 18px; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 700; color: var(--ink); }
+.legenda i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.isi { position: relative; height: 58px; border-bottom: 1px solid var(--line); }
+.isi .nama { line-height: 1.2; }
+.isi .nama b { display: block; font-size: 14.5px; font-weight: 800; color: var(--ink); }
+.isi .nama span { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.isi .nama sub, .kaki sub { font-size: .68em; vertical-align: baseline; position: relative; top: .28em; }
+.batang { display: flex; align-items: center; height: 17px; }
+.batang + .batang { margin-top: 4px; }
+.batang div { height: 14px; border-radius: 3px; }
+.batang span { margin-left: 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.pearson div { background: var(--teal); }
+.spearman div { background: var(--rust-700); }
+.isi .selisih { font-size: 15px; font-weight: 800; color: var(--ink); }
+/* selisih > 0,1: sorotan peach + garis rust di kiri */
+.isi.beda { background: var(--peach-100); border-bottom-color: rgba(154, 52, 18, .18); }
+.isi.beda::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--rust-700); }
+.isi.beda .selisih { font-size: 18px; color: var(--rust-700); }
+.kaki { margin-top: auto; padding: 10px 14px 4px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="tabel" id="t"></div>
+<script>
+const angka = (x, d) => x.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const tanda = x => (x < 0 ? "−" : "+") + angka(Math.abs(x), 3);
+const rataRata = a => a.reduce((s, v) => s + v, 0) / a.length;
+const korelasi = (x, y) => { const mx = rataRata(x), my = rataRata(y); let sxy = 0, sxx = 0, syy = 0;
+  x.forEach((v, i) => { sxy += (v - mx) * (y[i] - my); sxx += (v - mx) ** 2; syy += (y[i] - my) ** 2; }); return sxy / Math.sqrt(sxx * syy); };
+// peringkat dengan rata-rata untuk nilai kembar (sama dengan cor(method = "spearman") di R)
+const peringkat = a => { const idx = a.map((v, i) => i).sort((p, q) => a[p] - a[q]), r = new Array(a.length); let i = 0;
+  while (i < idx.length) { let j = i; while (j + 1 < idx.length && a[idx[j + 1]] === a[idx[i]]) j++; for (let k = i; k <= j; k++) r[idx[k]] = (i + j) / 2 + 1; i = j + 1; } return r; };
+const SKALA = 1.15, BATAS = 0.1;
+const V = [["X<sub>1</sub>", "Belanja kesehatan", "X1"], ["X<sub>2</sub>", "Sanitasi dasar", "X2"], ["X<sub>3</sub>", "Air minum dasar", "X3"],
+  ["X<sub>4</sub>", "Imunisasi campak", "X4"], ["X<sub>5</sub>", "Kelahiran remaja", "X5"]];
+fetch("data.json").then(r => r.json()).then(D => {
+  const y = D.negara.map(n => n.Y), ry = peringkat(y);
+  const baris = V.map(([sim, nama, k]) => { const x = D.negara.map(n => n[k]); const rp = korelasi(x, y), rs = korelasi(peringkat(x), ry);
+    return { sim, nama, rp, rs, sel: Math.abs(Math.abs(rs) - Math.abs(rp)) }; });
+  const bar = (cls, v) => `<div class="batang ${cls}"><div style="width:${(100 * Math.abs(v) / SKALA).toFixed(2)}%"></div><span>${tanda(v)}</span></div>`;
+  document.getElementById("t").innerHTML =
+    `<div class="baris kepala"><span></span><span class="legenda"><span><i style="background:var(--teal)"></i>Pearson (r)</span><span><i style="background:var(--rust-700)"></i>Spearman (ρ)</span></span><span>Selisih</span></div>`
+    + baris.map(b => `<div class="baris isi${b.sel > BATAS ? " beda" : ""}">
+        <span class="nama"><b>${b.sim}</b><span>${b.nama}</span></span>
+        <span>${bar("pearson", b.rp)}${bar("spearman", b.rs)}</span>
+        <span class="selisih">${angka(b.sel, 3)}</span></div>`).join("")
+    + `<p class="kaki">r: korelasi Pearson (hubungan lurus); ρ: korelasi Spearman (hubungan menurut peringkat) · selisih = ||ρ| − |r||, dari nilai tak dibulatkan · baris tersorot: selisih &gt; 0,1, hubungan melengkung sehingga X<sub>1</sub> diubah ke ln</p>`;
+  document.body.dataset.siap = "1";
+});
+</script>
+</body>
+</html>
